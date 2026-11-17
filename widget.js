@@ -956,7 +956,13 @@
         s.className = "lr-msg-row bot";
         const c = document.createElement("div");
         c.className = "lr-msg bot";
-        c.innerHTML = '<div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div>';
+        c.innerHTML = `
+            <div class="lr-skeleton-inner">
+                <div class="lr-agentic-status">${$e("Searching")} <span>Searching clinic docs...</span></div>
+                <div class="lr-skeleton-line"></div>
+                <div class="lr-skeleton-line"></div>
+                <div class="lr-skeleton-line"></div>
+            </div>`;
         s.innerHTML = F;
         s.appendChild(c);
         let d = document.createElement("div");
@@ -1100,7 +1106,7 @@
                         p += n.data;
                         if (p.includes("|") && !u) {
                             u = true;
-                            c.innerHTML = '<div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div>';
+                            c.innerHTML = `\n                                <div class="lr-skeleton-inner">\n                                    <div class="lr-agentic-status">${$e("Formulating")} <span>Formulating table...</span></div>\n                                    <div class="lr-skeleton-line"></div>\n                                    <div class="lr-skeleton-line"></div>\n                                    <div class="lr-skeleton-line"></div>\n                                </div>`;
                             x = []
                         }
                         if (!u) {
