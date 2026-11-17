@@ -74,7 +74,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS if ALLOWED_ORIGINS != ["*"] else ["*"],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS", "HEAD"],
     allow_headers=["*"],
 )
 
@@ -82,16 +82,19 @@ app.include_router(dashboard_router)
 
 
 @app.get("/")
+@app.head("/", include_in_schema=False)
 def serve_index():
     return FileResponse("test.html")
 
 
 @app.get("/widget.js")
+@app.head("/widget.js", include_in_schema=False)
 def serve_widget():
     return FileResponse("widget.js")
 
 
 @app.get("/config")
+@app.head("/config", include_in_schema=False)
 def get_config():
     return {
         "client_name": CLIENT_NAME,
@@ -147,6 +150,7 @@ class LeadRequest(BaseModel):
 
 
 @app.get("/health")
+@app.head("/health", include_in_schema=False)
 def health():
     return {"status": "ok"}
 
