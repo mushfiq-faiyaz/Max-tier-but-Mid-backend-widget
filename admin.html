@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
+    <title>RanFie - Clinic Lead Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Common Brand Colors */
+            --gold-500: #C0A060;
+            --gold-600: #AD8F50;
+            --gold-400: #D4B779;
+            --gold-light: rgba(192, 160, 96, 0.12);
+            --gold-glow: rgba(192, 160, 96, 0.25);
+            
+            /* Status Colors */
+            --status-new-bg: rgba(37, 99, 235, 0.12);
+            --status-new-text: #60A5FA;
+            --status-new-border: rgba(96, 165, 250, 0.35);
+            --status-new-dot: #3B82F6;
+
+            --status-contacted-bg: rgba(217, 119, 6, 0.14);
+            --status-contacted-text: #FBBF24;
+            --status-contacted-border: rgba(251, 191, 36, 0.35);
+            --status-contacted-dot: #F59E0B;
+
+            --status-booked-bg: rgba(5, 150, 105, 0.14);
+            --status-booked-text: #34D399;
+            --status-booked-border: rgba(52, 211, 153, 0.35);
+            --status-booked-dot: #10B981;
+
+            --status-hot-bg: rgba(225, 29, 72, 0.14);
+            --status-hot-text: #FB7185;
+            --status-hot-border: rgba(251, 113, 133, 0.35);
+            --status-hot-dot: #F43F5E;
+
+            --radius-xl: 18px;
+            --radius-lg: 14px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
+        /* -------------------------------------------
+           DARK THEME (Default)
+        ------------------------------------------- */
+        body.theme-dark {
+            --bg-page: #101010;
+            --topbar-bg: #161616;
+            --card-bg: #181818;
+            --card-elevated: #202020;
+            --text-primary: #F3F4F6;
+            --text-secondary: #A1A1AA;
+            --text-muted: #71717A;
+            --border-soft: rgba(255, 255, 255, 0.08);
+            --border-subtle: rgba(255, 255, 255, 0.05);
+            --notes-bg: #141414;
+            --notes-border: rgba(192, 160, 96, 0.2);
+            --btn-copy-bg: #222222;
+            --btn-copy-hover: #2A2A2A;
+            --btn-contact-bg: #0C0C0C;
+            --btn-contact-border: rgba(192, 160, 96, 0.3);
+            --treatment-bg: rgba(192, 160, 96, 0.08);
+            --treatment-text: #D4B779;
+            --shadow-card: 0 4px 24px -2px rgba(0, 0, 0, 0.4);
+            --shadow-hover: 0 10px 32px -4px rgba(0, 0, 0, 0.6);
+        }
+
+        /* -------------------------------------------
+           LIGHT THEME
+        ------------------------------------------- */
+        body.theme-light {
+            --bg-page: #F7F7F6;
+            --topbar-bg: #1A1A1A;
+            --card-bg: #FFFFFF;
+            --card-elevated: #F9F9F8;
+            --text-primary: #18181B;
+            --text-secondary: #52525B;
+            --text-muted: #71717A;
+            --border-soft: #EAEAE8;
+            --border-subtle: #F0F0EE;
+            --notes-bg: #FAF9F6;
+            --notes-border: #ECE7DE;
+            --btn-copy-bg: #F4F4F5;
+            --btn-copy-hover: #EAEAEA;
+            --btn-contact-bg: #1A1A1A;
+            --btn-contact-border: #262626;
+            --treatment-bg: #FAF7F2;
+            --treatment-text: #5C4A28;
+            --shadow-card: 0 4px 20px -2px rgba(26, 26, 26, 0.04), 0 2px 6px -1px rgba(26, 26, 26, 0.02);
+            --shadow-hover: 0 10px 30px -4px rgba(26, 26, 26, 0.08);
+
+            --status-new-bg: #EFF6FF;
+            --status-new-text: #1D4ED8;
+            --status-new-border: #BFDBFE;
+
+            --status-contacted-bg: #FFFBEB;
+            --status-contacted-text: #B45309;
+            --status-contacted-border: #FDE68A;
+
+            --status-booked-bg: #ECFDF5;
+            --status-booked-text: #047857;
+            --status-booked-border: #A7F3D0;
+
+            --status-hot-bg: #FFF1F2;
+            --status-hot-text: #BE123C;
+            --status-hot-border: #FECDD3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* -------------------------------------------
+           LOGIN VIEW (Same style as Mid dashboard)
+        ------------------------------------------- */
+        #login-view {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: radial-gradient(circle at 50% 15%, #242424 0%, #121212 80%);
+            position: relative;
+        }
+        #login-view::before {
+            content: "";
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(192, 160, 96, 0.12) 0%, transparent 70%);
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+        .login-card {
+            background: rgba(26, 26, 26, 0.9);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(192, 160, 96, 0.35);
+            border-radius: 22px;
+            padding: 42px 34px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.45);
+            animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .login-badge {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, rgba(192, 160, 96, 0.25), rgba(192, 160, 96, 0.05));
+            border: 1px solid rgba(192, 160, 96, 0.4);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-500);
+        }
+        .login-card h1 {
+            color: var(--gold-500);
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+        .login-card p.subtitle {
+            color: #9E9E9E;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(10, 10, 10, 0.6);
+            border: 1px solid rgba(192, 160, 96, 0.25);
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-family: inherit;
+            margin-bottom: 16px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .login-card input:focus {
+            border-color: var(--gold-500);
+            box-shadow: 0 0 0 3px rgba(192, 160, 96, 0.25);
+            background: rgba(10, 10, 10, 0.8);
+        }
+        .login-card input::placeholder { color: #777; }
+        .login-card button {
+            width: 100%;
+            padding: 14px;
+            background: var(--gold-500);
+            color: #141414;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .login-card button:hover {
+            background: var(--gold-400);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(192, 160, 96, 0.3);
+        }
+        .login-card button:active { transform: translateY(0); }
+        .login-card button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .login-error {
+            color: #F87171;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 14px;
+            min-height: 18px;
+            font-weight: 500;
+        }
+
+        /* -------------------------------------------
+           DASHBOARD TOPBAR
+        ------------------------------------------- */
+        #dashboard-view {
+            display: none;
+            min-height: 100vh;
+        }
+        .topbar {
+            background: var(--topbar-bg);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--gold-500);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.2s ease;
+        }
+        .brand-cluster {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, rgba(192, 160, 96, 0.25), rgba(192, 160, 96, 0.08));
+            border: 1px solid rgba(192, 160, 96, 0.5);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-500);
+            flex-shrink: 0;
+        }
+        .topbar h1 {
+            color: var(--gold-500);
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .portal-tag {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(192, 160, 96, 0.7);
+            background: rgba(192, 160, 96, 0.12);
+            padding: 2px 7px;
+            border-radius: 6px;
+        }
+        .topbar-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .btn-topbar {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(192, 160, 96, 0.35);
+            color: var(--gold-500);
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .btn-topbar:hover {
+            background: rgba(192, 160, 96, 0.15);
+            border-color: var(--gold-500);
+            transform: translateY(-1px);
+        }
+        .btn-topbar:active { transform: translateY(0); }
+        .theme-toggle-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(192, 160, 96, 0.35);
+            color: var(--gold-500);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .theme-toggle-btn:hover {
+            background: rgba(192, 160, 96, 0.2);
+            border-color: var(--gold-500);
+            transform: translateY(-1px);
+        }
+
+        /* -------------------------------------------
+           CONTAINER & LAYOUT
+        ------------------------------------------- */
+        .container {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+        }
+
+        /* -------------------------------------------
+           COUNT BOXES AT TOP THAT FILTER
+        ------------------------------------------- */
+        .stats-header-wrap {
+            margin-bottom: 22px;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 14px 12px;
+            border: 1.5px solid var(--border-soft);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            box-shadow: var(--shadow-card);
+            user-select: none;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(192, 160, 96, 0.45);
+        }
+        .stat-card.active {
+            border-color: var(--gold-500);
+            box-shadow: 0 6px 20px rgba(192, 160, 96, 0.25), 0 0 0 1px var(--gold-500);
+        }
+        .stat-card.active::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 3px;
+            background: var(--gold-500);
+            border-radius: 3px 3px 0 0;
+        }
+        .stat-num {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.1;
+            margin-bottom: 4px;
+            letter-spacing: -0.02em;
+        }
+        .stat-label {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .stat-card.active .stat-label {
+            color: var(--gold-500);
+        }
+        .stat-pill-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .stat-indicator-total { background: #71717A; }
+        .stat-indicator-new { background: var(--status-new-dot); }
+        .stat-indicator-contacted { background: var(--status-contacted-dot); }
+        .stat-indicator-booked { background: var(--status-booked-dot); }
+        .stat-indicator-hot { background: var(--status-hot-dot); }
+
+        /* -------------------------------------------
+           FEED SUBHEADER & FILTER BANNER
+        ------------------------------------------- */
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding: 0 4px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .filter-status-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-pill-active {
+            background: var(--gold-light);
+            color: var(--gold-400);
+            border: 1px solid rgba(192, 160, 96, 0.35);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .btn-clear-filter {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+            font-family: inherit;
+        }
+        .btn-clear-filter:hover { color: var(--gold-500); }
+
+        .btn-download-csv {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-soft);
+            color: var(--text-primary);
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-download-csv:hover {
+            border-color: var(--gold-500);
+            color: var(--gold-500);
+            transform: translateY(-1px);
+        }
+
+        /* -------------------------------------------
+           LEAD CARDS WITH COLOURED EDGE & HOT/WARM/COLD
+        ------------------------------------------- */
+        .leads-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .lead-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-xl);
+            padding: 20px 22px;
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            box-shadow: var(--shadow-card);
+            border-left: 5px solid var(--gold-500);
+        }
+        .lead-card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-1.5px);
+            border-color: rgba(192, 160, 96, 0.35);
+        }
+        .lead-card.status-new { border-left-color: var(--status-new-dot); }
+        .lead-card.status-contacted { border-left-color: var(--status-contacted-dot); }
+        .lead-card.status-booked { border-left-color: var(--status-booked-dot); }
+
+        /* Card Header */
+        .lead-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+        .lead-title-group {
+            flex: 1;
+            min-width: 0;
+        }
+        .lead-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .lead-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            word-break: break-word;
+        }
+
+        /* Hot / Warm / Cold Badges */
+        .hot-lead-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #FB7185;
+            background: rgba(225, 29, 72, 0.14);
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            padding: 2.5px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.02em;
+        }
+        .warm-lead-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #FBBF24;
+            background: rgba(217, 119, 6, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 2.5px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.02em;
+        }
+        .cold-lead-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: rgba(128, 128, 128, 0.12);
+            border: 1px solid var(--border-soft);
+            padding: 2.5px 8px;
+            border-radius: 20px;
+            letter-spacing: 0.02em;
+        }
+
+        /* Short Plain Line Why */
+        .lead-temp-reason {
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .lead-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: rgba(128, 128, 128, 0.1);
+            padding: 3px 9px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .lead-time-badge svg {
+            width: 12px;
+            height: 12px;
+            opacity: 0.7;
+        }
+
+        /* -------------------------------------------
+           ONE-TAP STATUS SELECTOR (3 PILLS)
+        ------------------------------------------- */
+        .status-selector {
+            display: inline-flex;
+            background: rgba(128, 128, 128, 0.1);
+            padding: 3px;
+            border-radius: 30px;
+            gap: 2px;
+            border: 1px solid var(--border-soft);
+            flex-shrink: 0;
+        }
+        .status-choice-btn {
+            border: none;
+            background: transparent;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.18s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            letter-spacing: 0.02em;
+        }
+        .status-choice-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .status-choice-btn:active {
+            transform: scale(0.96);
+        }
+        .status-choice-btn.is-active.choice-new {
+            background: var(--status-new-bg);
+            color: var(--status-new-text);
+            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.2), 0 0 0 1px var(--status-new-border);
+        }
+        .status-choice-btn.is-active.choice-contacted {
+            background: var(--status-contacted-bg);
+            color: var(--status-contacted-text);
+            box-shadow: 0 1px 3px rgba(217, 119, 6, 0.2), 0 0 0 1px var(--status-contacted-border);
+        }
+        .status-choice-btn.is-active.choice-booked {
+            background: var(--status-booked-bg);
+            color: var(--status-booked-text);
+            box-shadow: 0 1px 3px rgba(5, 150, 105, 0.2), 0 0 0 1px var(--status-booked-border);
+        }
+        .status-btn-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            opacity: 0.9;
+        }
+
+        /* -------------------------------------------
+           CARD DETAILS & TREATMENT
+        ------------------------------------------- */
+        .lead-meta-grid {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .treatment-banner {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--treatment-bg);
+            border: 1px solid rgba(192, 160, 96, 0.35);
+            padding: 6px 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--treatment-text);
+            font-weight: 600;
+        }
+        .treatment-banner svg {
+            color: var(--gold-500);
+            flex-shrink: 0;
+            width: 15px;
+            height: 15px;
+        }
+        .treatment-banner span.val {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .appointment-pill {
+            font-size: 12px;
+            color: var(--text-secondary);
+            background: rgba(128, 128, 128, 0.08);
+            border: 1px solid var(--border-soft);
+            padding: 5px 10px;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+        }
+
+        /* -------------------------------------------
+           BIG ACTION BUTTONS (CALL & COPY)
+        ------------------------------------------- */
+        .lead-action-cluster {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .btn-cta-contact {
+            flex: 1;
+            min-width: 220px;
+            height: 46px;
+            background: var(--btn-contact-bg);
+            color: #FFFFFF;
+            text-decoration: none;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--btn-contact-border);
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0 18px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+            letter-spacing: 0.01em;
+        }
+        .btn-cta-contact:hover {
+            border-color: var(--gold-500);
+            color: var(--gold-400);
+            transform: translateY(-1px);
+        }
+        .btn-cta-contact:active { transform: translateY(0); }
+        .btn-cta-contact svg { color: var(--gold-500); }
+
+        .btn-icon-copy {
+            height: 46px;
+            padding: 0 14px;
+            background: var(--btn-copy-bg);
+            border: 1px solid var(--border-soft);
+            color: var(--text-secondary);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+        .btn-icon-copy:hover {
+            background: var(--btn-copy-hover);
+            color: var(--text-primary);
+            border-color: rgba(192, 160, 96, 0.4);
+        }
+        .btn-icon-copy:active { transform: scale(0.96); }
+
+        /* -------------------------------------------
+           NOTES WITH EXPAND / COLLAPSE
+        ------------------------------------------- */
+        .lead-notes-box {
+            background: var(--notes-bg);
+            border: 1px solid var(--notes-border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            margin-top: 10px;
+        }
+        .notes-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--gold-500);
+            margin-bottom: 4px;
+        }
+        .notes-content {
+            font-size: 13.5px;
+            color: var(--text-primary);
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .notes-content.is-truncated {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .btn-notes-toggle {
+            background: none;
+            border: none;
+            color: var(--gold-500);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 0 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-family: inherit;
+        }
+        .btn-notes-toggle:hover {
+            color: var(--gold-400);
+            text-decoration: underline;
+        }
+
+        /* -------------------------------------------
+           CARD FOOTER & INLINE DELETE CONFIRMATION
+        ------------------------------------------- */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-subtle);
+        }
+        .card-date-subtext {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .delete-action-area {
+            position: relative;
+        }
+        .btn-delete-trigger {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+        .btn-delete-trigger:hover {
+            color: #EF4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .delete-confirm-box {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 4px 8px 4px 12px;
+            border-radius: var(--radius-md);
+            animation: fadeIn 0.15s ease;
+        }
+        .delete-confirm-box.is-open {
+            display: inline-flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .delete-confirm-msg {
+            font-size: 12px;
+            font-weight: 600;
+            color: #EF4444;
+        }
+        .btn-confirm-delete {
+            background: #DC2626;
+            color: #FFFFFF;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s;
+        }
+        .btn-confirm-delete:hover { background: #B91C1C; }
+        .btn-cancel-delete {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-soft);
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .btn-cancel-delete:hover {
+            color: var(--text-primary);
+        }
+
+        /* -------------------------------------------
+           MAX TIER SPECIAL: CALM TABBED QUESTIONS PANEL
+        ------------------------------------------- */
+        .max-panel-section {
+            margin-top: 36px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border-soft);
+        }
+        .max-tabs-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1.5px solid var(--border-soft);
+            margin-bottom: 16px;
+        }
+        .max-tab-btn {
+            background: none;
+            border: none;
+            padding: 0 0 10px 0;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            transition: color 0.18s ease;
+        }
+        .max-tab-btn:hover { color: var(--text-primary); }
+        .max-tab-btn.is-active {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .max-tab-btn.is-active::after {
+            content: "";
+            position: absolute;
+            bottom: -1.5px;
+            left: 0;
+            width: 100%;
+            height: 2.5px;
+            background: var(--gold-500);
+            border-radius: 2px 2px 0 0;
+        }
+        .tab-badge {
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 20px;
+            background: rgba(192, 160, 96, 0.15);
+            color: var(--gold-400);
+            font-weight: 700;
+        }
+        .quiet-empty-line {
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 12px 0;
+        }
+        .qa-item-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            font-size: 13px;
+        }
+        .qa-item-q {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+        }
+        .qa-item-ans {
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.45;
+        }
+        .qa-item-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .btn-add-info {
+            color: var(--gold-500);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 11.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-add-info:hover { text-decoration: underline; color: var(--gold-400); }
+
+        /* -------------------------------------------
+           TOAST NOTIFICATION
+        ------------------------------------------- */
+        #toast-notice {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #181818;
+            color: #FFFFFF;
+            border: 1px solid rgba(192, 160, 96, 0.4);
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        #toast-notice.is-active {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        #toast-notice svg {
+            color: var(--gold-500);
+            width: 16px;
+            height: 16px;
+        }
+
+        /* -------------------------------------------
+           RESPONSIVE MOBILE BREAKPOINTS
+        ------------------------------------------- */
+        @media (max-width: 680px) {
+            .container {
+                padding: 16px 14px 40px;
+            }
+            .stats-row {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+            .stat-card {
+                padding: 10px 6px;
+            }
+            .stat-num {
+                font-size: 20px;
+            }
+            .stat-label {
+                font-size: 9.5px;
+            }
+            .lead-card {
+                padding: 16px 15px;
+                border-radius: var(--radius-lg);
+            }
+            .lead-card-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .status-selector {
+                width: 100%;
+                display: flex;
+            }
+            .status-choice-btn {
+                flex: 1;
+                justify-content: center;
+                padding: 8px 4px;
+                font-size: 11px;
+            }
+            .btn-cta-contact {
+                min-width: 100%;
+                width: 100%;
+                height: 48px;
+                font-size: 14.5px;
+            }
+            .btn-icon-copy {
+                flex: 1;
+                height: 42px;
+                justify-content: center;
+            }
+            .lead-action-cluster {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .lead-action-cluster .btn-icon-copy {
+                width: 100%;
+            }
+            .card-footer {
+                flex-direction: column-reverse;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .delete-action-area {
+                width: 100%;
+                display: flex;
+                justify-content: flex-end;
+            }
+            .delete-confirm-box {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .topbar {
+                padding: 12px 16px;
+            }
+            .topbar h1 {
+                font-size: 15px;
+            }
+            .portal-tag {
+                display: none;
+            }
+            .btn-topbar {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+<!-- ================= LOGIN VIEW (Mid Dashboard Style) ================= -->
+<div id="login-view">
+    <div class="login-card">
+        <div class="login-badge">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5z"></path>
+                <circle cx="12" cy="16" r="1.5"></circle>
+            </svg>
+        </div>
+        <h1 id="login-clinic-name">Bright Smile Dental</h1>
+        <p class="subtitle">Clinic Lead &amp; Patient Management</p>
+        
+        <form onsubmit="event.preventDefault(); doLogin();">
+            <input type="password" id="password-input" placeholder="Enter clinic passcode" autocomplete="current-password" autofocus />
+            <button type="submit" id="login-btn">
+                <span>Sign In</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </form>
+        <div class="login-error" id="login-error"></div>
+    </div>
+</div>
+
+<!-- ================= DASHBOARD VIEW ================= -->
+<div id="dashboard-view">
+    <!-- Sticky Topbar -->
+    <header class="topbar">
+        <div class="brand-cluster">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2C8.5 2 6 5 6 8c0 4 2 8 3.5 12 .5 1.2 2 2 2.5 2s2-.8 2.5-2C16 16 18 12 18 8c0-3-2.5-6-6-6z"/>
+                </svg>
+            </div>
+            <h1>
+                <span id="topbar-clinic-name">Bright Smile Dental</span>
+                <span class="portal-tag">Leads Portal</span>
+            </h1>
+        </div>
+
+        <div class="topbar-actions">
+            <!-- Sun / Moon Light Mode Switch (Dashboard-Specific, does not touch chat widget) -->
+            <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle color mode" aria-label="Toggle theme">
+                <!-- Injected by JS -->
+            </button>
+
+            <!-- Quiet 'Request a change' button (special to Max) -->
+            <a id="email-ranfie-btn" href="mailto:support@ranfie.com?subject=Information%20Update%20Request" class="btn-topbar">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+                <span>Request a change</span>
+            </a>
+
+            <!-- Refresh button -->
+            <button class="btn-topbar" id="refresh-btn" onclick="loadDashboard()" title="Refresh leads">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                    <path d="M21 3v5h-5"></path>
+                </svg>
+                <span>Refresh</span>
+            </button>
+
+            <!-- Sign Out (Only visible when logged in) -->
+            <button class="btn-topbar" id="logout-btn" onclick="doLogout()" title="Sign out">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Logout</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- COUNT BOXES AT TOP THAT FILTER -->
+        <div class="stats-header-wrap">
+            <div class="stats-row">
+                <!-- All Leads -->
+                <div class="stat-card active" data-filter="all" onclick="setFilter('all')">
+                    <div class="stat-num" id="stat-total">0</div>
+                    <div class="stat-label">
+                        <span class="stat-pill-indicator stat-indicator-total"></span>
+                        <span>All</span>
+                    </div>
+                </div>
+
+                <!-- New Leads -->
+                <div class="stat-card" data-filter="new" onclick="setFilter('new')">
+                    <div class="stat-num" id="stat-new">0</div>
+                    <div class="stat-label">
+                        <span class="stat-pill-indicator stat-indicator-new"></span>
+                        <span>New</span>
+                    </div>
+                </div>
+
+                <!-- Contacted Leads -->
+                <div class="stat-card" data-filter="contacted" onclick="setFilter('contacted')">
+                    <div class="stat-num" id="stat-contacted">0</div>
+                    <div class="stat-label">
+                        <span class="stat-pill-indicator stat-indicator-contacted"></span>
+                        <span>Contacted</span>
+                    </div>
+                </div>
+
+                <!-- Booked Leads -->
+                <div class="stat-card" data-filter="booked" onclick="setFilter('booked')">
+                    <div class="stat-num" id="stat-booked">0</div>
+                    <div class="stat-label">
+                        <span class="stat-pill-indicator stat-indicator-booked"></span>
+                        <span>Booked</span>
+                    </div>
+                </div>
+
+                <!-- Hot Leads (Special to Max!) -->
+                <div class="stat-card" data-filter="hot" onclick="setFilter('hot')">
+                    <div class="stat-num" id="stat-hot">0</div>
+                    <div class="stat-label">
+                        <span class="stat-pill-indicator stat-indicator-hot"></span>
+                        <span>Hot 🔥</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feed Subheader: Filter Pill & Download Patient List -->
+        <div class="feed-header">
+            <div class="filter-status-text">
+                <span id="filter-display-title">Showing All Enquiries</span>
+                <span class="filter-pill-active" id="filter-pill" style="display:none;"></span>
+                <button class="btn-clear-filter" id="btn-clear-filter" style="display:none;" onclick="setFilter('all')">Clear filter</button>
+            </div>
+
+            <!-- Download Patient List Button (Special to Max) -->
+            <button class="btn-download-csv" onclick="exportCSV()">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Download patient list</span>
+            </button>
+        </div>
+
+        <!-- Leads List Stream -->
+        <div id="leads-container" class="leads-list">
+            <p class="quiet-empty-line" style="text-align:center;">Loading patient enquiries...</p>
+        </div>
+
+        <!-- MAX SPECIAL: CALM PANEL WITH TWO TABS -->
+        <div class="max-panel-section">
+            <div class="max-tabs-header">
+                <button id="tab-btn-missing" class="max-tab-btn is-active" onclick="switchMaxTab('missing')">
+                    <span>What your website is missing</span>
+                    <span class="tab-badge" id="tab-missing-badge">0</span>
+                </button>
+                <button id="tab-btn-questions" class="max-tab-btn" onclick="switchMaxTab('questions')">
+                    <span>Questions patients asked</span>
+                    <span class="tab-badge" id="tab-questions-badge">0</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: What your website is missing -->
+            <div id="tab-pane-missing">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Tab 2: Questions patients asked -->
+            <div id="tab-pane-questions" style="display:none;">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<!-- Toast Feedback -->
+<div id="toast-notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toast-text">Copied to clipboard</span>
+</div>
+
+<script>
+(function() {
+    const TOKEN_KEY = "ranfie_admin_token";
+    const DASHBOARD_THEME_KEY = "ranfie_dashboard_theme"; // Separate key for dashboard theme
+    let allLeads = [];
+    let gapEvents = [];
+    let allEvents = [];
+    let currentFilter = "all"; // "all" | "new" | "contacted" | "booked" | "hot"
+    let expandedNotes = new Set();
+    let clinicName = "Bright Smile Dental";
+    let activeMaxTab = "missing";
+
+    // ── THEME MANAGEMENT: DASHBOARD-SPECIFIC ──
+    let currentTheme = localStorage.getItem(DASHBOARD_THEME_KEY) || "dark";
+
+    function applyTheme(theme) {
+        currentTheme = theme;
+        localStorage.setItem(DASHBOARD_THEME_KEY, theme);
+        document.body.className = theme === "dark" ? "theme-dark" : "theme-light";
+        const btn = document.getElementById("theme-toggle-btn");
+        if (btn) {
+            btn.innerHTML = theme === "dark" ? `
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            ` : `
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            `;
+        }
+    }
+
+    window.toggleTheme = function() {
+        applyTheme(currentTheme === "dark" ? "light" : "dark");
+    };
+
+    function escapeHtml(s) {
+        return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // ── LEAD TEMPERATURE: HOT, WARM, COLD + ONE SHORT PLAIN LINE WHY ──
+    function getLeadTemperature(lead) {
+        const p = (lead.patient || "").toLowerCase();
+        const treat = (lead.treatment || "").trim();
+        const treatLower = treat.toLowerCase();
+        const note = (lead.note || "").toLowerCase();
+
+        const isEmergency = p.includes("emergency") || treatLower.includes("emergency") || note.includes("emergency") || note.includes("urgent");
+        const isThisWeek = p.includes("this week") || note.includes("this week");
+        const isNextWeeks = p.includes("next few weeks") || p.includes("few weeks") || note.includes("few weeks");
+
+        const hasSpecificTreatment = treat && treatLower !== "general consultation" && treatLower !== "general dental enquiry" && treatLower !== "other" && treatLower !== "treatment...";
+        const treatDisplay = hasSpecificTreatment ? treat : null;
+
+        if (isEmergency) {
+            return {
+                level: "hot",
+                badge: "🔥 Hot",
+                reason: treatDisplay ? `Emergency: Needs ${treatDisplay} ASAP` : "Needs emergency dental care ASAP"
+            };
+        }
+        if (isThisWeek) {
+            return {
+                level: "hot",
+                badge: "🔥 Hot",
+                reason: treatDisplay ? `Wants ${treatDisplay} this week` : "Ready to book this week"
+            };
+        }
+        if (isNextWeeks) {
+            return {
+                level: "warm",
+                badge: "🟡 Warm",
+                reason: treatDisplay ? `Wants ${treatDisplay} within a few weeks` : "Looking to book within a few weeks"
+            };
+        }
+        return {
+            level: "cold",
+            badge: "⚪ Cold",
+            reason: treatDisplay ? `Researching ${treatDisplay}` : "Just researching treatments"
+        };
+    }
+
+    function isHotLead(lead) {
+        return getLeadTemperature(lead).level === "hot";
+    }
+
+    function parseDate(iso) {
+        if (!iso) return new Date();
+        if (iso instanceof Date) return iso;
+        let s = String(iso).trim();
+        // If string does not end with Z or timezone offset (+HH:MM or -HH:MM), treat as UTC
+        if (!s.endsWith("Z") && !/[+-]\d{2}(:\d{2})?$/.test(s)) {
+            s += "Z";
+        }
+        const d = new Date(s);
+        return isNaN(d.getTime()) ? new Date() : d;
+    }
+
+    function formatRelativeTime(iso) {
+        if (!iso) return "Recently";
+        try {
+            const date = parseDate(iso);
+            const now = new Date();
+            const diffSeconds = Math.max(0, Math.floor((now.getTime() - date.getTime()) / 1000));
+            const diffMinutes = Math.floor(diffSeconds / 60);
+            const diffHours = Math.floor(diffMinutes / 60);
+            const diffDays = Math.floor(diffHours / 24);
+
+            if (diffSeconds < 45) return "Just now";
+            if (diffMinutes <= 1) return "1 min ago";
+            if (diffMinutes < 60) return `${diffMinutes} mins ago`;
+            if (diffHours === 1) return "1 hour ago";
+            if (diffHours < 24) return `${diffHours} hours ago`;
+            if (diffDays === 1) return "Yesterday";
+            if (diffDays < 7) return `${diffDays} days ago`;
+            return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+        } catch {
+            return "Recently";
+        }
+    }
+
+    function formatFullDate(iso) {
+        if (!iso) return "";
+        try {
+            const d = parseDate(iso);
+            return d.toLocaleString("en-GB", {
+                day: "numeric", month: "short", year: "numeric",
+                hour: "2-digit", minute: "2-digit"
+            });
+        } catch { return iso; }
+    }
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(msg) {
+        const toast = document.getElementById("toast-notice");
+        const text = document.getElementById("toast-text");
+        if (!toast || !text) return;
+        text.textContent = msg;
+        toast.classList.add("is-active");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toast.classList.remove("is-active");
+        }, 2200);
+    }
+
+    // Auth
+    function getToken() { return localStorage.getItem(TOKEN_KEY); }
+    function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
+    function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+
+    window.doLogin = async function() {
+        const pwInput = document.getElementById("password-input");
+        const pw = pwInput.value.trim();
+        const errEl = document.getElementById("login-error");
+        const btn = document.getElementById("login-btn");
+        errEl.textContent = "";
+
+        if (!pw) { errEl.textContent = "Please enter clinic passcode"; return; }
+
+        btn.disabled = true;
+        btn.innerHTML = `<span>Signing in...</span>`;
+
+        try {
+            const res = await fetch("/api/dashboard", {
+                headers: { "X-Auth-Token": pw }
+            });
+            if (res.status === 401 || !res.ok) {
+                errEl.textContent = "Incorrect passcode. Please try again.";
+                btn.disabled = false;
+                btn.innerHTML = `<span>Sign In</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+                return;
+            }
+
+            setToken(pw);
+            showDashboard();
+            btn.disabled = false;
+            btn.innerHTML = `<span>Sign In</span>`;
+        } catch (e) {
+            errEl.textContent = "Connection error. Please try again.";
+            btn.disabled = false;
+            btn.innerHTML = `<span>Sign In</span>`;
+        }
+    };
+
+    window.doLogout = function() {
+        clearToken();
+        document.getElementById("dashboard-view").style.display = "none";
+        document.getElementById("login-view").style.display = "flex";
+        document.getElementById("password-input").value = "";
+    };
+
+    async function loadConfig() {
+        try {
+            const res = await fetch("/config");
+            if (res.ok) {
+                const cfg = await res.json();
+                if (cfg.client_name) {
+                    clinicName = cfg.client_name;
+                    document.title = clinicName + " - Clinic Lead Portal";
+                    const lName = document.getElementById("login-clinic-name");
+                    const tName = document.getElementById("topbar-clinic-name");
+                    if (lName) lName.textContent = clinicName;
+                    if (tName) tName.textContent = clinicName;
+
+                    const emailBtn = document.getElementById("email-ranfie-btn");
+                    if (emailBtn) {
+                        emailBtn.href = `mailto:support@ranfie.com?subject=Information%20Update%20Request%20-%20${encodeURIComponent(clinicName)}&body=Hi%20RanFie%20Team%2C%0A%0APlease%20update%20the%20following%20details%20for%20${encodeURIComponent(clinicName)}%3A%0A%0A-%20`;
+                    }
+                }
+            }
+        } catch (e) {}
+    }
+
+    window.loadDashboard = async function() {
+        const token = getToken();
+        if (!token) { doLogout(); return; }
+
+        try {
+            const res = await fetch("/api/dashboard", {
+                headers: { "X-Auth-Token": token }
+            });
+            if (res.status === 401) { doLogout(); return; }
+            if (!res.ok) throw new Error("Dashboard fetch error");
+
+            const data = await res.json();
+            allLeads = data.leads || [];
+            allEvents = data.events || [];
+            gapEvents = data.gap_events || [];
+
+            updateStats();
+            updateFilterDisplayTitle();
+            renderLeads();
+            renderMissingQuestions();
+            renderQuestionsList();
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    function updateStats() {
+        const total = allLeads.length;
+        const newCount = allLeads.filter(l => (l.status || "new").toLowerCase() === "new").length;
+        const contactedCount = allLeads.filter(l => (l.status || "").toLowerCase() === "contacted").length;
+        const bookedCount = allLeads.filter(l => (l.status || "").toLowerCase() === "booked").length;
+        const hotCount = allLeads.filter(isHotLead).length;
+
+        document.getElementById("stat-total").textContent = total;
+        document.getElementById("stat-new").textContent = newCount;
+        document.getElementById("stat-contacted").textContent = contactedCount;
+        document.getElementById("stat-booked").textContent = bookedCount;
+        document.getElementById("stat-hot").textContent = hotCount;
+
+        const missingBadge = document.getElementById("tab-missing-badge");
+        if (missingBadge) missingBadge.textContent = gapEvents.length;
+
+        const questionsBadge = document.getElementById("tab-questions-badge");
+        if (questionsBadge) questionsBadge.textContent = allEvents.filter(e => e.query).length;
+    }
+
+    function updateFilterDisplayTitle() {
+        const title = document.getElementById("filter-display-title");
+        const pill = document.getElementById("filter-pill");
+        const clearBtn = document.getElementById("btn-clear-filter");
+        if (!title) return;
+
+        if (currentFilter === "all") {
+            title.textContent = `Showing All Enquiries (${allLeads.length})`;
+            if (pill) pill.style.display = "none";
+            if (clearBtn) clearBtn.style.display = "none";
+        } else if (currentFilter === "hot") {
+            const count = allLeads.filter(isHotLead).length;
+            title.textContent = `Showing Hot Leads (${count})`;
+            if (pill) {
+                pill.textContent = "Hot Leads 🔥";
+                pill.style.display = "inline-block";
+            }
+            if (clearBtn) clearBtn.style.display = "inline-block";
+        } else {
+            const count = allLeads.filter(l => (l.status || "").toLowerCase() === currentFilter).length;
+            const cap = currentFilter.charAt(0).toUpperCase() + currentFilter.slice(1);
+            title.textContent = `Showing ${cap} Enquiries (${count})`;
+            if (pill) {
+                pill.textContent = cap;
+                pill.style.display = "inline-block";
+            }
+            if (clearBtn) clearBtn.style.display = "inline-block";
+        }
+    }
+
+    window.setFilter = function(filter) {
+        currentFilter = filter;
+
+        document.querySelectorAll(".stat-card").forEach(c => {
+            if (c.dataset.filter === filter) c.classList.add("active");
+            else c.classList.remove("active");
+        });
+
+        updateFilterDisplayTitle();
+        renderLeads();
+    };
+
+    function renderLeads() {
+        const container = document.getElementById("leads-container");
+        let filtered = allLeads;
+
+        if (currentFilter === "hot") {
+            filtered = allLeads.filter(isHotLead);
+        } else if (currentFilter !== "all") {
+            filtered = allLeads.filter(l => (l.status || "new").toLowerCase() === currentFilter);
+        }
+
+        if (!allLeads.length) {
+            container.innerHTML = `<p class="quiet-empty-line" style="text-align:center;">No patient enquiries yet.</p>`;
+            return;
+        }
+
+        if (!filtered.length) {
+            container.innerHTML = `<p class="quiet-empty-line" style="text-align:center;">No enquiries under "${escapeHtml(currentFilter)}". <button class="btn-clear-filter" onclick="setFilter('all')">View all</button></p>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(lead => {
+            const rawContact = lead.phone || lead.email || "";
+            const isEmail = !lead.phone && (lead.email || rawContact.includes("@"));
+            const cleanDigits = rawContact.replace(/\s+/g, "");
+            const contactHref = isEmail ? `mailto:${encodeURIComponent(rawContact)}` : `tel:${cleanDigits}`;
+            const actionLabel = isEmail ? `Email ${escapeHtml(lead.name || "Patient")}` : `Call ${escapeHtml(lead.name || "Patient")}`;
+            const displayContact = escapeHtml(rawContact);
+            const treatmentText = escapeHtml(lead.treatment || "General Dental Enquiry");
+
+            const timeAgo = formatRelativeTime(lead.created);
+            const fullDate = formatFullDate(lead.created);
+            const statusKey = (lead.status || "new").toLowerCase();
+            const temp = getLeadTemperature(lead);
+
+            // Time & Status Badge (e.g. "New Lead • 17 mins ago", "Contacted • 2 hours ago")
+            const statusTagLabel = statusKey === "new" ? "New Lead" : (statusKey === "contacted" ? "Contacted" : "Booked");
+            const leadTimeDisplay = `${statusTagLabel} • ${timeAgo}`;
+
+            // Notes truncation & show more
+            const notes = lead.note ? String(lead.note).trim() : "";
+            const isExpanded = expandedNotes.has(lead.id);
+            const isLongNote = notes.length > 120 || notes.includes("\n");
+
+            let notesHtml = "";
+            if (notes) {
+                notesHtml = `
+                    <div class="lead-notes-box">
+                        <div class="notes-header">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                            </svg>
+                            <span>Patient Notes</span>
+                        </div>
+                        <div class="notes-content ${!isExpanded && isLongNote ? 'is-truncated' : ''}" id="notes-text-${lead.id}">${escapeHtml(notes)}</div>
+                        ${isLongNote ? `
+                            <button class="btn-notes-toggle" onclick="window.toggleNote('${lead.id}')">
+                                <span>${isExpanded ? 'Show less' : 'Show more'}</span>
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform:${isExpanded ? 'rotate(180deg)' : 'none'}; transition:transform 0.2s;">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="lead-card status-${statusKey}" id="lead-card-${lead.id}">
+                    <!-- Card Header -->
+                    <div class="lead-card-header">
+                        <div class="lead-title-group">
+                            <div class="lead-name-row">
+                                <h3 class="lead-name">${escapeHtml(lead.name || "Patient Enquiry")}</h3>
+                                <span class="${temp.level}-lead-badge">${temp.badge}</span>
+                                <div class="lead-time-badge" title="Received: ${fullDate}">
+                                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                    <span>${leadTimeDisplay}</span>
+                                </div>
+                            </div>
+                            <div class="lead-temp-reason">${escapeHtml(temp.reason)}</div>
+                        </div>
+
+                        <!-- One-Tap Status Selector (New, Contacted, Booked) -->
+                        <div class="status-selector" role="group" aria-label="Change Lead Status">
+                            <button class="status-choice-btn choice-new ${statusKey === 'new' ? 'is-active' : ''}" onclick="window.updateLeadStatus('${lead.id}', 'new')" title="Set status to New">
+                                <span class="status-btn-dot"></span>
+                                <span>New</span>
+                            </button>
+                            <button class="status-choice-btn choice-contacted ${statusKey === 'contacted' ? 'is-active' : ''}" onclick="window.updateLeadStatus('${lead.id}', 'contacted')" title="Set status to Contacted">
+                                <span class="status-btn-dot"></span>
+                                <span>Contacted</span>
+                            </button>
+                            <button class="status-choice-btn choice-booked ${statusKey === 'booked' ? 'is-active' : ''}" onclick="window.updateLeadStatus('${lead.id}', 'booked')" title="Set status to Booked">
+                                <span class="status-btn-dot"></span>
+                                <span>Booked</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Treatment Banner & Appointment Pill -->
+                    <div class="lead-meta-grid">
+                        <div class="treatment-banner">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2C8.5 2 6 5 6 8c0 4 2 8 3.5 12 .5 1.2 2 2 2.5 2s2-.8 2.5-2C16 16 18 12 18 8c0-3-2.5-6-6-6z"/>
+                            </svg>
+                            <span>Treatment: <span class="val">${treatmentText}</span></span>
+                        </div>
+                        ${lead.time ? `
+                            <div class="appointment-pill">
+                                <span>🕒 ${escapeHtml(lead.time)}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Big Call / Email Button with Number & Copy Button -->
+                    <div class="lead-action-cluster">
+                        <a href="${contactHref}" class="btn-cta-contact">
+                            ${isEmail ? `
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                            ` : `
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                            `}
+                            <span>${actionLabel} &bull; ${displayContact}</span>
+                        </a>
+
+                        <button class="btn-icon-copy" onclick="window.copyToClipboard('${escapeHtml(rawContact)}')" title="Copy ${isEmail ? 'email' : 'phone number'}">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <!-- Expandable Notes -->
+                    ${notesHtml}
+
+                    <!-- Card Footer & Inline Delete Confirmation (No Browser Alert!) -->
+                    <div class="card-footer">
+                        <div class="card-date-subtext">Received ${fullDate}</div>
+                        
+                        <div class="delete-action-area">
+                            <button class="btn-delete-trigger" id="del-btn-${lead.id}" onclick="window.showDeleteConfirm('${lead.id}')">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                </svg>
+                                <span>Delete</span>
+                            </button>
+
+                            <div class="delete-confirm-box" id="confirm-box-${lead.id}">
+                                <span class="delete-confirm-msg">Delete lead?</span>
+                                <button class="btn-confirm-delete" onclick="window.confirmDeleteLead('${lead.id}')">Yes, Delete</button>
+                                <button class="btn-cancel-delete" onclick="window.hideDeleteConfirm('${lead.id}')">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    window.toggleNote = function(id) {
+        if (expandedNotes.has(id)) expandedNotes.delete(id);
+        else expandedNotes.add(id);
+        renderLeads();
+    };
+
+    window.copyToClipboard = function(text) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast("Copied to clipboard"));
+        } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+            showToast("Copied to clipboard");
+        }
+    };
+
+    window.updateLeadStatus = async function(id, targetStatus) {
+        const lead = allLeads.find(l => l.id === id);
+        if (lead) {
+            lead.status = targetStatus;
+            updateStats();
+            updateFilterDisplayTitle();
+            renderLeads();
+        }
+
+        try {
+            await fetch(`/api/leads/${id}/status`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Auth-Token": getToken()
+                },
+                body: JSON.stringify({ status: targetStatus })
+            });
+            showToast(`Status updated to ${targetStatus}`);
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    window.showDeleteConfirm = function(id) {
+        const btn = document.getElementById(`del-btn-${id}`);
+        const box = document.getElementById(`confirm-box-${id}`);
+        if (btn) btn.style.display = "none";
+        if (box) box.classList.add("is-open");
+    };
+
+    window.hideDeleteConfirm = function(id) {
+        const btn = document.getElementById(`del-btn-${id}`);
+        const box = document.getElementById(`confirm-box-${id}`);
+        if (box) box.classList.remove("is-open");
+        if (btn) btn.style.display = "inline-flex";
+    };
+
+    window.confirmDeleteLead = async function(id) {
+        try {
+            const res = await fetch(`/api/leads/${id}`, {
+                method: "DELETE",
+                headers: { "X-Auth-Token": getToken() }
+            });
+            if (res.ok) {
+                allLeads = allLeads.filter(l => l.id !== id);
+                updateStats();
+                updateFilterDisplayTitle();
+                renderLeads();
+                showToast("Lead deleted");
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    };
+
+    window.exportCSV = async function() {
+        try {
+            const res = await fetch("/api/leads/export", {
+                headers: { "X-Auth-Token": getToken() }
+            });
+            if (!res.ok) throw new Error("Export failed");
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${clinicName.toLowerCase().replace(/[^a-z0-9]/g, "_")}_patient_list.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            showToast("Downloaded patient list");
+        } catch (e) {
+            alert("Could not download patient list.");
+        }
+    };
+
+    // ── MAX TIER SPECIAL: TABS FOR QUESTIONS ──
+    window.switchMaxTab = function(tab) {
+        activeMaxTab = tab;
+        const btnM = document.getElementById("tab-btn-missing");
+        const btnQ = document.getElementById("tab-btn-questions");
+        const paneM = document.getElementById("tab-pane-missing");
+        const paneQ = document.getElementById("tab-pane-questions");
+
+        if (tab === "missing") {
+            btnM.classList.add("is-active");
+            btnQ.classList.remove("is-active");
+            paneM.style.display = "block";
+            paneQ.style.display = "none";
+        } else {
+            btnQ.classList.add("is-active");
+            btnM.classList.remove("is-active");
+            paneQ.style.display = "block";
+            paneM.style.display = "none";
+        }
+    };
+
+    function renderMissingQuestions() {
+        const container = document.getElementById("tab-pane-missing");
+        if (!container) return;
+
+        if (!gapEvents.length) {
+            container.innerHTML = `<p class="quiet-empty-line">No missing info &mdash; your website has answered every question.</p>`;
+            return;
+        }
+
+        container.innerHTML = gapEvents.map(ev => {
+            const q = escapeHtml(ev.query || "");
+            const emailSubject = encodeURIComponent(`Add Website Info for ${clinicName}: ${ev.query || ""}`);
+            const emailBody = encodeURIComponent(`Hi RanFie,\n\nA patient asked this on our website, but the assistant didn't have the answer:\n\n"${ev.query || ""}"\n\nPlease add this information to our website assistant:\n\n[Write answer or pricing here]`);
+
+            return `
+                <div class="qa-item-card">
+                    <div>
+                        <div class="qa-item-q">&ldquo;${q}&rdquo;</div>
+                        <div class="qa-item-time">${formatRelativeTime(ev.time)}</div>
+                    </div>
+                    <a href="mailto:support@ranfie.com?subject=${emailSubject}&body=${emailBody}" class="btn-add-info">
+                        <span>Tell RanFie to add this</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function renderQuestionsList() {
+        const container = document.getElementById("tab-pane-questions");
+        if (!container) return;
+
+        const queries = allEvents.filter(e => e.query);
+        if (!queries.length) {
+            container.innerHTML = `<p class="quiet-empty-line">No questions asked yet.</p>`;
+            return;
+        }
+
+        container.innerHTML = queries.map(ev => {
+            const q = escapeHtml(ev.query || "");
+            let ans = "";
+            if (ev.answer) {
+                ans = escapeHtml(ev.answer.substring(0, 160)) + (ev.answer.length > 160 ? "..." : "");
+            }
+
+            return `
+                <div class="qa-item-card">
+                    <div style="flex:1;">
+                        <div class="qa-item-q">&ldquo;${q}&rdquo;</div>
+                        ${ans ? `<div class="qa-item-ans">${ans}</div>` : ''}
+                    </div>
+                    <div class="qa-item-time">${formatRelativeTime(ev.time)}</div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function showDashboard() {
+        document.getElementById("login-view").style.display = "none";
+        document.getElementById("dashboard-view").style.display = "block";
+        loadDashboard();
+    }
+
+    // Startup
+    applyTheme(currentTheme);
+    loadConfig();
+
+    const existingToken = getToken();
+    if (existingToken) {
+        showDashboard();
+    } else {
+        document.getElementById("login-view").style.display = "flex";
+    }
+})();
+</script>
+</body>
+</html>

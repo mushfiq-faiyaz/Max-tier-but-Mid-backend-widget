@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Client Support</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            margin: 0;
+            padding: 0;
+        }
+        .hero {
+            background: white;
+            padding: 80px 20px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .hero h1 { font-size: 3rem; margin-bottom: 10px; color: #111827; }
+        .hero p { font-size: 1.2rem; color: #6b7280; max-width: 600px; margin: 0 auto; }
+        .content { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .content h2 { color: #374151; }
+    </style>
+</head>
+<body>
+
+    <div class="hero">
+        <h1 id="hero-title">Welcome</h1>
+        <p id="hero-subtitle">Have a question? Click the chat bubble in the bottom right to talk with our AI assistant!</p>
+    </div>
+
+    <div class="content">
+        <h2>About Our Services</h2>
+        <p>Ask our AI assistant about services, pricing, opening hours, or booking an appointment.</p>
+    </div>
+
+    <script>
+        fetch('/config').then(r => r.json()).then(c => {
+            if (c.client_name) {
+                document.getElementById('page-title').innerText = c.client_name + " Support";
+                document.getElementById('hero-title').innerText = "Welcome to " + c.client_name;
+            }
+        }).catch(() => {});
+    </script>
+
+    <!-- THE WIDGET -->
+    <script src="widget.js"></script>
+
+</body>
+</html>

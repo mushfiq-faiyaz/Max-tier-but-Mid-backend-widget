@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">Bright Smile Dental Support</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f7f7f6;
+            color: #18181b;
+            margin: 0;
+            padding: 0;
+        }
+        .top-nav {
+            background: #141414;
+            color: #e4e4e7;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        .top-nav a {
+            color: #C0A060;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 6px 14px;
+            border: 1px solid rgba(192, 160, 96, 0.4);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .top-nav a:hover {
+            background: #C0A060;
+            color: #141414;
+        }
+        .hero {
+            background: white;
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 1px solid #eaeaea;
+        }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 10px; color: #141414; }
+        .hero p { font-size: 1.1rem; color: #71717a; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+        .content { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .content h2 { color: #141414; margin-bottom: 12px; }
+        .content p { line-height: 1.7; color: #52525b; margin-bottom: 20px; }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #eaeaea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+        .feature-card h3 { font-size: 16px; color: #141414; margin-bottom: 6px; }
+        .feature-card p { font-size: 13px; color: #71717a; margin: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <div><strong>Bright Smile Dental</strong> &bull; Max Tier Preview</div>
+        <div>
+            <a href="/dashboard" target="_blank">Open Clinic Dashboard &rarr;</a>
+        </div>
+    </div>
+
+    <div class="hero">
+        <h1 id="hero-title">Bright Smile Dental</h1>
+        <p id="hero-subtitle">Premium dental care in Manchester. Try out the Max chat widget in the bottom right corner with interactive booking, price cards, opening hours, emergency cards, and light/dark mode.</p>
+    </div>
+
+    <div class="content">
+        <h2>Our Popular Treatments</h2>
+        <p>Ask our AI assistant about Invisalign, Teeth Whitening, Dental Implants, Routine Check-ups, Emergency Appointments, and opening hours.</p>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <h3>✨ Invisalign Aligners</h3>
+                <p>From £1900 with 0% interest-free monthly finance available.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🦷 Dental Implants</h3>
+                <p>Permanent single and multi-tooth restorations by Dr James Whitford.</p>
+            </div>
+            <div class="feature-card">
+                <h3>⚡ Teeth Whitening</h3>
+                <p>In-clinic Philips Zoom laser whitening and take-home custom trays.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🚨 Emergency Care</h3>
+                <p>Same-day relief for severe toothache, broken teeth, and swelling.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        fetch('/config').then(r => r.json()).then(c => {
+            if (c.client_name) {
+                document.getElementById('page-title').innerText = c.client_name + " Support";
+                document.getElementById('hero-title').innerText = c.client_name;
+            }
+        }).catch(() => {});
+    </script>
+
+    <!-- THE MAX CHAT WIDGET -->
+    <script src="widget.js"></script>
+
+</body>
+</html>

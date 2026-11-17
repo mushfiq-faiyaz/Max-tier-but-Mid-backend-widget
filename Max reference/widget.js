@@ -1,0 +1,1425 @@
+(function() {
+    const e = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.protocol === "file:";
+    const k_cfg = window.RAG_WIDGET_CONFIG || {};
+    const t = k_cfg.baseUrl || (e ? "http://127.0.0.1:8000" : (window.location.origin && window.location.origin !== "null" ? window.location.origin : "https://mini-max-rag.onrender.com"));
+    const n = t + "/chat/stream";
+    const r = t + "/config";
+    const o = t + "/lead";
+    const l = "pub_secret_token_987";
+    let i = "Bright Smile Dental";
+    let a = ["Book Appointment", "Treatment Pricing", "Emergency Dentist", "Opening Hours"];
+    let s = "Hi! Ask me about treatments, prices or opening hours.";
+    let c = "#1A1A1A";
+    let d = "#C0A060";
+    let p = "#ffffff";
+    let m = "#1f2937";
+    let g = "https://booking.brightsmileclinic.co.uk";
+    let clinicPhone = "020 7946 0321";
+    let clinicEmail = "hello@brightsmileclinic.co.uk";
+    new URLSearchParams(window.location.search).get("demo");
+    const h = "https://your-terms-link.com";
+    let u = "Direct";
+    const b = new URLSearchParams(window.location.search);
+    b.get("utm_source") ? u = b.get("utm_source") : b.get("source") ? u = b.get("source") : document.referrer && (u = document.referrer.includes("google") ? "Google Organic" : document.referrer.includes("facebook") ? "Facebook" : "Referral");
+    const f = k_cfg.sessionLimit || 100;
+    const x = k_cfg.dailyLimit || 100;
+    let _limitUnlockTimer = null;
+    let v = 0;
+    let w = [];
+    let k = [];
+    let y = false;
+    let $ = false;
+    let E = new Set;
+    let alreadyShownSuggestions = new Set;
+    let S = [];
+    const T = '<svg viewBox="0 0 24 24" fill="currentColor" style="width:24px; height:24px;"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>';
+    const B = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="width:20px; height:20px; display:block;"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    const I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:18px; height:18px; display:block;"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>';
+    const C = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>';
+    const L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:14px; height:14px;"><path d="M4 4v7a4 4 0 004 4h12"></path><polyline points="16 11 20 15 16 19"></polyline></svg>';
+    const z = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px; height:18px;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+    const M = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px; height:18px;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+    const N = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><rect x="2" y="5" width="20" height="14" rx="2"></rect><circle cx="8" cy="10.5" r="2"></circle><path d="M5 16a3 3 0 0 1 6 0"></path><line x1="14" y1="10" x2="18.5" y2="10"></line><line x1="14" y1="14" x2="18.5" y2="14"></line></svg>';
+    const _ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>';
+
+    function H(e) {
+        if (e === null || e === void 0) return "";
+        return String(e).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")
+    }
+
+    function j(e) {
+        try {
+            const t = new URL(e, window.location.origin);
+            const n = t.protocol.toLowerCase();
+            if (["http:", "https:", "mailto:", "tel:"].includes(n)) return e
+        } catch (e) {}
+        return "#"
+    }
+
+    function A() {
+        return `<div style="width:24px; height:24px; background:${d}; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:12px; font-weight:bold; flex-shrink:0; box-shadow: 0 2px 10px rgba(192,160,96,0.3);">${H(i.charAt(0))}</div>`
+    }
+    let F = A();
+    const P = document.createElement("style");
+    P.innerHTML = `\n        #lr-widget-container * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: normal; word-spacing: normal; -webkit-tap-highlight-color: transparent; outline: none; }\n        #lr-chat-btn { position: fixed; bottom: 24px; right: 24px; width: 58px; height: 58px; background: ${c}; border-radius: 50%; border: 2px solid ${d}; cursor: pointer; box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 0 rgba(192,160,96,0.4); display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s ease, transform 0.3s ease; z-index: 999999; color: ${d}; animation: lr-breathe 3s infinite; }\n        @keyframes lr-breathe { 0% { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 0 rgba(192,160,96,0.5); } 50% { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 12px rgba(192,160,96,0); } 100% { box-shadow: 0 8px 32px rgba(0,0,0,0.3), 0 0 0 0 rgba(192,160,96,0.5); } }\n        #lr-chat-btn:hover { transform: scale(1.08) translateY(-2px); animation: none; box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 4px rgba(192,160,96,0.3); }\n        #lr-chat-btn:active { transform: scale(0.92); }\n        #lr-chat-btn.lr-hidden { opacity: 0; pointer-events: none; transform: scale(0.8) !important; animation: none; }\n        #lr-chat-btn svg { transition: transform 0.4s ease; }\n        #lr-chat-btn.lr-active svg { transform: rotate(90deg); }\n        \n        #lr-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999998; visibility: hidden; opacity: 0; transition: visibility 0.3s, opacity 0.3s ease; }\n        #lr-backdrop.lr-show { visibility: visible; opacity: 1; }\n\n        #lr-chat-window { position: fixed; bottom: 24px; right: 24px; width: 400px; height: 680px; max-height: calc(100vh - 48px); border-radius: 28px; display: flex; flex-direction: column; overflow: hidden; z-index: 999999; visibility: hidden; opacity: 0; transform: translateY(20px) scale(0.98); transition: visibility 0.3s, opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease; pointer-events: none; }\n        #lr-chat-window.lr-open { visibility: visible; opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }\n        \n        .lr-modal-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }\n        .lr-modal-overlay.lr-show { opacity: 1; pointer-events: auto; }\n        .lr-modal-card { background: white; border-radius: 20px; padding: 24px; width: 85%; max-width: 320px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); transform: scale(0.95); transition: transform 0.3s ease; }\n        .lr-modal-overlay.lr-show .lr-modal-card { transform: scale(1); }\n        .lr-modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1a1a1a; }\n        .lr-modal-text { font-size: 14px; color: #64748b; margin-bottom: 24px; line-height: 1.5; }\n        .lr-modal-actions { display: flex; gap: 12px; }\n        .lr-modal-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }\n        .lr-modal-btn-cancel { background: #f1f5f9; color: #1a1a1a; }\n        .lr-modal-btn-cancel:hover { background: #e2e8f0; }\n        .lr-modal-btn-confirm { background: #ef4444; color: white; }\n        .lr-modal-btn-confirm:hover { background: #dc2626; }\n\n        /* --- CONSENT SCREEN STYLES (CARD STYLE, DOES NOT COVER HEADER OR FOOTER) --- */\n        .lr-consent-screen { position: absolute; top: 72px; bottom: 25px; left: 0; right: 0; z-index: 50; display: none; flex-direction: column; justify-content: flex-end; align-items: center; padding: 16px; background: transparent !important; transition: opacity 0.3s ease, visibility 0.3s ease; pointer-events: auto; }\n        .lr-consent-box { background: white; border-radius: 20px; padding: 22px 20px; width: 100%; max-width: 360px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid #E5E7EB; text-align: left; animation: lr-msgIn 0.3s ease-out; }\n        .lr-consent-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; color: #1a1a1a; letter-spacing: -0.2px; }\n        .lr-consent-badge { display: block; width: 100%; background: #FEF3C7; color: #B45309; border: 1px solid rgba(245, 158, 11, 0.25); padding: 8px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; margin-bottom: 14px; box-sizing: border-box; text-align: left; }\n        .lr-consent-text { font-size: 13.5px; line-height: 1.5; color: #475569; margin-bottom: 18px; }\n        .lr-consent-text strong { color: #1f2937; font-weight: 700; }\n        .lr-consent-btn { width: 100%; padding: 13px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; background: ${d}; color: white; cursor: pointer; transition: filter 0.2s, transform 0.1s; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(192, 160, 96, 0.25); }\n        .lr-consent-btn:hover { filter: brightness(0.96); transform: translateY(-1px); }\n        .lr-consent-btn:active { transform: translateY(0); }\n        .lr-consent-terms-wrap { text-align: center; width: 100%; }\n        .lr-consent-link { color: ${d}; text-decoration: underline; font-size: 12px; font-weight: 500; opacity: 0.9; }\n        .lr-consent-link:hover { opacity: 1; }\n\n        .lr-theme-light #lr-chat-window { background: #FCFAF8; border: 2px solid #E5E7EB; box-shadow: 0 32px 80px -16px rgba(0,0,0,0.15), 0 0 0 1px #E5E7EB; }\n        .lr-theme-light #lr-header { background: #1A1A1A; border-bottom: 1px solid rgba(255,255,255,0.1); }\n        .lr-theme-light .lr-header-title { color: #ffffff; }\n        .lr-theme-light .lr-header-status { color: rgba(255,255,255,0.7); }\n        .lr-theme-light #lr-reset, .lr-theme-light #lr-close, .lr-theme-light #lr-theme-toggle { color: rgba(255,255,255,0.7); }\n        .lr-theme-light #lr-reset:hover, .lr-theme-light #lr-close:hover, .lr-theme-light #lr-theme-toggle:hover { color: #ffffff; }\n        .lr-theme-light #lr-messages { background: #FCFAF8; }\n        .lr-theme-light .lr-system-msg { color: #94a3b8; }\n        .lr-theme-light .lr-msg.bot { background: #ffffff; color: #1a1a1a; border: 1px solid #E5E7EB; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }\n        .lr-theme-light #lr-input-area { background: #ffffff; border-top: 2px solid #E5E7EB; }\n        .lr-theme-light #lr-input { background: #FCFAF8; border: 1px solid #E5E7EB; color: #1a1a1a; }\n        .lr-theme-light #lr-input::placeholder { color: #94a3b8; }\n        .lr-theme-light #lr-input:focus { border-color: ${d}; box-shadow: 0 0 0 3px rgba(192, 160, 96, 0.15); }\n        .lr-theme-light .lr-branding { background: #ffffff; color: #94a3b8; border-top: 1px solid #E5E7EB; }\n        .lr-theme-light .lr-action-chip { background: white; border: 1.5px solid ${d}; color: ${c}; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }\n        .lr-theme-light .lr-action-chip:hover { background: rgba(192, 160, 96, 0.05); color: #000; }\n        .lr-theme-light .lr-action-chip.lr-action-chip-primary { background: ${d}; border-color: ${d}; color: white; font-weight: 600; }\n        .lr-theme-light .lr-action-chip.lr-action-chip-primary:hover { background: ${d}; color: white; filter: brightness(0.95); box-shadow: 0 6px 16px rgba(192, 160, 96, 0.3); }\n        .lr-theme-light .lr-inline-tool-btn { background: #ffffff; border: 1px solid rgba(192,160,96,0.4); color: ${d}; }\n        .lr-theme-light .lr-inline-tool-btn:hover { background: ${d}; color: white; border-color: ${d}; }\n        .lr-theme-light .lr-fade-bottom { background: linear-gradient(to bottom, transparent, #FCFAF8) !important; }\n        .lr-theme-light .lr-price-card { background: #ffffff; border: 1px solid #E5E7EB; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }\n        .lr-theme-light .lr-price-name { color: #1a1a1a; }\n        .lr-theme-light .lr-price-val { color: ${d}; }\n        .lr-theme-light .lr-step-card { background: #ffffff; border: 1px solid #E5E7EB; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }\n        .lr-theme-light .lr-emergency-999-text { color: #b91c1c; border-top-color: rgba(239, 68, 68, 0.2); }\n        .lr-theme-light .lr-step-title { color: #1a1a1a; }\n        .lr-theme-light .lr-step-input { background: #FCFAF8; border: 2px solid #E5E7EB; color: #1a1a1a; }\n        .lr-theme-light .lr-success-card { background: #ffffff; border: 2px solid ${d}; box-shadow: 0 8px 24px rgba(192, 160, 96, 0.15); }\n        .lr-theme-light .lr-success-title { color: #1a1a1a; }\n        .lr-theme-light .lr-success-text { color: #64748b; }\n        .lr-theme-light .lr-sources-summary { color: #999; }\n        .lr-theme-light .lr-sources-summary:hover { color: #333; }\n        .lr-theme-light .lr-sources-list { background: #ffffff; border: 1px solid #E5E7EB; box-shadow: 0 12px 32px rgba(0,0,0,0.1); }\n        .lr-theme-light .lr-sources-list a, .lr-theme-light .lr-sources-list span { color: #64748b; }\n        .lr-theme-light .lr-contact-btn { background: rgba(192,160,96,0.1); color: #b45309; border: 1px solid rgba(192,160,96,0.3); }\n        .lr-theme-light .lr-contact-btn:hover { background: rgba(192,160,96,0.2); transform: translateY(-1px); }\n        .lr-theme-light .lr-msg.bot .lr-timestamp { color: #94a3b8; }\n        .lr-theme-light .lr-msg.user .lr-timestamp { color: rgba(255,255,255,0.85); }\n        .lr-theme-light .lr-btn-prompt-no { border: 1px solid #E5E7EB; color: #64748b; }\n        .lr-theme-light .lr-btn-prompt-no:hover { background: #F1F5F9; }\n        .lr-theme-light .lr-error-text { color: #dc2626; }\n        .lr-theme-light .lr-review-row { border-bottom: 1px solid #E5E7EB; }\n        .lr-theme-light .lr-review-edit { color: ${d}; }\n        .lr-theme-light .lr-consent-screen { background: transparent; }\n\n        .lr-theme-dark #lr-chat-window { background: #121212; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 32px 80px -16px rgba(0,0,0,0.8), 0 0 0 1px ${d}40; }\n        .lr-theme-dark #lr-header { background: ${c}; color: ${d}; border-bottom: 1px solid rgba(255,255,255,0.1); }\n        .lr-theme-dark .lr-header-title { color: white; }\n        .lr-theme-dark .lr-header-status { color: rgba(255,255,255,0.7); }\n        .lr-theme-dark #lr-reset, .lr-theme-dark #lr-close, .lr-theme-dark #lr-theme-toggle { color: rgba(255,255,255,0.7); }\n        .lr-theme-dark #lr-reset:hover, .lr-theme-dark #lr-close:hover, .lr-theme-dark #lr-theme-toggle:hover { color: white; }\n        .lr-theme-dark #lr-messages { background: #121212; }\n        .lr-theme-dark .lr-system-msg { color: #64748b; }\n        .lr-theme-dark .lr-msg.bot { background: #1e1e1e; color: #f3f4f6; border: 1px solid rgba(255,255,255,0.06); }\n        .lr-theme-dark #lr-input-area { background: #121212; border-top: 1px solid rgba(255,255,255,0.05); }\n        .lr-theme-dark #lr-input { background: #1e1e1e; border: 1px solid rgba(192,160,96,0.3); color: #ffffff; }\n        .lr-theme-dark #lr-input::placeholder { color: #64748b; }\n        .lr-theme-dark #lr-input:focus { border-color: ${d}; box-shadow: 0 0 0 2px rgba(192,160,96,0.2); }\n        .lr-theme-dark .lr-branding { background: #121212; color: #64748b; border-top: 1px solid rgba(255,255,255,0.05); }\n        .lr-theme-dark .lr-action-chip { background: #1e1e1e; border: 1.5px solid rgba(192,160,96,0.6); color: #e2e8f0; }\n        .lr-theme-dark .lr-action-chip:hover { background: rgba(192,160,96,0.15); color: white; }\n        .lr-theme-dark .lr-action-chip.lr-action-chip-primary { background: ${d}; color: white; border-color: ${d}; }\n        .lr-theme-dark .lr-action-chip.lr-action-chip-primary:hover { filter: brightness(0.95); }\n        .lr-theme-dark .lr-modal-card { background: #1e1e1e; }\n        .lr-theme-dark .lr-modal-title { color: #ffffff; }\n        .lr-theme-dark .lr-modal-text { color: #94a3b8; }\n        .lr-theme-dark .lr-modal-btn-cancel { background: rgba(255,255,255,0.1); color: #ffffff; }\n        .lr-theme-dark .lr-modal-btn-cancel:hover { background: rgba(255,255,255,0.15); }\n        .lr-theme-dark .lr-inline-tool-btn { background: #1e1e1e; border: 1px solid rgba(192,160,96,0.4); color: ${d}; }\n        .lr-theme-dark .lr-inline-tool-btn:hover { background: ${d}; color: white; border-color: ${d}; }\n        .lr-theme-dark .lr-fade-bottom { background: linear-gradient(to bottom, transparent, #121212) !important; }\n        .lr-theme-dark .lr-price-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }\n        .lr-theme-dark .lr-price-name { color: #e2e8f0; }\n        .lr-theme-dark .lr-price-val { color: ${d}; }\n        .lr-theme-dark .lr-step-card { background: #1e1e1e; border: 1px solid rgba(255,255,255,0.1); }\n        .lr-theme-dark .lr-emergency-999-text { color: #fca5a5; border-top-color: rgba(239, 68, 68, 0.25); }\n        .lr-theme-dark .lr-step-title { color: #f3f4f6; }\n        .lr-theme-dark .lr-step-input { background: #121212; border: 2px solid rgba(255,255,255,0.1); color: white; }\n        .lr-theme-dark .lr-success-card { background: #1e1e1e; border: 2px solid ${d}; }\n        .lr-theme-dark .lr-success-title { color: #ffffff; }\n        .lr-theme-dark .lr-success-text { color: #cbd5e1; }\n        .lr-theme-dark .lr-sources-summary { color: #64748b; }\n        .lr-theme-dark .lr-sources-summary:hover { color: #cbd5e1; }\n        .lr-theme-dark .lr-sources-list { background: #1e1e1e; border: 1px solid rgba(255,255,255,0.1); }\n        .lr-theme-dark .lr-sources-list a, .lr-theme-dark .lr-sources-list span { color: #94a3b8; }\n        .lr-theme-dark .lr-contact-btn { background: rgba(192,160,96,0.15); color: #D4B578; border: 1px solid rgba(192,160,96,0.4); }\n        .lr-theme-dark .lr-contact-btn:hover { background: rgba(192,160,96,0.25); }\n        .lr-theme-dark .lr-msg.bot .lr-timestamp { color: #64748b; }\n        .lr-theme-dark .lr-msg.user .lr-timestamp { color: rgba(255,255,255,0.6); }\n        .lr-theme-dark .lr-btn-prompt-no { border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; }\n        .lr-theme-dark .lr-btn-prompt-no:hover { background: rgba(255,255,255,0.1); }\n        .lr-theme-dark .lr-error-text { color: #f87171; }\n        .lr-theme-dark .lr-review-row { border-bottom: 1px solid rgba(255,255,255,0.1); }\n        .lr-theme-dark .lr-review-edit { color: #D4B578; }\n        .lr-theme-dark .lr-consent-screen { background: transparent; }\n        .lr-theme-dark .lr-consent-box { background: #1e1e1e; border-color: rgba(255,255,255,0.08); box-shadow: 0 14px 40px rgba(0,0,0,0.5); }\n        .lr-theme-dark .lr-consent-title { color: #ffffff; }\n        .lr-theme-dark .lr-consent-badge { background: rgba(192,160,96,0.15); color: #D4B578; border-color: rgba(192,160,96,0.3); }\n        .lr-theme-dark .lr-consent-text { color: #94a3b8; }\n        .lr-theme-dark .lr-consent-text strong { color: #ffffff; }\n        .lr-theme-dark .lr-consent-link { color: #D4B578; }\n\n        #lr-header { padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; transition: background-color 0.4s ease, border-color 0.4s ease; }\n        .lr-header-left { display: flex; align-items: center; gap: 12px; }\n        .lr-logo { width: 40px; height: 40px; background: ${d}; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }\n        .lr-header-text { display: flex; flex-direction: column; }\n        .lr-header-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; transition: color 0.4s ease; }\n        .lr-header-status { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 500; margin-top: 2px; transition: color 0.4s ease; }\n        .lr-status-dot { width: 8px; height: 8px; border-radius: 50%; background: ${D()?"#22c55e":"#ef4444"}; box-shadow: 0 0 8px ${D()?"#22c55e":"#ef4444"}; }\n        .lr-header-actions { display: flex; gap: 12px; align-items: center; }\n        #lr-reset, #lr-close, #lr-theme-toggle { background: none; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s, transform 0.2s, color 0.2s; }\n        #lr-reset:hover, #lr-close:hover, #lr-theme-toggle:hover { opacity: 1; transform: scale(1.05); }\n        \n        #lr-messages { position: relative; flex: 1; padding: 20px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.1) transparent; overflow-anchor: none; padding-bottom: 60px; transition: background-color 0.4s ease; overscroll-behavior: contain; }\n        #lr-messages::-webkit-scrollbar { width: 4px; }\n        #lr-messages::-webkit-scrollbar-track { background: transparent; }\n        #lr-messages::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.1); border-radius: 10px; }\n        .lr-spacer { flex-grow: 1; min-height: 20px; pointer-events: none; }\n        .lr-msg-row { display: flex; align-items: flex-end; gap: 8px; width: 100%; animation: lr-msgIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }\n        .lr-msg-row.user { justify-content: flex-end; }\n        .lr-msg-row.bot { justify-content: flex-start; }\n        .lr-system-msg-row { display: flex; justify-content: center; width: 100%; margin: 4px 0; }\n        .lr-system-msg { background: transparent; font-size: 11px; font-weight: 500; text-align: center; width: 100%; line-height: 1.4; transition: color 0.4s ease; }\n        .lr-msg { position: relative; max-width: 85%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.5; word-wrap: break-word; animation: lr-msgIn 0.3s ease-out; display: block; width: fit-content; transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease; }\n        .lr-msg.lr-has-table { max-width: 100%; width: 100%; }\n        @keyframes lr-msgIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }\n        .lr-msg.user { background: linear-gradient(135deg, ${d} 0%, #D4B578 100%); color: white; border-bottom-right-radius: 4px; box-shadow: 0 4px 16px rgba(192, 160, 96, 0.3); }\n        .lr-msg.bot { border-bottom-left-radius: 4px; }\n        .lr-msg-text { word-wrap: break-word; }\n        .lr-msg.bot ul { margin: 6px 0; padding-left: 16px; }\n        .lr-msg.bot li { margin: 0 0 4px 0; line-height: 1.5; }\n        .lr-msg a { color: ${d}; text-decoration: underline; word-break: break-word; font-weight: 600; }\n        .lr-theme-dark .lr-msg.bot a { color: #D4B578; }\n        .lr-pad { display: inline-block; width: 40px; height: 1px; }\n        .lr-pad.lr-has-src { width: 92px; }\n        .lr-msg-footer { position: absolute; right: 12px; bottom: 7px; display: flex; align-items: center; gap: 8px; line-height: 1; margin: 0; width: auto; z-index: 10; }\n        .lr-timestamp { font-size: 9px; flex-shrink: 0; font-weight: 500; }\n        .lr-table-container { width: 100%; overflow-x: auto; margin: 10px 0; border-radius: 8px; border: 1px solid #E5E7EB; }\n        .lr-theme-dark .lr-table-container { border-color: rgba(255,255,255,0.1); }\n        .lr-table { width: 100%; border-collapse: collapse; font-size: 12px; }\n        .lr-table th { background: #f8fafc; padding: 10px 12px; text-align: left; border-bottom: 2px solid #E5E7EB; white-space: nowrap; font-weight: 600; color: #475569; }\n        .lr-theme-dark .lr-table th { background: rgba(255,255,255,0.05); border-bottom-color: rgba(255,255,255,0.1); color: #e2e8f0; }\n        .lr-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }\n        .lr-theme-dark .lr-table td { border-bottom-color: rgba(255,255,255,0.05); }\n        .lr-table tr:last-child td { border-bottom: none; }\n        .lr-table tr:nth-child(even) { background: #f8fafc; }\n        .lr-theme-dark .lr-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }\n        @media (max-width: 480px) {\n            .lr-table-container { border: none; overflow-x: visible; }\n            .lr-table, .lr-table thead, .lr-table tbody, .lr-table th, .lr-table td, .lr-table tr { display: block; }\n            .lr-table thead tr { position: absolute; top: -9999px; left: -9999px; }\n            .lr-table tr { border: 1px solid #E5E7EB; margin-bottom: 12px; border-radius: 10px; background: #fff; padding: 4px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }\n            .lr-table tr:nth-child(even) { background: #fff; }\n            .lr-table td { border: none; border-bottom: 1px solid #f1f5f9; position: relative; padding: 10px 12px 10px 45%; text-align: right; font-size: 13px; }\n            .lr-table td:last-child { border-bottom: none; }\n            .lr-table td:before { content: attr(data-label); position: absolute; left: 12px; width: 40%; padding-right: 10px; white-space: normal; text-align: left; font-weight: 600; color: #64748b; }\n            .lr-theme-dark .lr-table tr { background: #1e1e1e; border-color: rgba(255,255,255,0.1); }\n            .lr-theme-dark .lr-table td { border-bottom-color: rgba(255,255,255,0.05); }\n            .lr-theme-dark .lr-table td:before { color: #94a3b8; }\n        }\n        .lr-contact-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }\n        .lr-contact-btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; transition: all 0.2s; cursor: pointer; gap: 6px; }\n        \n        .lr-price-card { display: flex; justify-content: space-between; align-items: center; border-radius: 8px; padding: 8px 10px; margin: 6px 0; box-shadow: 0 1px 4px rgba(0,0,0,0.02); transition: background-color 0.4s ease, border-color 0.4s ease; gap: 10px; }\n        .lr-price-name { font-weight: 600; font-size: 13px; flex: 1; transition: color 0.4s ease; white-space: normal; word-break: break-word; line-height: 1.3; }\n        .lr-price-val { font-weight: 700; color: ${d}; font-size: 13px; white-space: nowrap; flex-shrink: 0; }\n        .lr-stream-price { font-weight: 700; color: ${d}; }\n        .lr-stream-bullet { display: inline-block; width: 4px; height: 4px; background-color: currentColor; border-radius: 50%; margin-right: 8px; margin-bottom: 2px; vertical-align: middle; opacity: 0.7; }\n        .lr-progress-container { width: 100%; height: 4px; background: rgba(0,0,0,0.1); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }\n        .lr-progress-fill { height: 100%; background: ${d}; border-radius: 2px; transition: width 0.4s ease; }\n\n        #lr-lead-step-card { margin-top: 16px; }\n\n        \n        .lr-choice-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }\n        .lr-choice-chip { flex: 1 1 calc(50% - 7px); padding: 9px 8px; border-radius: 10px; border: 1.5px solid rgba(192, 160, 96, 0.35); background: transparent; color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-family: inherit; user-select: none; }\n        .lr-choice-chip:hover { border-color: ${d}; background: rgba(192, 160, 96, 0.1); }\n        .lr-choice-chip.is-selected { border-color: ${d} !important; background: ${d} !important; color: #141414 !important; font-weight: 700; box-shadow: 0 2px 8px rgba(192, 160, 96, 0.3); }\n        .lr-dot-red { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.6); flex-shrink: 0; }\n        .lr-dot-amber { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.6); flex-shrink: 0; }\n        .lr-dot-green { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.6); flex-shrink: 0; }\n        .lr-dot-grey { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; flex-shrink: 0; }\n        .lr-emergency-box { margin-top: 10px; margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.35); text-align: left; }\n        .lr-emergency-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }\n        .lr-emergency-actions a, .lr-emergency-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 9px 8px; background: #dc2626; color: #ffffff !important; border-radius: 9px; text-decoration: none !important; text-align: center; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3); transition: all 0.2s ease; cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.15); min-width: 0; }\n        .lr-emergency-actions a:hover, .lr-emergency-btn:hover { background: #b91c1c; box-shadow: 0 3px 8px rgba(220, 38, 38, 0.4); transform: translateY(-1px); text-decoration: none !important; }\n        .lr-emergency-actions a:active, .lr-emergency-btn:active { transform: translateY(0); }\n        .lr-em-btn-top { display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #ffffff; }\n        .lr-em-btn-top svg { width: 14px; height: 14px; flex-shrink: 0; }\n        .lr-em-btn-sub { font-size: 11px; font-weight: 600; opacity: 0.92; margin-top: 3px; line-height: 1.2; white-space: nowrap; letter-spacing: 0.2px; color: #ffffff; }\n        .lr-emergency-999-text { font-size: 11px; color: #fca5a5; font-weight: 500; line-height: 1.45; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(239, 68, 68, 0.22); display: flex; align-items: flex-start; gap: 6px; }\n        .lr-emergency-999-icon { width: 13px; height: 13px; flex-shrink: 0; margin-top: 1.5px; opacity: 0.85; }.lr-step-card { border: 1px solid; border-radius: 16px; padding: 16px; width: 100%; box-shadow: 0 8px 24px rgba(0,0,0,0.04); transition: background-color 0.4s ease, border-color 0.4s ease; }\n        .lr-step-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; transition: color 0.4s ease; }\n        .lr-step-input { width: 100%; padding: 12px; border: 2px solid; border-radius: 10px; font-size: 14px; margin-bottom: 12px; font-family: inherit; outline: none; transition: all 0.2s; }\n        .lr-step-input:focus { border-color: ${d}; box-shadow: 0 0 0 4px rgba(192, 160, 96, 0.15); }\n        .lr-step-actions { display: flex; gap: 8px; }\n        .lr-step-btn { flex: 1; padding: 10px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }\n        .lr-btn-next { background: ${d}; color: white; }\n        .lr-btn-next:hover { filter: brightness(0.95); }\n        .lr-btn-skip { background: #f1f5f9; color: #475569; }\n        .lr-success-card { border: 2px solid ${d}; border-radius: 16px; padding: 20px; text-align: center; width: 100%; box-shadow: 0 8px 24px rgba(192, 160, 96, 0.1); animation: lr-popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); transition: background-color 0.4s ease; }\n        .lr-success-icon { width: 48px; height: 48px; background: ${d}; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; }\n        .lr-success-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; transition: color 0.4s ease; }\n        .lr-success-text { font-size: 13px; line-height: 1.5; transition: color 0.4s ease; }\n        .lr-skeleton-inner { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 140px; padding: 2px 0; }\n        .lr-skeleton-line { height: 10px; border-radius: 5px; position: relative; overflow: hidden; }\n        .lr-skeleton-line:nth-child(1) { width: 100%; }\n        .lr-skeleton-line:nth-child(2) { width: 85%; }\n        .lr-skeleton-line:nth-child(3) { width: 60%; }\n        .lr-theme-light .lr-skeleton-line { background: #e2e8f0; }\n        .lr-theme-light .lr-skeleton-line::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent); animation: lr-shimmer 2s infinite; }\n        .lr-theme-dark .lr-skeleton-line { background: #2a2a2a; }\n        .lr-theme-dark .lr-skeleton-line::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); animation: lr-shimmer 2s infinite; }\n        @keyframes lr-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }\n        .lr-agentic-status { font-size: 13px; font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; animation: lr-fadeIn 0.3s ease-out; }\n        .lr-theme-light .lr-agentic-status { color: #64748b; }\n        .lr-theme-dark .lr-agentic-status { color: #94a3b8; }\n        .lr-theme-light .lr-agentic-status svg { color: ${d}; }\n        .lr-theme-dark .lr-agentic-status svg { color: ${d}; }\n        @keyframes lr-fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }\n        \n        .lr-stream-text { } \n        \n        .lr-sources-details { position: relative; }\n        .lr-sources-summary { background: none; border: none; padding: 0; margin: 0; font-size: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; list-style: none; outline: none; user-select: none; transition: color 0.4s ease; }\n        .lr-sources-summary::-webkit-details-marker { display: none; }\n        .lr-source-arrow { transition: transform 0.25s ease; width: 10px; height: 10px; }\n        .lr-sources-details[open] .lr-source-arrow { transform: rotate(180deg); }\n        .lr-sources-list { position: absolute; bottom: 100%; right: 0; margin-bottom: 6px; border: 1px solid; padding: 10px; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.15); width: 220px; z-index: 99; animation: lr-msgIn 0.2s ease-out; transition: background-color 0.4s ease, border-color 0.4s ease; }\n        .lr-sources-list a, .lr-sources-list span { font-size: 10px; text-decoration: none; display: block; margin-bottom: 6px; line-height: 1.4; word-wrap: break-word; white-space: normal; transition: color 0.4s ease; }\n        .lr-sources-list a:last-child, .lr-sources-list span:last-child { margin-bottom: 0; }\n        .lr-quick-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; padding-left: 32px; box-sizing: border-box; width: 100%; }\n        .lr-action-chip { padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); display: flex; align-items: center; gap: 8px; width: fit-content; }\n        .lr-action-chip svg { width: 14px; height: 14px; stroke-width: 2.5; stroke: currentColor; flex-shrink: 0; }\n        .lr-action-chip:hover { transform: translateY(-1.5px); box-shadow: 0 6px 16px rgba(192, 160, 96, 0.15); }\n        #lr-input-area { padding: 12px 16px 16px 16px; display: flex; align-items: flex-end; gap: 8px; z-index: 20; position: relative; transition: background-color 0.4s ease, border-top-color 0.4s ease; }\n        .lr-inline-tool-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-bottom: 2px; cursor: pointer; text-decoration: none; transition: all 0.2s; position: relative; }\n        .lr-inline-tool-btn:hover { transform: translateY(-2px); }\n        .lr-tool-tooltip { position: absolute; bottom: calc(100% + 9px); left: 0; transform: translateY(4px); padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0.2px; white-space: nowrap; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s; z-index: 100; }\n        .lr-tool-tooltip::after { content: \'\'; position: absolute; top: 100%; left: 19px; margin-top: -4px; width: 6px; height: 6px; background: inherit; border-right: 1px solid rgba(192, 160, 96, 0.4); border-bottom: 1px solid rgba(192, 160, 96, 0.4); transform: translateX(-50%) rotate(45deg); }\n        .lr-theme-light .lr-tool-tooltip { background: #ffffff; color: #1a1a1a; border: 1px solid rgba(192, 160, 96, 0.4); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }\n        .lr-theme-dark .lr-tool-tooltip { background: #1e1e1e; color: #f3f4f6; border: 1px solid rgba(192, 160, 96, 0.4); box-shadow: 0 4px 14px rgba(0,0,0,0.45); }\n        .lr-inline-tool-btn:hover .lr-tool-tooltip, .lr-inline-tool-btn:active .lr-tool-tooltip, .lr-inline-tool-btn:focus-visible .lr-tool-tooltip, .lr-inline-tool-btn.lr-holding .lr-tool-tooltip, .lr-inline-tool-btn.lr-hint-visible .lr-tool-tooltip { opacity: 1; visibility: visible; transform: translateY(0); }\n        #lr-input { flex: 1; min-width: 0; padding: 8px 14px; border-radius: 20px; outline: none; font-size: 14px; transition: all 0.2s; font-family: inherit; line-height: 1.5; max-height: 120px; min-height: 38px; overflow-y: auto; resize: none; scrollbar-width: none; }\n        #lr-input::-webkit-scrollbar { display: none; }\n        #lr-input::placeholder { transition: opacity 0.35s ease, color 0.35s ease; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }\n        #lr-input.lr-hint-fade::placeholder { opacity: 0; }\n        @keyframes lr-soft-gold-pulse { 0%, 100% { box-shadow: 0 0 0 1.5px rgba(192, 160, 96, 0.35), 0 0 10px rgba(192, 160, 96, 0.2); border-color: rgba(192, 160, 96, 0.6); } 50% { box-shadow: 0 0 0 2.5px rgba(192, 160, 96, 0.55), 0 0 16px rgba(192, 160, 96, 0.35); border-color: rgba(192, 160, 96, 0.85); } }\n        #lr-input.lr-input-glow { animation: lr-soft-gold-pulse 3s ease-in-out infinite; border-color: rgba(192, 160, 96, 0.65) !important; }\n        .lr-theme-light #lr-input.lr-input-glow { background: #FFFDF9; }\n        .lr-theme-dark #lr-input.lr-input-glow { background: #23201a; }\n        #lr-send { background: ${d}; color: white; border: none; border-radius: 50%; width: 38px; height: 38px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-bottom: 2px; transition: transform 0.2s, opacity 0.2s; box-shadow: 0 4px 12px rgba(192, 160, 96, 0.3); }\n        #lr-send:hover { transform: scale(1.05); }\n        #lr-send:active { transform: scale(0.95); }\n        #lr-send:disabled { opacity: 0.45 !important; cursor: not-allowed !important; transform: none !important; box-shadow: none !important; pointer-events: none !important; }
+        #lr-input.lr-disabled-state, #lr-input:disabled { cursor: not-allowed !important; user-select: none; transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease; }
+        .lr-theme-light #lr-input.lr-disabled-state, .lr-theme-light #lr-input:disabled { background: #f8fafc !important; border-color: #e2e8f0 !important; color: #94a3b8 !important; }
+        .lr-theme-light #lr-input.lr-disabled-state::placeholder, .lr-theme-light #lr-input:disabled::placeholder { color: #94a3b8 !important; opacity: 0.9; }
+        .lr-theme-dark #lr-input.lr-disabled-state, .lr-theme-dark #lr-input:disabled { background: rgba(255, 255, 255, 0.04) !important; border-color: rgba(192, 160, 96, 0.25) !important; color: #64748b !important; }
+        .lr-theme-dark #lr-input.lr-disabled-state::placeholder, .lr-theme-dark #lr-input:disabled::placeholder { color: #64748b !important; opacity: 0.9; }
+        .lr-limit-msg { border-left: 3px solid ${d} !important; }
+        .lr-msg.lr-welcome-msg { padding: 9px 13px 18px 13px !important; font-size: 13.5px !important; line-height: 1.42 !important; max-width: 82% !important; display: inline-block !important; width: auto !important; }
+        .lr-msg.lr-welcome-msg .lr-msg-footer { bottom: 5px !important; right: 10px !important; }
+        .lr-msg.lr-welcome-msg .lr-timestamp { font-size: 8.5px !important; opacity: 0.85; }\n        .lr-branding { font-size: 9px; padding: 5px 6px; border-top: 1px solid; text-align: center; font-weight: 500; z-index: 20; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; transition: background-color 0.4s ease, color 0.4s ease, border-top-color 0.4s ease; }\n        .lr-warning-text { font-weight: 600; white-space: nowrap; }\n        .lr-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60px; pointer-events: none; z-index: 15; transition: background 0.4s ease; }\n\n        /* ✨ Dynamic Suggestions Styles (Fixed Layout) */\n        .lr-suggestions-container { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 14px; animation: lr-fadeIn 0.5s ease-out; }\n        .lr-suggestion-btn { background: none; border: none; padding: 6px 0; color: ${d}; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: flex-start; gap: 6px; text-align: left; line-height: 1.4; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline: none; }\n        .lr-suggestion-btn:hover { transform: translateX(4px); filter: brightness(1.2); }\n        .lr-suggestion-btn svg { width: 14px; height: 14px; opacity: 0.8; flex-shrink: 0; margin-top: 2px; }\n\n        .lr-booking-prompt { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(128,128,128,0.15); animation: lr-fadeIn 0.4s ease-out; padding-bottom: 24px; }\n        .lr-booking-text { font-size: 13px; font-weight: 500; margin-bottom: 10px; }\n        .lr-booking-actions { display: flex; gap: 8px; }\n        .lr-btn-prompt-yes { flex: 1; background: ${d}; color: white; border: none; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.1s; }\n        .lr-btn-prompt-yes:active { transform: scale(0.97); }\n        .lr-btn-prompt-no { flex: 1; background: transparent; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; }\n\n        .lr-error-text { font-size: 12px; font-weight: 600; margin-bottom: 8px; display: none; animation: lr-fadeIn 0.2s ease-out; }\n        .lr-error-text.lr-show { display: block; }\n\n        .lr-review-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; font-size: 13px; }\n        .lr-review-row:last-child { border-bottom: none; }\n        .lr-review-label { font-weight: 500; opacity: 0.7; white-space: nowrap; }\n        .lr-review-value { font-weight: 600; flex: 1; padding-left: 10px; word-break: break-word; max-height: 80px; overflow-y: auto; }\n        .lr-review-edit { font-weight: 700; cursor: pointer; text-decoration: underline; font-size: 12px; background: none; border: none; flex-shrink: 0; margin-left: 8px; }\n        #lr-speech-bubble { position: fixed; bottom: 31px; right: 94px; z-index: 999997; display: none; align-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; animation: lr-bubble-popin 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease; }\n        #lr-speech-bubble:hover { transform: translateY(-2px); }\n        #lr-speech-bubble:active { transform: translateY(0) scale(0.98); }\n        #lr-speech-bubble.lr-bubble-fadeout { opacity: 0 !important; transform: translateX(8px) scale(0.95) !important; pointer-events: none !important; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important; }\n        .lr-bubble-card { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: -0.1px; position: relative; white-space: nowrap; border: 1.5px solid ${d}; background: #1a1917; color: #f3f4f6; box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 12px rgba(192,160,96,0.25); transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease; }\n        .lr-bubble-card::after { content: ""; position: absolute; right: -6px; top: 50%; margin-top: -5px; width: 10px; height: 10px; background: inherit; border-top: 1.5px solid ${d}; border-right: 1.5px solid ${d}; transform: rotate(45deg); border-top-right-radius: 2px; pointer-events: none; }\n        .lr-bubble-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }\n        .lr-bubble-close { background: none; border: none; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; opacity: 0.6; color: #94a3b8; transition: opacity 0.2s, background-color 0.2s, transform 0.2s, color 0.2s; flex-shrink: 0; }\n        .lr-bubble-close svg { width: 10px; height: 10px; stroke: currentColor; display: block; }\n        .lr-bubble-close:hover { opacity: 1; color: #ffffff; background: rgba(255,255,255,0.12); transform: scale(1.15); }\n        .lr-theme-light .lr-bubble-card { background: #ffffff; color: #1a1a1a; border-color: ${d}; box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 2px 8px rgba(192,160,96,0.2); }\n        .lr-theme-light .lr-bubble-close { color: #64748b; }\n        .lr-theme-light .lr-bubble-close:hover { color: #1a1a1a; background: rgba(0,0,0,0.06); }\n        .lr-theme-dark .lr-bubble-card { background: #1a1917; color: #f3f4f6; border-color: ${d}; box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 12px rgba(192,160,96,0.25); }\n        .lr-theme-dark .lr-bubble-close { color: #94a3b8; }\n        .lr-theme-dark .lr-bubble-close:hover { color: #ffffff; background: rgba(255,255,255,0.12); }\n        @keyframes lr-bubble-popin { 0% { opacity: 0; transform: translateX(10px) scale(0.92); } 100% { opacity: 1; transform: translateX(0) scale(1); } }\n\n        @media (max-width: 480px) {\n            #lr-chat-window { width: 100vw; height: 100dvh; max-height: none; bottom: 0; right: 0; border-radius: 24px 24px 0 0; transform: translateY(100%); }\n            #lr-chat-window.lr-open { transform: translateY(0); }\n            #lr-chat-btn { width: 54px; height: 54px; bottom: 16px; right: 16px; }\n            .lr-msg { max-width: 85%; }\n            .lr-inline-tool-btn { width: 36px; height: 36px; }\n            #lr-send { width: 36px; height: 36px; }\n            #lr-input { min-height: 36px; font-size: 14px; }\n            .lr-quick-actions { padding-left: 0; }\n            .lr-action-chip { width: 100%; min-width: 0; justify-content: center; }\n            .lr-branding { font-size: 8.5px; padding: 4px 6px; white-space: nowrap; }\n            .lr-emergency-actions { gap: 6px; }\n            .lr-emergency-btn { padding: 8px 6px; }\n            .lr-em-btn-top { font-size: 11.5px; gap: 4px; }\n            .lr-em-btn-top svg { width: 13px; height: 13px; }\n            .lr-em-btn-sub { font-size: 10.5px; }\n            .lr-emergency-999-text { font-size: 10.5px; line-height: 1.4; }\n            #lr-speech-bubble { bottom: 23px; right: 78px; }\n            .lr-bubble-card { padding: 6px 8px 6px 12px; font-size: 12px; }\n            .lr-bubble-text { max-width: calc(100vw - 120px); }\n            .lr-bubble-close { width: 16px; height: 16px; margin-left: 2px; }\n        }\n\n        @media (prefers-reduced-motion: reduce) {\n            #lr-chat-window {\n                transition: opacity 0.3s ease, visibility 0.3s ease !important;\n                transform: none !important;\n            }\n            #lr-chat-window:not(.lr-open) {\n                opacity: 0;\n                visibility: hidden;\n            }\n            #lr-chat-window.lr-open {\n                opacity: 1;\n                visibility: visible;\n            }\n            #lr-backdrop {\n                transition: opacity 0.3s ease, visibility 0.3s ease !important;\n            }\n            #lr-input.lr-input-glow {\n                animation: none !important;\n                box-shadow: 0 0 0 2px rgba(192, 160, 96, 0.45), 0 0 10px rgba(192, 160, 96, 0.25) !important;\n            }\n            #lr-input::placeholder {\n                transition: none !important;\n            }\n            #lr-speech-bubble { animation: none !important; transition: opacity 0.3s ease !important; }\n            #lr-speech-bubble.lr-bubble-fadeout { transition: opacity 0.3s ease !important; transform: none !important; }\n        }\n    `;
+    document.head.appendChild(P);
+
+    function D() {
+        const e = new Date;
+        const t = e.getDay();
+        const n = e.getHours();
+        if (t === 0 || t === 6) return false;
+        if (n < 8 || n >= 18) return false;
+        return true
+    }
+    const q = document.createElement("div");
+    q.id = "lr-widget-container";
+    q.innerHTML = `\n        <div id="lr-backdrop"></div>\n        <button id="lr-chat-btn" aria-label="Open Chat">${T}</button>\n        <div id="lr-speech-bubble" class="lr-speech-bubble" style="display:none;" role="status">\n            <div class="lr-bubble-card">\n                <span class="lr-bubble-text" id="lr-bubble-text"></span>\n                <button type="button" id="lr-bubble-close" class="lr-bubble-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>\n            </div>\n        </div>\n        <div id="lr-chat-window">\n            <div id="lr-header">\n                <div class="lr-header-left">\n                    <div class="lr-logo">${i.charAt(0)}</div>\n                    <div class="lr-header-text">\n                        <span class="lr-header-title">${i}</span>\n                        <div class="lr-header-status">\n                            <div class="lr-status-dot"></div>\n                            ${D()?"Open now · Replies instantly":"Closed · Replies next morning"}\n                        </div>\n                    </div>\n                </div>\n                <div class="lr-header-actions">\n                    <button id="lr-theme-toggle" title="Toggle Theme"></button>\n                    <button id="lr-reset" title="Start again">${I}</button>\n                    <button id="lr-close">${B}</button>\n                </div>\n            </div>\n            \n            \x3c!-- CONSENT SCREEN --\x3e\n            <div id="lr-consent-screen" class="lr-consent-screen">\n                <div class="lr-consent-box">\n                    <div class="lr-consent-title">Before we start</div>\n                    <div class="lr-consent-badge">Prepared by RanFie</div>\n                    <p class="lr-consent-text">This is an AI assistant, not medical advice. Answers may be incomplete, so please confirm important information with the clinic directly. <strong>In an emergency, call 999.</strong></p>\n                    <button id="lr-consent-btn" class="lr-consent-btn">I Agree</button>\n                    <div class="lr-consent-terms-wrap">\n                        <a href="${h}" target="_blank" class="lr-consent-link">Terms of Service</a>\n                    </div>\n                </div>\n            </div>\n\n            <div id="lr-messages"></div>\n            <div class="lr-fade-bottom"></div>\n            <div id="lr-input-area">\n                <button id="btn-leave-details" class="lr-inline-tool-btn" title="Leave your details" aria-label="Leave your details">${N}<span class="lr-tool-tooltip">Leave your details</span></button>\n                <a href="${g}" target="_blank" class="lr-inline-tool-btn" title="Request a time">${_}</a>\n                <textarea id="lr-input" placeholder="Ask about treatments or prices..." rows="1"></textarea>\n                <button id="lr-send" aria-label="Send">${C}</button>\n            </div>\n            <div class="lr-branding"><span class="lr-warning-text">Prices are a guide. Life-threatening emergency? Call 999.</span></div>\n            <div id="lr-confirm-modal" class="lr-modal-overlay">\n                <div class="lr-modal-card">\n                    <div class="lr-modal-title">Start over?</div>\n                    <div class="lr-modal-text">This will permanently clear your current chat history.</div>\n                    <div class="lr-modal-actions">\n                        <button id="lr-confirm-cancel" class="lr-modal-btn lr-modal-btn-cancel">Cancel</button>\n                        <button id="lr-confirm-yes" class="lr-modal-btn lr-modal-btn-confirm">Yes, start over</button>\n                    </div>\n                </div>\n            </div>\n        </div>\n    `;
+    document.body.appendChild(q);
+    const O = document.getElementById("lr-chat-btn");
+    const W = document.getElementById("lr-chat-window");
+    const Y = document.getElementById("lr-backdrop");
+    const R = document.getElementById("lr-close");
+    const V = document.getElementById("lr-reset");
+    const J = document.getElementById("lr-input");
+    const U = document.getElementById("lr-send");
+    const G = document.getElementById("lr-messages");
+    const X = document.getElementById("btn-leave-details");
+    const Z = document.getElementById("lr-theme-toggle");
+    const K = document.getElementById("lr-confirm-modal");
+    const Q = document.getElementById("lr-confirm-cancel");
+    const ee = document.getElementById("lr-confirm-yes");
+    const te = document.getElementById("lr-consent-screen");
+    const ne = document.getElementById("lr-consent-chk");
+    const re = document.getElementById("lr-consent-btn");
+    const _bbl = document.getElementById("lr-speech-bubble");
+    const _bblTxt = document.getElementById("lr-bubble-text");
+    const _bblCls = document.getElementById("lr-bubble-close");
+    let _bblShowT = null;
+    let _bblFadeT = null;
+
+    function _dismissBbl(inst) {
+        if (_bblShowT) {
+            clearTimeout(_bblShowT);
+            _bblShowT = null
+        }
+        if (_bblFadeT) {
+            clearTimeout(_bblFadeT);
+            _bblFadeT = null
+        }
+        try {
+            sessionStorage.setItem("ranfie_bubble_shown", "1")
+        } catch (e) {}
+        if (!_bbl) return;
+        if (inst) {
+            _bbl.style.display = "none";
+            _bbl.classList.remove("lr-bubble-fadeout");
+        } else {
+            _bbl.classList.add("lr-bubble-fadeout");
+            setTimeout(() => {
+                _bbl.style.display = "none";
+                _bbl.classList.remove("lr-bubble-fadeout");
+            }, 500);
+        }
+    }
+    if (_bbl) {
+        _bbl.onclick = e => {
+            e.stopPropagation();
+            _dismissBbl(true);
+            se();
+        };
+    }
+    if (_bblCls) {
+        _bblCls.onclick = e => {
+            e.stopPropagation();
+            _dismissBbl(false);
+        };
+    }
+    let _bblShown = false;
+    try {
+        _bblShown = !!sessionStorage.getItem("ranfie_bubble_shown")
+    } catch (e) {}
+    if (!_bblShown) {
+        _bblShowT = setTimeout(() => {
+            let alreadyShown = false;
+            try {
+                alreadyShown = !!sessionStorage.getItem("ranfie_bubble_shown")
+            } catch (e) {}
+            if (oe || alreadyShown || !_bbl || !_bblTxt) return;
+            try {
+                sessionStorage.setItem("ranfie_bubble_shown", "1")
+            } catch (e) {}
+            const isClosed = !D();
+            _bblTxt.textContent = isClosed ? "We’re closed, but I can help now" : "Got a question? Ask me 👋";
+            _bbl.style.display = "flex";
+            _bblFadeT = setTimeout(() => {
+                _dismissBbl(false)
+            }, 8000);
+        }, 4000);
+    }
+    let oe = false;
+    Y.onclick = () => {
+        ce()
+    };
+    fetch(r).then(e => e.json()).then(e => {
+        if (e.client_name) {
+            i = e.client_name;
+            document.querySelector(".lr-header-title").innerText = i
+        }
+        e.quick_actions && (a = e.quick_actions);
+        e.welcome_message && (s = e.welcome_message);
+        if (e.clinic_phone) clinicPhone = e.clinic_phone;
+        else if (e.locations && e.locations[0] && e.locations[0].phone) clinicPhone = e.locations[0].phone;
+        if (e.clinic_email) clinicEmail = e.clinic_email;
+        else if (e.locations && e.locations[0] && e.locations[0].email) clinicEmail = e.locations[0].email;
+        if (e.branding) {
+            e.branding.primary_color && (c = e.branding.primary_color);
+            e.branding.accent_color && (d = e.branding.accent_color);
+            e.branding.background_color && (p = e.branding.background_color);
+            e.branding.text_color && (m = e.branding.text_color);
+            e.branding.booking_url && (g = e.branding.booking_url);
+            F = A()
+        }
+    }).catch(e => console.log("Using default config", e));
+    const le = localStorage.getItem("ranfie_theme") || "dark";
+    W.classList.add(`lr-theme-${le}`);
+    q.classList.add(`lr-theme-${le}`);
+    Z.innerHTML = le === "dark" ? z : M;
+    Z.onclick = () => {
+        if (W.classList.contains("lr-theme-dark")) {
+            W.classList.remove("lr-theme-dark");
+            W.classList.add("lr-theme-light");
+            q.classList.remove("lr-theme-dark");
+            q.classList.add("lr-theme-light");
+            localStorage.setItem("ranfie_theme", "light");
+            Z.innerHTML = M
+        } else {
+            W.classList.remove("lr-theme-light");
+            W.classList.add("lr-theme-dark");
+            q.classList.remove("lr-theme-light");
+            q.classList.add("lr-theme-dark");
+            localStorage.setItem("ranfie_theme", "dark");
+            Z.innerHTML = z
+        }
+    };
+
+    function getLocalDateStr() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function getNextResetTime() {
+        const now = new Date();
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+        return nextMidnight.getTime();
+    }
+
+    function formatResetTime(resetAt) {
+        const now = new Date();
+        const resetDate = new Date(resetAt);
+        const diffMs = Math.max(0, resetAt - now.getTime());
+        const totalMinutes = Math.max(1, Math.round(diffMs / (1000 * 60)));
+        const hours = Math.floor(totalMinutes / 60);
+        const mins = totalMinutes % 60;
+        let timeLeft = "";
+        if (hours > 0 && mins > 0) {
+            timeLeft = `${hours} hour${hours > 1 ? "s" : ""} ${mins} min${mins > 1 ? "s" : ""}`;
+        } else if (hours > 0) {
+            timeLeft = `${hours} hour${hours > 1 ? "s" : ""}`;
+        } else if (mins > 0) {
+            timeLeft = `${mins} minute${mins > 1 ? "s" : ""}`;
+        } else {
+            timeLeft = "less than a minute";
+        }
+
+        const timeStr = resetDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        const isTomorrow = resetDate.getDate() !== now.getDate();
+        const resetWhen = isTomorrow ? `${timeStr} tomorrow` : timeStr;
+
+        return {
+            timeStr: resetWhen,
+            timeLeft: timeLeft
+        };
+    }
+
+    function getLimitData() {
+        const localDate = getLocalDateStr();
+        let data = null;
+        try {
+            data = JSON.parse(localStorage.getItem("ranfie_limit_data") || "null");
+        } catch (e) {}
+
+        const now = Date.now();
+        if (!data || data.date !== localDate || (data.resetAt && now >= data.resetAt)) {
+            data = {
+                date: localDate,
+                count: 0,
+                resetAt: getNextResetTime()
+            };
+            try {
+                localStorage.setItem("ranfie_limit_data", JSON.stringify(data));
+            } catch (e) {}
+            v = 0;
+        } else if (!data.resetAt) {
+            data.resetAt = getNextResetTime();
+            try {
+                localStorage.setItem("ranfie_limit_data", JSON.stringify(data));
+            } catch (e) {}
+        }
+        return data;
+    }
+
+    function isLimitReached() {
+        const data = getLimitData();
+        return (data.count >= x || v >= f);
+    }
+
+    function applyLimitDisabledState() {
+        J.disabled = true;
+        U.disabled = true;
+        J.value = "";
+        J.placeholder = "Chat limit reached";
+        J.classList.add("lr-disabled-state");
+        J.classList.remove("lr-input-glow");
+    }
+
+    function unlockChat(showNotice = false) {
+        if (_limitUnlockTimer) {
+            clearTimeout(_limitUnlockTimer);
+            _limitUnlockTimer = null;
+        }
+        J.disabled = false;
+        U.disabled = false;
+        J.classList.remove("lr-disabled-state");
+        J.placeholder = _inputHints[0];
+        if (showNotice) {
+            const lastMsg = w.length > 0 ? w[w.length - 1] : null;
+            if (lastMsg && (lastMsg.isLimitNotice || (lastMsg.content && lastMsg.content.includes("reached today's chat limit")))) {
+                ue("system", "Chat unlocked. You may now send a message.", pe());
+            }
+        }
+    }
+
+    function checkAndUnlockChat() {
+        const data = getLimitData();
+        const now = Date.now();
+        if (data.resetAt && now >= data.resetAt) {
+            const newData = {
+                date: getLocalDateStr(),
+                count: 0,
+                resetAt: getNextResetTime()
+            };
+            try {
+                localStorage.setItem("ranfie_limit_data", JSON.stringify(newData));
+            } catch (e) {}
+            v = 0;
+            unlockChat(true);
+            return true;
+        } else if (!isLimitReached()) {
+            if (J.disabled && J.placeholder === "Chat limit reached") {
+                unlockChat(true);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    function scheduleAutoUnlock(resetAt) {
+        if (_limitUnlockTimer) clearTimeout(_limitUnlockTimer);
+        const msUntilReset = Math.max(0, resetAt - Date.now()) + 500;
+        if (msUntilReset < 2147483647) {
+            _limitUnlockTimer = setTimeout(() => {
+                checkAndUnlockChat();
+            }, msUntilReset);
+        }
+    }
+
+    function renderLimitNoticeDOM(resetInfo, timeStr) {
+        const row = document.createElement("div");
+        row.className = "lr-msg-row bot";
+        const msgDiv = document.createElement("div");
+        msgDiv.className = "lr-msg bot lr-limit-msg";
+        const cleanPhone = clinicPhone.replace(/\s+/g, "");
+
+        let html = `<div class="lr-msg-text">`;
+        html += `<p style="margin: 0 0 8px 0; font-weight: 500; line-height: 1.5;">You've reached today's chat limit. Please try again after <strong>${H(resetInfo.timeStr)}</strong> (in ${H(resetInfo.timeLeft)}).</p>`;
+        html += `<p style="margin: 0 0 10px 0; font-size: 13px; opacity: 0.9; line-height: 1.4;">If you need assistance in the meantime, our practice is available to help:</p>`;
+        html += `<div class="lr-contact-actions" style="margin-top: 8px;">`;
+        html += `<a href="${j("tel:" + cleanPhone)}" class="lr-contact-btn">📞 Call Clinic</a>`;
+        html += `<a href="${j("mailto:" + clinicEmail)}" class="lr-contact-btn">✉️ Email Clinic</a>`;
+        html += `</div>`;
+        html += `</div>`;
+        html += `<div class="lr-msg-footer"><div class="lr-timestamp">${timeStr || pe()}</div></div>`;
+
+        msgDiv.innerHTML = html;
+        row.innerHTML = F;
+        row.appendChild(msgDiv);
+
+        const spacer = document.querySelector(".lr-spacer");
+        spacer ? G.insertBefore(row, spacer) : G.appendChild(row);
+        setTimeout(() => {
+            G.scrollTop = G.scrollHeight;
+        }, 50);
+    }
+
+    function showLimitReached(explicitResetAt = null) {
+        const data = getLimitData();
+        const resetAt = explicitResetAt || data.resetAt || getNextResetTime();
+
+        applyLimitDisabledState();
+        scheduleAutoUnlock(resetAt);
+
+        const lastMsg = w.length > 0 ? w[w.length - 1] : null;
+        if (lastMsg && (lastMsg.isLimitNotice || (lastMsg.role === "assistant" && lastMsg.content && lastMsg.content.includes("reached today's chat limit")))) {
+            return;
+        }
+
+        const resetInfo = formatResetTime(resetAt);
+        const timeNow = pe();
+        const limitNoticeText = `You've reached today's chat limit. Please try again after ${resetInfo.timeStr} (in ${resetInfo.timeLeft}). If you need assistance in the meantime, our practice is available to help:`;
+
+        w.push({
+            role: "assistant",
+            content: limitNoticeText,
+            time: timeNow,
+            isLimitNotice: true,
+            sources: []
+        });
+        be();
+
+        renderLimitNoticeDOM(resetInfo, timeNow);
+    }
+
+    function ie() {
+        if (checkAndUnlockChat()) {
+            return true;
+        }
+        if (isLimitReached()) {
+            applyLimitDisabledState();
+            return false;
+        }
+        if (J.disabled && J.placeholder === "Chat limit reached") {
+            unlockChat();
+        }
+        return true;
+    }
+
+    function ae() {
+        v++;
+        const data = getLimitData();
+        data.count = (data.count || 0) + 1;
+        try {
+            localStorage.setItem("ranfie_limit_data", JSON.stringify(data));
+        } catch (e) {}
+    }
+
+    function se() {
+        _dismissBbl(true);
+        oe = true;
+        W.classList.add("lr-open");
+        O.classList.add("lr-hidden");
+        if (window.innerWidth <= 480) {
+            Y.classList.add("lr-show");
+            document.body.style.overflow = "hidden"
+        }
+        setTimeout(() => {
+            G.scrollTop = G.scrollHeight
+        }, 100);
+        const e = localStorage.getItem("ranfie_agreed") === "true";
+        if (e) {
+            const e = sessionStorage.getItem("ranfie_chat_log");
+            if (!e && !y) {
+                y = true;
+                xe(s, true)
+            }
+        }
+    }
+
+    function ce() {
+        oe = false;
+        W.classList.remove("lr-open");
+        O.classList.remove("lr-hidden");
+        Y.classList.remove("lr-show");
+        document.body.style.overflow = "";
+        document.activeElement === J && J.blur()
+    }
+    O.onclick = e => {
+        e.stopPropagation();
+        oe ? ce() : se()
+    };
+    R.onclick = ce;
+    document.addEventListener("click", e => {
+        !oe || W.contains(e.target) || O.contains(e.target) || Y.contains(e.target) || ce()
+    });
+    W.addEventListener("click", e => e.stopPropagation());
+    window.visualViewport && window.visualViewport.addEventListener("resize", () => {
+        oe && (G.scrollTop = G.scrollHeight)
+    });
+
+    function de() {
+        J.style.height = "auto";
+        J.style.height = Math.min(J.scrollHeight, 120) + "px"
+    }
+    J.addEventListener("input", de);
+    J.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            ye()
+        }
+    });
+    U.onclick = ye;
+    V.onclick = () => {
+        K.classList.add("lr-show")
+    };
+    Q.onclick = () => {
+        K.classList.remove("lr-show")
+    };
+    K.addEventListener("click", e => {
+        e.target === K && K.classList.remove("lr-show")
+    });
+    ee.onclick = () => {
+        K.classList.remove("lr-show");
+        sessionStorage.removeItem("ranfie_chat_log");
+        sessionStorage.removeItem("lead_offered");
+        w = [];
+        k = [];
+        v = 0;
+        y = false;
+        $ = false;
+        E.clear();
+        alreadyShownSuggestions.clear();
+        S = [];
+        G.innerHTML = "";
+        const e = document.createElement("div");
+        e.className = "lr-spacer";
+        G.appendChild(e);
+        const t = pe();
+        const n = (new Date).toLocaleDateString("en-GB");
+        const r = `🔒 You agreed to the Terms of Service on ${n}.`;
+        w.push({
+            role: "system",
+            content: r,
+            time: t
+        });
+        ue("system", r, t);
+        ie();
+        y = true;
+        xe(s, true);
+        J.value = "";
+        J.style.height = "38px"
+    };
+
+    function pe() {
+        const e = new Date;
+        return e.getHours().toString().padStart(2, "0") + ":" + e.getMinutes().toString().padStart(2, "0")
+    }
+
+    function deDash(e) {
+        if (!e) return "";
+        return e.replace(/([£$€]?\d[\d,.]*(?:am|pm)?)\s*[—–]\s*([£$€]?\d[\d,.]*(?:am|pm)?)/gi, "$1 to $2").replace(/\s*—\s*/g, ", ").replace(/\s*–\s*/g, " - ");
+    }
+
+    function me(e) {
+        if (!e) return "";
+        e = deDash(e);
+        let t = e.replace(/Prices are a guide, final price after consultation\./gi, "").replace(/Prices are a guide\./gi, "").replace(/Final price after consultation\./gi, "");
+        const n = t.split("\n");
+        let r = [];
+        let o = false;
+        let l = [];
+        let i = [];
+        for (let e = 0; e < n.length; e++) {
+            let t = n[e].trim();
+            if (!t) continue;
+            if (t.startsWith("|") && t.endsWith("|")) {
+                if (o) {
+                    if (t.match(/^\|[\s\-\|]+\|$/)) continue;
+                    {
+                        const e = t.split("|").filter(e => e.trim() !== "").map((e, t) => {
+                            const n = i[t] || "";
+                            return `<td data-label="${H(n)}">${H(e.trim())}</td>`
+                        }).join("");
+                        l.push(`<tr>${e}</tr>`)
+                    }
+                } else {
+                    o = true;
+                    l.push('<div class="lr-table-container"><table class="lr-table">');
+                    i = t.split("|").filter(e => e.trim() !== "").map(e => e.trim());
+                    l.push(`<thead><tr>${i.map(e=>`<th>${H(e)}</th>`).join("")}</tr></thead><tbody>`)
+                }
+                continue
+            }
+            if (o) {
+                l.push("</tbody></table></div>");
+                r.push(l.join(""));
+                l = [];
+                o = false
+            }
+            const a = /[£$€]\s?[\d,]+(?:\.\d{2})?/g;
+            const s = t.match(a);
+            if (s) {
+                let e = s.length === 1 ? s[0] : `${s[0]} to ${s[s.length-1]}`;
+                let n = t;
+                n = n.replace(/\*\*|\*/g, "");
+                s.forEach(e => {
+                    n = n.replace(e, "")
+                });
+                n = n.replace(/\(\s*\)/g, "");
+                n = n.replace(/\[\s*\]/g, "");
+                n = n.replace(/^\s*[-*]\s*/, "");
+                n = n.replace(/\b(costs?|is|are|from|to|starting at|starts at|about|approx\.?|around)\b/gi, "");
+                n = n.replace(/^[.,;:\-–—\s]+|[.,;:\-–—\s]+$/g, "");
+                n = n.replace(/\s+/g, " ").trim();
+                if (n.length > 1) {
+                    r.push(`<div class="lr-price-card"><span class="lr-price-name">${H(n)}</span><span class="lr-price-val">${H(e)}</span></div>`);
+                    continue
+                }
+            }
+            t = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+            t = t.replace(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/g, "<strong>$1</strong>").replace(/\b(0\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4})\b/g, "<strong>$1</strong>");
+            t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (e, t, n) => `<a href="${j(n)}" target="_blank" rel="noopener noreferrer">${t}</a>`);
+            t = t.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/\*(.*?)\*/g, "<em>$1</em>");
+            t = t.replace(/^\s*[-*]\s+(.*)$/gm, "<li>$1</li>");
+            r.push(t + "<br>")
+        }
+        if (o) {
+            l.push("</tbody></table></div>");
+            r.push(l.join(""))
+        }
+        let a = r.join("");
+        a = a.replace(/<\/li><br><li>/g, "</li><li>").replace(/(?:<li>.*?<\/li>)+/gs, e => `<ul>${e}</ul>`).replace(/<br><\/ul>/g, "</ul>").replace(/<ul><br>/g, "<ul>").replace(/<li><\/li>/g, "").replace(/<\/ul><br>/g, "</ul>").replace(/<\/div><br>/g, "</div>").replace(/<br><div class="lr-price-card">/g, '<div class="lr-price-card">').replace(/(<br>){2,}/g, "<br>").replace(/<br>$/, "");
+        e.toLowerCase().includes("i don't have that information") && (a += `\n                <div class="lr-contact-actions">\n                    <a href="${j("tel:" + clinicPhone.replace(/\s+/g, ""))}" class="lr-contact-btn">📞 Call Clinic</a>\n                    <a href="${j("mailto:" + clinicEmail)}" class="lr-contact-btn">✉️ Email Clinic</a>\n                </div>\n            `);
+        return a
+    }
+
+    function ge(e) {
+        if (!e) return "";
+        e = deDash(e);
+        let t = e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        t = t.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+        t = t.replace(/\*(.*?)\*/g, "<em>$1</em>");
+        t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (e, t, n) => `<a href="${j(n)}" target="_blank" rel="noopener noreferrer">${t}</a>`);
+        const n = t.split("\n");
+        let r = [];
+        for (let e = 0; e < n.length; e++) {
+            let t = n[e].trim();
+            if (!t) {
+                r.push("<br>");
+                continue
+            }
+            const o = /[£$€]\s?[\d,]+(?:\.\d{2})?/g;
+            const l = t.match(o);
+            if (l) {
+                let e = l.length === 1 ? l[0] : `${l[0]} to ${l[l.length-1]}`;
+                let n = t;
+                n = n.replace(/\*\*|\*/g, "");
+                l.forEach(e => {
+                    n = n.replace(e, "")
+                });
+                n = n.replace(/\(\s*\)/g, "");
+                n = n.replace(/\[\s*\]/g, "");
+                n = n.replace(/^\s*[-*]\s*/, "");
+                n = n.replace(/\b(costs?|is|are|from|to|starting at|starts at|about|approx\.?|around)\b/gi, "");
+                n = n.replace(/^[.,;:\-–—\s]+|[.,;:\-–—\s]+$/g, "");
+                n = n.replace(/\s+/g, " ").trim();
+                if (n.length > 1) {
+                    r.push(`<div class="lr-price-card"><span class="lr-price-name">${H(n)}</span><span class="lr-price-val">${H(e)}</span></div>`);
+                    continue
+                }
+            }
+            t.match(/^\s*[-*]\s+(.*)$/) ? r.push(t.replace(/^\s*[-*]\s+(.*)$/g, '<span class="lr-stream-bullet"></span>$1')) : r.push(t)
+        }
+        let o = r.join("<br>");
+        o = o.replace(/<br><div class="lr-price-card">/g, '<div class="lr-price-card">').replace(/<\/div><br>/g, "</div>");
+        return o
+    }
+
+    function he(e, t, n, r, o = false) {
+        const l = e === "bot" && r && r.length > 0;
+        let i = e === "user" ? t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : me(t);
+        const a = e === "bot" && (i.includes("lr-price-card") || i.includes("lr-table-container"));
+        let s = `<div class="lr-msg-text" ${a?'style="width: 100%;"':""}>${i}<span class="lr-pad ${l?"lr-has-src":""}"></span></div>`;
+        o && (s += '\n                <div class="lr-booking-prompt" id="lr-booking-prompt">\n                    <div class="lr-booking-text">Would you like to book a consultation for this?</div>\n                    <div class="lr-booking-actions">\n                        <button class="lr-btn-prompt-yes" onclick="handleBookingPrompt(\'yes\')">Yes, book now</button>\n                        <button class="lr-btn-prompt-no" onclick="handleBookingPrompt(\'no\')">No, thanks</button>\n                    </div>\n                </div>');
+        s += '<div class="lr-msg-footer">';
+        if (l) {
+            const e = r.map(e => `<span>${H(e)}</span>`).join("");
+            s += `<details class="lr-sources-details"><summary class="lr-sources-summary">Sources<svg class="lr-source-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></summary><div class="lr-sources-list">${e}</div></details>`
+        }
+        return s + `<div class="lr-timestamp">${n}</div></div>`
+    }
+
+    function ue(e, t, n, r = []) {
+        if (e === "system") {
+            const e = document.createElement("div");
+            e.className = "lr-system-msg-row";
+            e.innerHTML = `<div class="lr-system-msg">${H(t)}</div>`;
+            const n = document.querySelector(".lr-spacer");
+            n ? G.insertBefore(e, n) : G.appendChild(e);
+            return e
+        }
+        const o = document.createElement("div");
+        o.className = "lr-msg-row " + (e === "user" ? "user" : "bot");
+        const l = e === "user" ? "" : F;
+        const isW = e === "bot" && (t === s || (Array.isArray(w) && w.some(m => m.content === t && m.isWelcome)));
+        o.innerHTML = l + `<div class="lr-msg ${e}${isW ? " lr-welcome-msg" : ""}">${he(e,t,n,r)}</div>`;
+        e === "bot" && t.includes("|") && o.querySelector(".lr-msg").classList.add("lr-has-table");
+        const i = document.querySelector(".lr-spacer");
+        i ? G.insertBefore(o, i) : G.appendChild(o);
+        return o
+    }
+
+    function be() {
+        sessionStorage.setItem("ranfie_chat_log", JSON.stringify(w))
+    }
+    const fe = {
+        "book appointment": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+        "treatment pricing": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>',
+        "emergency dentist": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8h-2v3h-3v2h3v3h2v-3h3v-2h-3V8z"></path><path d="M12 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10"></path></svg>',
+        "opening hours": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+        default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>'
+    };
+
+    function xe(e, t = false) {
+        const n = pe();
+        w.push({
+            role: "assistant",
+            content: e,
+            time: n,
+            isWelcome: t
+        });
+        be();
+        k = w.filter(e => e.role !== "system").map(e => ({
+            role: e.role,
+            content: e.content
+        }));
+        const r = document.createElement("div");
+        r.className = "lr-msg-row bot";
+        const o = document.createElement("div");
+        o.className = "lr-msg bot" + (t ? " lr-welcome-msg" : "");
+        o.innerHTML = '<div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div>';
+        r.innerHTML = F;
+        r.appendChild(o);
+        const l = document.querySelector(".lr-spacer");
+        l ? G.insertBefore(r, l) : G.appendChild(r);
+        setTimeout(() => {
+            G.scrollTop = r.offsetTop - 20
+        }, 20);
+        setTimeout(() => {
+            o.innerHTML = he("bot", e, n, []);
+            if (t && a.length > 0) {
+                const e = document.createElement("div");
+                e.className = "lr-quick-actions";
+                e.id = "lr-initial-chips";
+                a.forEach((t, n) => {
+                    const r = document.createElement("button");
+                    r.className = "lr-action-chip";
+                    n === 0 && r.classList.add("lr-action-chip-primary");
+                    const o = t.toLowerCase();
+                    const l = fe[o] || fe["default"];
+                    r.innerHTML = `${l} <span>${H(t)}</span>`;
+                    r.onclick = () => {
+                        if (!ie()) {
+                            showLimitReached();
+                            return;
+                        }
+                        const e = document.getElementById("lr-initial-chips");
+                        e && e.remove();
+                        J.value = t;
+                        ye()
+                    };
+                    e.appendChild(r)
+                });
+                l ? G.insertBefore(e, l) : G.appendChild(e)
+            }
+        }, 300)
+    }
+
+    function ve() {
+        G.innerHTML = "";
+        const e = localStorage.getItem("ranfie_agreed") === "true";
+        const inputArea = document.getElementById("lr-input-area");
+        if (e) {
+            te.style.display = "none";
+            if (inputArea) inputArea.style.display = "flex";
+            we()
+        } else {
+            te.style.display = "flex";
+            if (inputArea) inputArea.style.display = "none";
+            re.onclick = () => {
+                localStorage.setItem("ranfie_agreed", "true");
+                te.style.opacity = "0";
+                setTimeout(() => {
+                    te.style.display = "none";
+                    if (inputArea) inputArea.style.display = "flex";
+                    we()
+                }, 250)
+            }
+        }
+    }
+
+    function we() {
+        const e = sessionStorage.getItem("ranfie_chat_log");
+        if (e) {
+            w = JSON.parse(e);
+            k = w.filter(e => e.role !== "system").map(e => ({
+                role: e.role,
+                content: e.content
+            }));
+            v = w.filter(e => e.role === "user").length;
+            const t = document.createElement("div");
+            t.className = "lr-spacer";
+            G.appendChild(t);
+            w.forEach(e => {
+                if (e.isLimitNotice) {
+                    const data = getLimitData();
+                    const resetInfo = formatResetTime(data.resetAt || getNextResetTime());
+                    renderLimitNoticeDOM(resetInfo, e.time);
+                } else {
+                    ue(e.role, e.content, e.time, e.sources);
+                }
+            });
+            G.scrollTop = G.scrollHeight;
+            if (isLimitReached()) {
+                applyLimitDisabledState();
+                const data = getLimitData();
+                scheduleAutoUnlock(data.resetAt);
+            } else {
+                ie();
+            }
+        } else {
+            const e = pe();
+            const t = (new Date).toLocaleDateString("en-GB");
+            const n = `🔒 You agreed to the Terms of Service on ${t}.`;
+            const r = document.createElement("div");
+            r.className = "lr-spacer";
+            G.appendChild(r);
+            w = [];
+            w.push({
+                role: "system",
+                content: n,
+                time: e
+            });
+            ue("system", n, e);
+            if (isLimitReached()) {
+                showLimitReached();
+            } else {
+                ie();
+                y = true;
+                xe(s, true);
+            }
+        }
+    }
+    ve();
+    X.onclick = () => {
+        X.classList.remove("lr-hint-visible");
+        Be()
+    };
+    let _hd = null;
+    X.addEventListener("touchstart", () => {
+        X.classList.add("lr-holding")
+    }, {
+        passive: true
+    });
+    const _ch = () => {
+        if (_hd) clearTimeout(_hd);
+        _hd = setTimeout(() => {
+            X.classList.remove("lr-holding")
+        }, 1000)
+    };
+    X.addEventListener("touchend", _ch, {
+        passive: true
+    });
+    X.addEventListener("touchcancel", _ch, {
+        passive: true
+    });
+    X.addEventListener("pointerdown", () => {
+        X.classList.add("lr-holding")
+    });
+    X.addEventListener("pointerup", _ch);
+    X.addEventListener("pointercancel", _ch);
+    X.addEventListener("pointerleave", _ch);
+    let _inputTapped = false;
+    try {
+        _inputTapped = !!sessionStorage.getItem("ranfie_input_tapped")
+    } catch (e) {}
+    if (!_inputTapped) {
+        J.classList.add("lr-input-glow")
+    }
+    const _stopInputGlow = () => {
+        if (J.classList.contains("lr-input-glow")) {
+            J.classList.remove("lr-input-glow");
+            try {
+                sessionStorage.setItem("ranfie_input_tapped", "1")
+            } catch (e) {}
+        }
+    };
+    J.addEventListener("focus", _stopInputGlow);
+    J.addEventListener("touchstart", _stopInputGlow, {
+        passive: true
+    });
+    J.addEventListener("pointerdown", _stopInputGlow);
+    const _inputHints = ["Ask about treatments or prices...", "Ask about opening hours...", "Ask about dental emergencies...", "Ask a dental question..."];
+    let _currHintIdx = 0;
+    setInterval(() => {
+        if (J.disabled || J.value.length > 0) return;
+        _currHintIdx = (_currHintIdx + 1) % _inputHints.length;
+        J.classList.add("lr-hint-fade");
+        setTimeout(() => {
+            if (!J.disabled && !J.value.length) {
+                J.placeholder = _inputHints[_currHintIdx];
+            }
+            J.classList.remove("lr-hint-fade");
+        }, 380);
+    }, 3800);
+
+    document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && J.disabled && J.placeholder === "Chat limit reached") {
+            checkAndUnlockChat();
+        }
+    });
+
+    setInterval(() => {
+        if (J.disabled && J.placeholder === "Chat limit reached") {
+            checkAndUnlockChat();
+        }
+    }, 2000);
+
+    function ke(e, t, n) {
+        if (!t || !Array.isArray(t) || t.length === 0) return;
+        const o = e.querySelector(".lr-suggestions-container");
+        o && o.remove();
+        let r = t.filter(e => typeof e === "string" && e.trim().length > 0 && !alreadyShownSuggestions.has(e.toLowerCase().trim()) && !E.has(e.toLowerCase().trim()));
+        if (r.length < 2) return;
+        r = r.slice(0, 2);
+        const l = document.createElement("div");
+        l.className = "lr-suggestions-container";
+        r.forEach(e => {
+            alreadyShownSuggestions.add(e.toLowerCase().trim());
+            const t = document.createElement("button");
+            t.className = "lr-suggestion-btn";
+            t.innerHTML = `<span>${H(e)}</span> ${L}`;
+            t.onclick = () => {
+                if (!ie()) {
+                    showLimitReached();
+                    return;
+                }
+                l.remove();
+                alreadyShownSuggestions.add(e.toLowerCase().trim());
+                E.add(e.toLowerCase().trim());
+                J.value = e;
+                ye()
+            };
+            l.appendChild(t)
+        });
+        e.appendChild(l)
+    }
+    async function ye() {
+        if (!ie()) {
+            showLimitReached();
+            return;
+        }
+        const e = J.value.trim();
+        if (!e) return;
+        ae();
+        E.add(e.toLowerCase().trim());
+        document.querySelectorAll(".lr-suggestions-container").forEach(e => e.remove());
+        const t = pe();
+        const r = document.getElementById("lr-initial-chips");
+        r && r.remove();
+        let o = document.querySelector(".lr-spacer");
+        o && o.remove();
+        const i = ue("user", e, t);
+        w.push({
+            role: "user",
+            content: e,
+            time: t
+        });
+        be();
+        J.value = "";
+        J.style.height = "38px";
+        J.disabled = true;
+        U.disabled = true;
+        const a = document.getElementById("lr-messages");
+        setTimeout(() => {
+            a.scrollTop = i.offsetTop - a.clientHeight * .3
+        }, 50);
+        const s = document.createElement("div");
+        s.className = "lr-msg-row bot";
+        const c = document.createElement("div");
+        c.className = "lr-msg bot";
+        c.innerHTML = '<div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div>';
+        s.innerHTML = F;
+        s.appendChild(c);
+        let d = document.createElement("div");
+        d.className = "lr-spacer";
+        G.appendChild(s);
+        G.appendChild(d);
+        let p = "";
+        let m = [];
+        let g = {
+            emergency: false,
+            booking_intent: false
+        };
+        let h = true;
+        let u = false;
+        let b = "";
+        let f = [];
+        let x = [];
+        let v = false;
+        let y = false;
+        let T = null;
+
+        function B(e) {
+            if (v) return;
+            v = true;
+            const t = setInterval(() => {
+                if (u) {
+                    clearInterval(t);
+                    v = false;
+                    return
+                }
+                if (x.length > 0) {
+                    const t = x.splice(0, 2).join("");
+                    b += t;
+                    e && (e.innerHTML = ge(b))
+                } else {
+                    clearInterval(t);
+                    v = false;
+                    y && I()
+                }
+            }, 15)
+        }
+
+        function I() {
+            const t = pe();
+            const n = p.trim() === "" ? "I don't have that information. Please contact the clinic." : p;
+            w.push({
+                role: "assistant",
+                content: n,
+                time: t,
+                sources: m
+            });
+            be();
+            k = w.filter(e => e.role !== "system").map(e => ({
+                role: e.role,
+                content: e.content
+            }));
+            let r = false;
+            const o = e.toLowerCase();
+            const l = /price|cost|how much|fee|invisalign|whitening|implant|braces|veneer|check-up|checkup|hygiene|root canal|filling|crown|bridge/i.test(o);
+            !l || n.includes("I don't have that information") || $ || g.emergency || g.booking_intent || (r = true);
+            if (g.emergency) c.innerHTML = `<div class="lr-msg-text" style="margin-bottom: 12px;">${me(n)}</div>\n                    <div class="lr-emergency-card">\n                        <div class="lr-emergency-title">⚠️ Dental Emergency</div>\n                        <div class="lr-emergency-text">If you have trouble breathing or severe bleeding, call 999. For urgent dental advice, call NHS 111 or the clinic.</div>\n                        <div class="lr-emergency-buttons">\n                            <a href="tel:999" class="lr-emergency-btn lr-btn-999">Call 999</a>\n                            <a href="tel:111" class="lr-emergency-btn lr-btn-111">Call NHS 111</a>\n                            <a href="${j("tel:" + clinicPhone.replace(/\s+/g, ""))}" class="lr-emergency-btn lr-btn-clinic">Call Clinic</a>\n                        </div>\n                    </div>`;
+            else {
+                c.innerHTML = he("bot", n, t, m, r);
+                n.includes("|") && c.classList.add("lr-has-table")
+            }
+            g.booking_intent ? S = f : !g.emergency && f.length > 0 && ke(c, f, r);
+            if (isLimitReached()) {
+                setTimeout(() => {
+                    showLimitReached();
+                }, 350);
+            } else {
+                J.disabled = false;
+                U.disabled = false;
+                ie();
+            }
+            if (!g.emergency && !$ && g.booking_intent && !sessionStorage.getItem("lead_offered")) {
+                sessionStorage.setItem("lead_offered", "true");
+                setTimeout(() => {
+                    Be()
+                }, 1e3)
+            }
+        }
+        try {
+            const t = await fetch(n, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Auth-Token": l
+                },
+                body: JSON.stringify({
+                    message: e,
+                    history: k,
+                    already_shown: Array.from(alreadyShownSuggestions)
+                })
+            });
+            if (!t.ok) {
+                if (t.status === 429) {
+                    s && s.remove();
+                    const retryAfter = parseInt(t.headers.get("Retry-After") || "60", 10);
+                    const resetAt = Date.now() + (retryAfter * 1000);
+                    showLimitReached(resetAt);
+                    return;
+                }
+                throw new Error("HTTP error")
+            }
+            const r = t.body.getReader();
+            const o = new TextDecoder("utf-8");
+            let i = "";
+            for (;;) {
+                const {
+                    done: e,
+                    value: t
+                } = await r.read();
+                if (e) {
+                    y = true;
+                    break
+                }
+                i += o.decode(t, {
+                    stream: true
+                });
+                const n = i.split("\n\n");
+                i = n.pop();
+                for (const e of n) {
+                    if (!e.startsWith("data: ")) continue;
+                    const t = e.slice(6).trim();
+                    if (!t) continue;
+                    const n = JSON.parse(t);
+                    if (n.type === "meta") g = {
+                        ...g,
+                        ...n.data
+                    };
+                    else if (n.type === "sources") m = n.data;
+                    else if (n.type === "suggestions") f = n.data;
+                    else if (n.type === "status") h && !g.emergency && (c.innerHTML = `\n                                <div class="lr-skeleton-inner">\n                                    <div class="lr-agentic-status">${$e(n.data)} <span>${H(n.data)}</span></div>\n                                    <div class="lr-skeleton-line"></div>\n                                    <div class="lr-skeleton-line"></div>\n                                    <div class="lr-skeleton-line"></div>\n                                </div>`);
+                    else if (n.type === "token") {
+                        if (h) {
+                            c.innerHTML = '<div class="lr-msg-text" style="width: 100%;"><span class="lr-stream-text" style="white-space: pre-wrap; display: block; word-break: break-word;"></span></div>';
+                            T = c.querySelector(".lr-stream-text");
+                            h = false
+                        }
+                        p += n.data;
+                        if (p.includes("|") && !u) {
+                            u = true;
+                            c.innerHTML = '<div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div>';
+                            x = []
+                        }
+                        if (!u) {
+                            x.push(...n.data.split(""));
+                            B(T)
+                        }
+                    }
+                }
+            }
+            v || I()
+        } catch (e) {
+            console.error(e);
+            c.innerHTML = '<div class="lr-msg-text" style="color:red;">Sorry, I am having trouble connecting right now.</div>';
+            J.disabled = false;
+            U.disabled = false;
+            ie()
+        }
+    }
+    window.handleBookingPrompt = e => {
+        const t = document.getElementById("lr-booking-prompt");
+        t && t.remove();
+        e === "yes" && Be()
+    };
+
+    function $e(e) {
+        if (e.includes("Analyzing")) return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>';
+        if (e.includes("Searching")) return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+        return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>'
+    }
+    let Ee = 0;
+    let Se = {};
+    let Te = null;
+
+    function Be() {
+        if ($) return;
+        Ee = 1;
+        Se = {};
+        Te = null;
+        xe("What's your first name?");
+        setTimeout(() => {
+            Ie("name")
+        }, 600)
+    }
+    window.cancelLeadFlow = () => {
+        const e = document.getElementById("lr-lead-step-card");
+        e && e.remove();
+        Ee = 0;
+        Se = {};
+        Te = null;
+        xe("No problem. I'm here if you need anything else.");
+        setTimeout(() => {
+            if (S && S.length > 0) {
+                const e = document.querySelectorAll(".lr-msg-row.bot");
+                const t = e[e.length - 1];
+                const n = t.querySelector(".lr-msg.bot");
+                if (n) {
+                    ke(n, S, false);
+                    G.scrollTop = n.offsetTop - 20
+                }
+            }
+        }, 600)
+    };
+    window.skipNoteStep = () => {
+        const e = document.getElementById("lr-lead-step-card");
+        e && e.remove();
+        Se.note = "";
+        if (Te) {
+            Te = null;
+            xe("Got it. Here is your updated summary.");
+            setTimeout(() => Ie("review"), 600);
+            return
+        }
+        const t = pe();
+        ue("user", "Skipped", t);
+        w.push({
+            role: "user",
+            content: "Skipped",
+            time: t
+        });
+        Ee = 6;
+        xe("Please review your details and confirm below.");
+        setTimeout(() => Ie("review"), 600)
+    };
+    window.selectContactMethod = m => {
+        Se.contactMethod = m;
+        const inp = document.getElementById("lr-contact-method");
+        if (inp) inp.value = m;
+        document.querySelectorAll(".lr-contact-chip").forEach(c => {
+            if (c.dataset.val === m) c.classList.add("is-selected");
+            else c.classList.remove("is-selected");
+        });
+        toggleContactInput(m);
+    };
+    window.selectTimeframe = u => {
+        Se.urgency = u;
+        const inp = document.getElementById("lr-urgency");
+        if (inp) inp.value = u;
+        document.querySelectorAll(".lr-timeframe-chip").forEach(c => {
+            if (c.dataset.val === u) c.classList.add("is-selected");
+            else c.classList.remove("is-selected");
+        });
+        const b = document.getElementById("lr-emergency-box");
+        if (b) b.style.display = (u === "Emergency" ? "block" : "none");
+    };
+    window.toggleContactInput = e => {
+        const t = document.getElementById("lr-contact-value");
+        if (!t) return;
+        if (e === "Email") {
+            t.type = "email";
+            t.placeholder = "you@example.com"
+        } else {
+            t.type = "tel";
+            t.placeholder = "07123 456789"
+        }
+        t.focus()
+    };
+
+    function Ie(e, t = "") {
+        const n = document.getElementById("lr-lead-step-card");
+        n && n.remove();
+        const r = document.createElement("div");
+        r.className = "lr-msg-row bot";
+        r.id = "lr-lead-step-card";
+        let o = '<div class="lr-step-card">';
+        if (e === "name") o += `\n                <div class="lr-error-text" id="lr-step-error">Please enter your name.</div>\n                <input type="text" id="lr-step-input" class="lr-step-input" placeholder="First Name" value="${H(t)}" onkeypress="if(event.key==='Enter') submitNextStep()">\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`;
+        else if (e === "contact") {
+            const e = t || "Call";
+            const n = Se.contactValue || "";
+            const r = e === "Email" ? "email" : "tel";
+            const l = e === "Email" ? "you@example.com" : "07123 456789";
+            o += `\n                <div class="lr-error-text" id="lr-step-error">Please enter your contact details.</div>\n                <input type="hidden" id="lr-contact-method" value="${H(e)}">\n                <div class="lr-choice-grid">\n                    <button type="button" class="lr-choice-chip lr-contact-chip ${e==='Call'?'is-selected':''}" data-val="Call" onclick="selectContactMethod('Call')">📞 Phone Call</button>\n                    <button type="button" class="lr-choice-chip lr-contact-chip ${e==='SMS'?'is-selected':''}" data-val="SMS" onclick="selectContactMethod('SMS')">💬 Text (SMS)</button>\n                    <button type="button" class="lr-choice-chip lr-contact-chip ${e==='WhatsApp'?'is-selected':''}" data-val="WhatsApp" onclick="selectContactMethod('WhatsApp')">🟢 WhatsApp</button>\n                    <button type="button" class="lr-choice-chip lr-contact-chip ${e==='Email'?'is-selected':''}" data-val="Email" onclick="selectContactMethod('Email')">✉️ Email</button>\n                </div>\n                <input type="${r}" id="lr-contact-value" class="lr-step-input" placeholder="${l}" value="${H(n)}" onkeypress="if(event.key==='Enter') submitNextStep()">\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`
+        } else if (e === "treatment") o += `\n                <div class="lr-error-text" id="lr-step-error">Please select a treatment and timeframe.</div>\n                <select id="lr-treatment" class="lr-step-input">\n                    <option value="" disabled ${Se.treatment?"":"selected"}>Treatment...</option>\n                    <option value="Invisalign" ${Se.treatment==="Invisalign"?"selected":""}>Invisalign</option>\n                    <option value="Whitening" ${Se.treatment==="Whitening"?"selected":""}>Teeth Whitening</option>\n                    <option value="Veneers" ${Se.treatment==="Veneers"?"selected":""}>Veneers</option>\n                    <option value="Implants" ${Se.treatment==="Implants"?"selected":""}>Dental Implants</option>\n                    <option value="Check-up" ${Se.treatment==="Check-up"?"selected":""}>Routine Check-up</option>\n                    <option value="Other" ${Se.treatment==="Other"?"selected":""}>Other</option>\n                </select>\n                <input type="hidden" id="lr-urgency" value="${H(Se.urgency||'')}">\n                <div class="lr-choice-grid">\n                    <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='Emergency'?'is-selected':''}" data-val="Emergency" onclick="selectTimeframe('Emergency')"><span class="lr-dot-red"></span> Emergency</button>\n                    <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='This week'?'is-selected':''}" data-val="This week" onclick="selectTimeframe('This week')"><span class="lr-dot-amber"></span> This week</button>\n                    <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='Next few weeks'?'is-selected':''}" data-val="Next few weeks" onclick="selectTimeframe('Next few weeks')"><span class="lr-dot-green"></span> Next few weeks</button>\n                    <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='Just researching'?'is-selected':''}" data-val="Just researching" onclick="selectTimeframe('Just researching')"><span class="lr-dot-grey"></span> Just researching</button>\n                </div>\n                <div id="lr-emergency-box" class="lr-emergency-box" style="display:${Se.urgency==='Emergency'?'block':'none'};"><div style="font-size:12.5px; font-weight:700; color:#ef4444; margin-bottom:4px;">🚨 Need emergency dental care?</div><div style="font-size:12px; line-height:1.4; opacity:0.85; margin-bottom:8px;">Please call the clinic directly or call NHS 111 for urgent advice:</div><div class="lr-emergency-actions"><a href="tel:${clinicPhone.replace(/\s+/g,'')}" class="lr-emergency-btn lr-emergency-call-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call Clinic</span></span><span class="lr-em-btn-sub">${clinicPhone}</span></a><a href="tel:111" class="lr-emergency-btn lr-emergency-nhs-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>NHS 111</span></span><span class="lr-em-btn-sub">Urgent Advice</span></a></div><div class="lr-emergency-999-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lr-emergency-999-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Call 999 only for life-threatening problems like trouble breathing or heavy bleeding.</span></div></div>\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`;
+        else if (e === "time") {
+            const e = new Date;
+            const t = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+            let n = "";
+            let r = "",
+                l = "";
+            if (Se.time && Se.time.includes("|")) {
+                const e = Se.time.split("|");
+                r = e[0];
+                l = e[1]
+            }
+            for (let o = 1; o <= 3; o++) {
+                let l = new Date(e);
+                l.setDate(l.getDate() + o);
+                let i = t[l.getDay()];
+                let a = `${i} (${l.getDate()}/${l.getMonth()+1})`;
+                n += `<option value="${a}" ${r===a?"selected":""}>${a}</option>`
+            }
+            const i = Se.customTime || "";
+            o += `\n                <div class="lr-error-text" id="lr-step-error">Please select a day and time.</div>\n                <select id="lr-step-day" class="lr-step-input">${n}</select>\n                <select id="lr-step-time" class="lr-step-input">\n                    <option value="Morning" ${l==="Morning"?"selected":""}>Morning (8am - 12pm)</option>\n                    <option value="Afternoon" ${l==="Afternoon"?"selected":""}>Afternoon (12pm - 4pm)</option>\n                    <option value="Evening" ${l==="Evening"?"selected":""}>Evening (4pm - 6pm)</option>\n                </select>\n                <input type="text" id="lr-custom-time" class="lr-step-input" placeholder="Or type a specific time (e.g., Next Tuesday at 3pm)" value="${H(i)}">\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`
+        } else e === "note" ? o += `\n                <div class="lr-step-title" style="margin-bottom: 12px; font-weight: normal; font-size: 14px;">Anything else you'd like us to know?</div>\n                <textarea id="lr-note-input" class="lr-step-input" maxlength="250" placeholder="Optional: Allergies, nervous patient, accessibility needs..." rows="3">${H(t)}</textarea>\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-skip" onclick="skipNoteStep()">Skip</button>\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>\n                </div>` : e === "review" && (o += `\n                <div class="lr-step-title" style="margin-bottom: 16px;">Please review your details and confirm:</div>\n                <div style="margin-bottom: 16px;">\n                    <div class="lr-review-row"><span class="lr-review-label">Name:</span> <span class="lr-review-value">${H(Se.name)}</span> <button class="lr-review-edit" onclick="editLeadField('name')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Contact:</span> <span class="lr-review-value">${H(Se.contactMethod)} - ${H(Se.contactValue)}</span> <button class="lr-review-edit" onclick="editLeadField('contact')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Treatment:</span> <span class="lr-review-value">${H(Se.treatment)}</span> <button class="lr-review-edit" onclick="editLeadField('treatment')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Urgency:</span> <span class="lr-review-value">${H(Se.urgency)}</span> <button class="lr-review-edit" onclick="editLeadField('urgency')">Edit</button></div>\n                    <div class="lr-review-row"><span class="lr-review-label">Time:</span> <span class="lr-review-value">${H(Se.time)}</span> <button class="lr-review-edit" onclick="editLeadField('time')">Edit</button></div>\n                    ${Se.note?`<div class="lr-review-row"><span class="lr-review-label">Note:</span> <span class="lr-review-value">${H(Se.note)}</span> <button class="lr-review-edit" onclick="editLeadField('note')">Edit</button></div>`:""}\n                </div>\n                <div class="lr-error-text" id="lr-step-error">You must agree to be contacted to proceed.</div>\n                <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; margin-bottom: 16px; cursor: pointer;">\n                    <input type="checkbox" id="lr-consent-checkbox" style="margin-top: 3px; accent-color: ${d};">\n                    <span>I agree to be contacted about my enquiry. See <a href="${h}" target="_blank" style="color: ${d}; text-decoration: underline;">Privacy Policy</a>.</span>\n                </label>\n                <div class="lr-step-actions">\n                    <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Confirm Booking</button>\n                    <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>\n                </div>`);
+        o += "</div>";
+        r.innerHTML = F + `<div class="lr-msg bot" style="max-width: 100%; width: 100%; padding: 0; background: transparent; border: none; box-shadow: none;">${o}</div>`;
+        G.insertBefore(r, document.querySelector(".lr-spacer"));
+        G.scrollTop = r.offsetTop - 20;
+        const l = document.getElementById("lr-step-input") || document.getElementById("lr-contact-value") || document.getElementById("lr-treatment") || document.getElementById("lr-step-day") || document.getElementById("lr-note-input");
+        l && e !== "review" && setTimeout(() => {
+            l.focus();
+            l.tagName === "INPUT" && l.setSelectionRange(l.value.length, l.value.length)
+        }, 100)
+    }
+    window.editLeadField = e => {
+        Te = e;
+        const t = document.getElementById("lr-lead-step-card");
+        t && t.remove();
+        if (e === "name") {
+            xe("No problem. What's the correct first name?");
+            setTimeout(() => Ie("name", Se.name), 600)
+        } else if (e === "contact") {
+            xe("No problem. How should we contact you?");
+            setTimeout(() => Ie("contact", Se.contactMethod), 600)
+        } else if (e === "treatment" || e === "urgency") {
+            xe("No problem. Which treatment and timeframe?");
+            setTimeout(() => Ie("treatment"), 600)
+        } else if (e === "time") {
+            xe("No problem. When would you like to come in?");
+            setTimeout(() => Ie("time"), 600)
+        } else if (e === "note") {
+            xe("No problem. Anything you'd like us to know?");
+            setTimeout(() => Ie("note", Se.note || ""), 600)
+        }
+    };
+    window.submitNextStep = async () => {
+        const e = document.getElementById("lr-step-error");
+        let t = true;
+        let n = Te || (Ee === 1 ? "name" : Ee === 2 ? "contact" : Ee === 3 ? "treatment" : Ee === 4 ? "time" : Ee === 5 ? "note" : "review");
+        if (n === "name") {
+            let e = document.getElementById("lr-step-input").value.trim();
+            e ? Se.name = e : t = false
+        } else if (n === "contact") {
+            let e = document.getElementById("lr-contact-method").value;
+            let n = document.getElementById("lr-contact-value").value.trim();
+            if (n)
+                if (e === "Email")
+                    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(n)) {
+                        Se.contactMethod = e;
+                        Se.contactValue = n;
+                        Se.email = n;
+                        Se.phone = null
+                    } else t = false;
+            else {
+                const r = n.replace(/\D/g, "");
+                if (r.length < 10 || r.length > 15) t = false;
+                else {
+                    Se.contactMethod = e;
+                    Se.contactValue = n;
+                    Se.phone = n;
+                    Se.email = null
+                }
+            } else t = false
+        } else if (n === "treatment") {
+            let e = document.getElementById("lr-treatment").value;
+            let n = document.getElementById("lr-urgency").value;
+            if (e && n) {
+                Se.treatment = e;
+                Se.urgency = n
+            } else t = false
+        } else if (n === "time") {
+            let e = document.getElementById("lr-step-day").value;
+            let n = document.getElementById("lr-step-time").value;
+            let r = document.getElementById("lr-custom-time").value.trim();
+            r ? Se.time = `Custom: ${r}` : e && n ? Se.time = `${e} | ${n}` : t = false
+        } else if (n === "note") {
+            let e = document.getElementById("lr-note-input").value.trim();
+            Se.note = e
+        } else if (n === "review") {
+            const e = document.getElementById("lr-consent-checkbox").checked;
+            e || (t = false)
+        }
+        if (!t) {
+            e && e.classList.add("lr-show");
+            return
+        }
+        e && e.classList.remove("lr-show");
+        const r = document.getElementById("lr-lead-step-card");
+        r && r.remove();
+        if (n !== "review") {
+            const e = pe();
+            let t = "";
+            t = n === "contact" ? `${Se.contactMethod}: ${Se.contactValue}` : n === "treatment" ? `${Se.treatment} (${Se.urgency})` : n === "time" ? Se.time : n === "note" ? Se.note || "Skipped" : Se.name;
+            ue("user", t, e);
+            w.push({
+                role: "user",
+                content: t,
+                time: e
+            })
+        }
+        if (Te) {
+            Te = null;
+            xe("Got it. Here is your updated summary.");
+            setTimeout(() => Ie("review"), 600)
+        } else if (Ee === 1) {
+            Ee = 2;
+            xe(`Thanks, ${Se.name}. How should we contact you?`);
+            setTimeout(() => Ie("contact"), 600)
+        } else if (Ee === 2) {
+            Ee = 3;
+            xe("Got it. What treatment are you interested in, and what's your timeframe?");
+            setTimeout(() => Ie("treatment"), 600)
+        } else if (Ee === 3) {
+            Ee = 4;
+            xe("Almost done! When would you like to come in?");
+            setTimeout(() => Ie("time"), 600)
+        } else if (Ee === 4) {
+            Ee = 5;
+            xe("Thanks! Anything else you'd like us to know?");
+            setTimeout(() => Ie("note"), 600)
+        } else if (Ee === 5) {
+            Ee = 6;
+            xe("Please review your details and confirm below.");
+            setTimeout(() => Ie("review"), 600)
+        } else if (Ee === 6) {
+            const e = document.createElement("div");
+            e.className = "lr-msg-row bot";
+            e.innerHTML = F + '<div class="lr-msg bot"><div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div></div>';
+            G.insertBefore(e, document.querySelector(".lr-spacer"));
+            G.scrollTop = e.offsetTop - 20;
+            try {
+                const t = `${Se.contactMethod} | ${Se.urgency} | ${u}`;
+                const n = await fetch(o, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-Auth-Token": l
+                    },
+                    body: JSON.stringify({
+                        name: Se.name,
+                        phone: Se.phone,
+                        email: Se.email,
+                        treatment: Se.treatment,
+                        preferred_time: Se.time,
+                        patient_type: t,
+                        note: Se.note || null,
+                        consent_given: true
+                    })
+                });
+                e.remove();
+                if (!n.ok) throw new Error;
+                {
+                    $ = true;
+                    const e = document.createElement("div");
+                    e.className = "lr-success-card";
+                    e.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. We've received your request for ${H(Se.time)} and will contact you to confirm.</div>`;
+                    setTimeout(() => {
+                        ke(e, S, false)
+                    }, 100);
+                    const t = document.createElement("div");
+                    t.className = "lr-msg-row bot";
+                    t.innerHTML = F + '<div class="lr-msg bot" style="max-width:100%; width:100%; padding:0; background:transparent; border:none; box-shadow:none;"></div>';
+                    t.querySelector(".lr-msg").appendChild(e);
+                    G.insertBefore(t, document.querySelector(".lr-spacer"));
+                    G.scrollTop = t.offsetTop - 20
+                }
+            } catch (t) {
+                e.remove();
+                ue("bot", "Sorry, there was an error sending your request. Please call the clinic.", pe())
+            }
+        }
+    }
+})();

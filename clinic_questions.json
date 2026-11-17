@@ -1,0 +1,297 @@
+[
+  {
+    "doc_id": "doc_0",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "How much notice is needed to cancel an appointment?"
+  },
+  {
+    "doc_id": "doc_0",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "Do you offer TVs for nervous patients?"
+  },
+  {
+    "doc_id": "doc_0",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "Where can I park for extended visits?"
+  },
+  {
+    "doc_id": "doc_0",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "Which tram stops are near the clinic?"
+  },
+  {
+    "doc_id": "doc_1",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "How much is Invisalign financing per month?"
+  },
+  {
+    "doc_id": "doc_1",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "What is the monthly cost for Dental Implants?"
+  },
+  {
+    "doc_id": "doc_1",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "Is the clinic near Manchester Piccadilly station?"
+  },
+  {
+    "doc_id": "doc_1",
+    "source": "BRIGHT SMILE DENTAL POLICIES & FAQ.txt",
+    "question": "Do you offer interest-free finance options?"
+  },
+  {
+    "doc_id": "doc_2",
+    "source": "contact.txt",
+    "question": "What are the opening hours on Wednesdays?"
+  },
+  {
+    "doc_id": "doc_2",
+    "source": "contact.txt",
+    "question": "How can I book a Saturday appointment?"
+  },
+  {
+    "doc_id": "doc_2",
+    "source": "contact.txt",
+    "question": "Who should I call for out-of-hours emergencies?"
+  },
+  {
+    "doc_id": "doc_2",
+    "source": "contact.txt",
+    "question": "What is the clinic's email address?"
+  },
+  {
+    "doc_id": "doc_3",
+    "source": "dental-team.txt",
+    "question": "What are the opening hours on weekdays?"
+  },
+  {
+    "doc_id": "doc_3",
+    "source": "dental-team.txt",
+    "question": "Who is the principal dentist at the clinic?"
+  },
+  {
+    "doc_id": "doc_3",
+    "source": "dental-team.txt",
+    "question": "How can I contact the clinic by phone?"
+  },
+  {
+    "doc_id": "doc_3",
+    "source": "dental-team.txt",
+    "question": "Are Saturday appointments available by default?"
+  },
+  {
+    "doc_id": "doc_4",
+    "source": "facial-aesthetics-treatment-guide.txt",
+    "question": "What entertainment is available during treatments?"
+  },
+  {
+    "doc_id": "doc_4",
+    "source": "facial-aesthetics-treatment-guide.txt",
+    "question": "Do you offer same day dental implants?"
+  },
+  {
+    "doc_id": "doc_4",
+    "source": "facial-aesthetics-treatment-guide.txt",
+    "question": "What cosmetic treatments are available at the clinic?"
+  },
+  {
+    "doc_id": "doc_5",
+    "source": "facial-aesthetics-treatment-guide.txt",
+    "question": "What are the opening hours on weekdays?"
+  },
+  {
+    "doc_id": "doc_5",
+    "source": "facial-aesthetics-treatment-guide.txt",
+    "question": "Where is the clinic located?"
+  },
+  {
+    "doc_id": "doc_5",
+    "source": "facial-aesthetics-treatment-guide.txt",
+    "question": "What facial aesthetics treatments are offered?"
+  },
+  {
+    "doc_id": "doc_5",
+    "source": "facial-aesthetics-treatment-guide.txt",
+    "question": "How can I contact the clinic?"
+  },
+  {
+    "doc_id": "doc_6",
+    "source": "fees.txt",
+    "question": "How much is a new patient examination?"
+  },
+  {
+    "doc_id": "doc_6",
+    "source": "fees.txt",
+    "question": "What is the cost of a panoramic X-ray?"
+  },
+  {
+    "doc_id": "doc_6",
+    "source": "fees.txt",
+    "question": "How much does in-office laser whitening cost?"
+  },
+  {
+    "doc_id": "doc_6",
+    "source": "fees.txt",
+    "question": "What is the fee for a molar root canal?"
+  },
+  {
+    "doc_id": "doc_7",
+    "source": "fees.txt",
+    "question": "How much does a dental implant and crown cost?"
+  },
+  {
+    "doc_id": "doc_7",
+    "source": "fees.txt",
+    "question": "What is the price range for Invisalign treatment?"
+  },
+  {
+    "doc_id": "doc_7",
+    "source": "fees.txt",
+    "question": "How much is a routine tooth extraction?"
+  },
+  {
+    "doc_id": "doc_7",
+    "source": "fees.txt",
+    "question": "What is the cost of a full ceramic crown?"
+  },
+  {
+    "doc_id": "doc_8",
+    "source": "fees.txt",
+    "question": "How much does Invisalign treatment cost?"
+  },
+  {
+    "doc_id": "doc_8",
+    "source": "fees.txt",
+    "question": "What is the monthly payment for implants?"
+  },
+  {
+    "doc_id": "doc_8",
+    "source": "fees.txt",
+    "question": "How much is a new fixed retainer?"
+  },
+  {
+    "doc_id": "doc_8",
+    "source": "fees.txt",
+    "question": "Is 0% interest-free finance available?"
+  },
+  {
+    "doc_id": "doc_9",
+    "source": "team-bios.txt.txt",
+    "question": "What are Dr James Whitford's specialities?"
+  },
+  {
+    "doc_id": "doc_9",
+    "source": "team-bios.txt.txt",
+    "question": "How many years of experience does Dr Whitford have?"
+  },
+  {
+    "doc_id": "doc_9",
+    "source": "team-bios.txt.txt",
+    "question": "What qualifications does Dr Priya Sharma hold?"
+  },
+  {
+    "doc_id": "doc_9",
+    "source": "team-bios.txt.txt",
+    "question": "Who is the Principal Dentist at Bright Smile Dental?"
+  },
+  {
+    "doc_id": "doc_10",
+    "source": "team-bios.txt.txt",
+    "question": "Where did Sophie Clarke qualify as a hygienist?"
+  },
+  {
+    "doc_id": "doc_10",
+    "source": "team-bios.txt.txt",
+    "question": "What is Sophie Clarke's GDC registration number?"
+  },
+  {
+    "doc_id": "doc_10",
+    "source": "team-bios.txt.txt",
+    "question": "What areas does Sophie Clarke specialise in?"
+  },
+  {
+    "doc_id": "doc_10",
+    "source": "team-bios.txt.txt",
+    "question": "What is the GDC number for the cosmetic dentist?"
+  },
+  {
+    "doc_id": "doc_11",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "What material is the dental implant post made of?"
+  },
+  {
+    "doc_id": "doc_11",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "Can I remove Invisalign aligners to eat?"
+  },
+  {
+    "doc_id": "doc_11",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "How long are dental implants designed to last?"
+  },
+  {
+    "doc_id": "doc_11",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "What does a dental implant consist of?"
+  },
+  {
+    "doc_id": "doc_12",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "What are the different teeth whitening options?"
+  },
+  {
+    "doc_id": "doc_12",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "What issues do porcelain veneers correct?"
+  },
+  {
+    "doc_id": "doc_12",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "How long do dental implants last with care?"
+  },
+  {
+    "doc_id": "doc_12",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "Is composite bonding a minimally invasive procedure?"
+  },
+  {
+    "doc_id": "doc_13",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "What is composite bonding used for?"
+  },
+  {
+    "doc_id": "doc_13",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "Is composite bonding a quick procedure?"
+  },
+  {
+    "doc_id": "doc_13",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "How does composite bonding compare to veneers?"
+  },
+  {
+    "doc_id": "doc_13",
+    "source": "treatment-descriptions.txt.txt",
+    "question": "What material is applied during composite bonding?"
+  },
+  {
+    "doc_id": "doc_14",
+    "source": "treatments.txt",
+    "question": "Do you offer emergency dental care?"
+  },
+  {
+    "doc_id": "doc_14",
+    "source": "treatments.txt",
+    "question": "Are facial aesthetics treatments available?"
+  },
+  {
+    "doc_id": "doc_14",
+    "source": "treatments.txt",
+    "question": "Do you provide Invisalign or Clear Braces?"
+  },
+  {
+    "doc_id": "doc_14",
+    "source": "treatments.txt",
+    "question": "Can you extract wisdom teeth?"
+  }
+]

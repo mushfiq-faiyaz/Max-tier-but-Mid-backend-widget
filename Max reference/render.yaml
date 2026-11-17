@@ -1,0 +1,46 @@
+databases:
+  - name: ranfie-postgres
+    databaseName: ranfie_max
+    user: ranfie_admin
+    plan: free
+
+services:
+  - type: web
+    name: ranfie-rag-max
+    env: docker
+    plan: starter
+    disk:
+      name: rag-data
+      mountPath: /app/chroma_db
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ranfie-postgres
+          property: connectionString
+      - key: ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"            # Render terminates TLS and forwards X-Forwarded-For
+      - key: IP_HASH_SALT
+        sync: false              # generate with: openssl rand -hex 32
+      - key: GROQ_API_KEY
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: AUTH_TOKEN
+        sync: false              # required — app refuses to start without it in prod
+      - key: WIDGET_PUBLIC_TOKEN
+        sync: false              # required
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_ADDRESS
+        value: onboarding@resend.dev
+      - key: RESEND_FROM_NAME
+        value: AI Assistant
+      - key: LEAD_NOTIFY_EMAIL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
