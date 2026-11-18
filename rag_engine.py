@@ -714,6 +714,8 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
         fixed_question = fix_typos(normalize_hyphens(question))
         cache_key = fixed_question.lower().strip()
 
+        yield {"type": "status", "data": "Analyzing query..."}
+
         if cache_key in _response_cache:
             print(f"⚡ Cache hit for: {cache_key}")
             _response_cache.move_to_end(cache_key)
@@ -725,6 +727,8 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
             latency_ms = int((time.time() - t_start) * 1000)
             log_event(CLINIC_ID, "cache_hit", question, cached["answer"], latency_ms)
             return
+
+        yield {"type": "status", "data": "Searching clinic docs..."}
 
         search_query = fixed_question
         pronouns = ["he", "she", "it", "they", "his", "her", "its", "them", "there"]
@@ -746,6 +750,7 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
             full_context = context_text
 
         yield {"type": "sources", "data": sources}
+        yield {"type": "status", "data": "Formulating answer..."}
 
         today_date = datetime.datetime.now().strftime("%B %d, %Y")
         is_broad_pricing = any(w in fixed_question.lower() for w in ["treatment pricing", "price list", "all prices", "what are your fees"])
