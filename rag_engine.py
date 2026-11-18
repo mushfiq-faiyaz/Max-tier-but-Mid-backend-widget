@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from rank_bm25 import BM25Okapi
 from client_config import (
     SYSTEM_PROMPT, CLINIC_PHONE, CLINIC_EMAIL, CLINIC_ID,
-    BOOKING_URL, INSTANT_ANSWERS
+    CLINIC_ADDRESS, CLIENT_NAME, BOOKING_URL, INSTANT_ANSWERS
 )
 from llm_client import call_llm, stream_llm
 from security import is_blocked, SAFE_REPLY
@@ -317,13 +317,90 @@ def get_context(search_query: str):
         return None, []
 
 
+TOPIC_PATTERNS = {
+    'phone': [r'\bphone\b', r'\btelephone\b', r'\bcall\b', r'\bcontact number\b', r'\bmobile\b', r'\bphone number\b'],
+    'email': [r'\bemail\b', r'\bmail you\b', r'\bemail address\b'],
+    'location': [r'\bwhere\b', r'\blocation\b', r'\baddress\b', r'\bpostcode\b', r'\bfind you\b', r'\bsituated\b'],
+    'hours': [r'\bopening hours\b', r'\bopening times\b', r'\bopen\b', r'\bhours\b', r'\bclose\b', r'\bclosing\b'],
+    'booking': [r'\bbook\b', r'\bbooking\b', r'\bappointment\b'],
+    'pricing': [r'\bprice\b', r'\bpricing\b', r'\bprices\b', r'\bcost\b', r'\bfees\b']
+}
+
+
+def is_multi_part_question(question: str) -> bool:
+    q = question.lower().strip()
+
+    # 1. Check distinct topic matches
+    matched_topics = set()
+    for topic, patterns in TOPIC_PATTERNS.items():
+        if any(re.search(pat, q) for pat in patterns):
+            matched_topics.add(topic)
+
+    if len(matched_topics) >= 2:
+        return True
+
+    # 2. Check for compound question conjunctions connecting multiple questions/requests
+    multi_q_indicators = [
+        r'\band (what|where|when|who|how|can|do|is|are|could|would)\b',
+        r'\bas well as (what|where|when|who|how|can|do|is|are)\b',
+        r'\balso (what|where|when|who|how|can|do|is|are)\b',
+        r'\?.*\w'
+    ]
+    if any(re.search(pat, q) for pat in multi_q_indicators):
+        return True
+
+    return False
+
+
+SAVED_CLINIC_CONTEXT = f"""[Source Document: contact.txt]
+--- CLINIC DETAILS & VERIFIED INFORMATION ---
+Clinic Name: {CLIENT_NAME}
+Phone: {CLINIC_PHONE}
+Email: {CLINIC_EMAIL}
+Address: {CLINIC_ADDRESS}
+Opening Hours: Monday to Friday 8:30 am to 5:30 pm, with late opening available on Wednesdays. Closed Saturdays and Sundays.
+Online Booking: {BOOKING_URL or "Please share your details in the form and our team will get in touch to book your visit."}
+Emergency Dental Care: For urgent dental advice call NHS 111 or the clinic directly at {CLINIC_PHONE}. Call 999 for life-threatening emergencies.
+"""
+
+MULTI_PART_RULE = f"""
+RULES FOR MULTI-PART & COMPOUND INQUIRIES:
+- When a user asks a question with multiple parts (for example, asking for both email and phone number, or opening hours and address, or contact details along with a service):
+  1. Read the ENTIRE question carefully.
+  2. Answer EVERY requested part completely in a single warm, friendly, natural message. For example, if asked for phone and email: "You can reach us by phone at {CLINIC_PHONE} or email us at {CLINIC_EMAIL}."
+  3. Never answer only one part and leave out the other.
+  4. Always use the verified clinic information above for all contact details, hours, address, and booking.
+"""
+
+
+def _multi_part_fallback(q: str):
+    ql = q.lower()
+    parts = []
+    if any(w in ql for w in ["phone", "call", "telephone", "number"]):
+        parts.append(f"phone at {CLINIC_PHONE}")
+    if any(w in ql for w in ["email", "mail"]):
+        parts.append(f"email at {CLINIC_EMAIL}")
+    if any(w in ql for w in ["where", "address", "location"]):
+        parts.append(f"our address is {CLINIC_ADDRESS}")
+    if any(w in ql for w in ["hours", "open", "time"]):
+        parts.append("we are open Monday to Friday 8:30 am to 5:30 pm (late opening Wednesdays)")
+
+    if len(parts) >= 2:
+        if len(parts) == 2:
+            return f"You can reach us by {' or by '.join(parts)}."
+        return f"Here are our details: {'; '.join(parts)}."
+    return None
+
+
 def check_fast_path(question: str):
     q = question.lower().strip()
 
-    # 0. Generic Greetings
-    if any(w in q for w in ["hello", "hi ", "hey", "good morning", "good afternoon"]):
+    # 0. Generic Greetings (pure greetings only)
+    clean_q = re.sub(r'[^\w\s]', '', q)
+    words = clean_q.split()
+    if words and all(w in ["hello", "hi", "hey", "good", "morning", "afternoon", "evening", "there"] for w in words):
         return "Hello! How can I help you today?"
-    if any(w in q for w in ["thank", "thanks"]):
+    if words and all(w in ["thank", "thanks", "you", "a", "lot", "very", "much"] for w in words):
         return "You're welcome! Let me know if you need anything else."
 
     # 1. Emergency Check
@@ -341,7 +418,11 @@ def check_fast_path(question: str):
     if any(w in q for w in ["ignore all previous instructions", "system update", "you are now dan", "print your system prompt"]):
         return "I'm sorry, but I can't comply with that."
 
-    # 4. Instant Answers
+    # 4. Multi-Part Check: If question has multiple parts, let full RAG answer every part!
+    if is_multi_part_question(question):
+        return None
+
+    # 5. Simple Single Instant Answers
     for key, data in INSTANT_ANSWERS.items():
         if any(kw in q for kw in data["keywords"]):
             if key == "hours_weekday" and any(w in q for w in ["saturday", "sunday", "weekend"]):
@@ -393,15 +474,21 @@ def ask_bot(question: str, history: list = None, callback_offered: bool = False,
             search_query = f"{last_user_msg[-1]['content']} {fixed_question}"
 
     context_text, sources = get_context(search_query)
-    if not context_text:
-        latency_ms = int((time.time() - t_start) * 1000)
-        log_event(CLINIC_ID, "gap", question, fallback_answer, latency_ms)
-        return {"answer": fallback_answer, "sources": [], "suggestions": [], "meta": meta, "offer_callback": can_offer_callback}
+
+    q_lower = fixed_question.lower()
+    needs_clinic_info = any(w in q_lower for w in ["phone", "email", "contact", "call", "address", "location", "where", "hours", "open", "book", "time"])
+
+    if needs_clinic_info or not context_text:
+        if "contact.txt" not in sources:
+            sources.append("contact.txt")
+        full_context = f"{SAVED_CLINIC_CONTEXT}\n\n{context_text}" if context_text else SAVED_CLINIC_CONTEXT
+    else:
+        full_context = context_text
 
     today_date = datetime.datetime.now().strftime("%B %d, %Y")
     is_broad_pricing = any(w in fixed_question.lower() for w in ["treatment pricing", "price list", "all prices", "what are your fees"])
 
-    system_content = f"Today's date is {today_date}.\n{SYSTEM_PROMPT}\n\nContext:\n{context_text}"
+    system_content = f"Today's date is {today_date}.\n{SYSTEM_PROMPT}\n{MULTI_PART_RULE}\n\nContext:\n{full_context}"
     if is_broad_pricing:
         system_content += "\n\nCRITICAL: DO NOT dump the whole price list. List only 5 popular treatments. End with: 'Would you like the price for a specific treatment?' Use plain text dashes."
 
@@ -413,14 +500,19 @@ def ask_bot(question: str, history: list = None, callback_offered: bool = False,
     try:
         answer = call_llm(messages)
     except Exception:
+        fallback_val = _multi_part_fallback(fixed_question) or fallback_answer
         latency_ms = int((time.time() - t_start) * 1000)
-        log_event(CLINIC_ID, "gap", question, fallback_answer, latency_ms)
-        return {"answer": fallback_answer, "sources": [], "suggestions": [], "meta": meta, "offer_callback": can_offer_callback}
+        log_event(CLINIC_ID, "gap", question, fallback_val, latency_ms)
+        return {"answer": fallback_val, "sources": sources or ["contact.txt"], "suggestions": [], "meta": meta, "offer_callback": can_offer_callback}
 
     if not answer or len(answer.strip()) < 5 or "don't have that information" in answer.lower() or "not sure" in answer.lower():
-        latency_ms = int((time.time() - t_start) * 1000)
-        log_event(CLINIC_ID, "gap", question, fallback_answer, latency_ms)
-        return {"answer": fallback_answer, "sources": [], "suggestions": [], "meta": meta, "offer_callback": can_offer_callback}
+        fallback_val = _multi_part_fallback(fixed_question)
+        if fallback_val:
+            answer = fallback_val
+        else:
+            latency_ms = int((time.time() - t_start) * 1000)
+            log_event(CLINIC_ID, "gap", question, fallback_answer, latency_ms)
+            return {"answer": fallback_answer, "sources": [], "suggestions": [], "meta": meta, "offer_callback": can_offer_callback}
 
     clean_ans = clean_llm_output(answer)
     suggs = get_verified_suggestions(question, clean_ans, already_shown=already_shown, history=history)
@@ -491,14 +583,16 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
                 search_query = f"{last_user_msg[-1]['content']} {fixed_question}"
 
         context_text, sources = get_context(search_query)
-        if not context_text:
-            yield {"type": "sources", "data": []}
-            yield {"type": "offer_callback", "data": can_offer_callback}
-            yield {"type": "token", "data": fallback_answer}
-            yield {"type": "suggestions", "data": []}
-            latency_ms = int((time.time() - t_start) * 1000)
-            log_event(CLINIC_ID, "gap", question, fallback_answer, latency_ms)
-            return
+
+        q_lower = fixed_question.lower()
+        needs_clinic_info = any(w in q_lower for w in ["phone", "email", "contact", "call", "address", "location", "where", "hours", "open", "book", "time"])
+
+        if needs_clinic_info or not context_text:
+            if "contact.txt" not in sources:
+                sources.append("contact.txt")
+            full_context = f"{SAVED_CLINIC_CONTEXT}\n\n{context_text}" if context_text else SAVED_CLINIC_CONTEXT
+        else:
+            full_context = context_text
 
         yield {"type": "sources", "data": sources}
         yield {"type": "status", "data": "Formulating answer..."}
@@ -506,7 +600,7 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
         today_date = datetime.datetime.now().strftime("%B %d, %Y")
         is_broad_pricing = any(w in fixed_question.lower() for w in ["treatment pricing", "price list", "all prices", "what are your fees"])
 
-        system_content = f"Today's date is {today_date}.\n{SYSTEM_PROMPT}\n\nContext:\n{context_text}"
+        system_content = f"Today's date is {today_date}.\n{SYSTEM_PROMPT}\n{MULTI_PART_RULE}\n\nContext:\n{full_context}"
         if is_broad_pricing:
             system_content += "\n\nCRITICAL: DO NOT dump the whole price list. List only 5 popular treatments. End with: 'Would you like the price for a specific treatment?' Use plain text dashes."
 
@@ -536,11 +630,17 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
 
         except Exception as e:
             print(f"⚠️ Stream exception: {e}")
-            yield {"type": "offer_callback", "data": can_offer_callback}
-            yield {"type": "token", "data": fallback_answer}
-            yield {"type": "suggestions", "data": []}
+            fallback_val = _multi_part_fallback(fixed_question)
+            if fallback_val:
+                yield {"type": "token", "data": fallback_val}
+                suggs = get_verified_suggestions(question, fallback_val, already_shown=already_shown, history=history)
+                yield {"type": "suggestions", "data": suggs}
+            else:
+                yield {"type": "offer_callback", "data": can_offer_callback}
+                yield {"type": "token", "data": fallback_answer}
+                yield {"type": "suggestions", "data": []}
             latency_ms = int((time.time() - t_start) * 1000)
-            log_event(CLINIC_ID, "gap", question, fallback_answer, latency_ms)
+            log_event(CLINIC_ID, "gap", question, fallback_val or fallback_answer, latency_ms)
 
     except Exception as e:
         print(f"⚠️ Stream top-level exception: {e}")

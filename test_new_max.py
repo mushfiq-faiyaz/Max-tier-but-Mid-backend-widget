@@ -58,6 +58,16 @@ def test_chat_non_stream():
     assert data["meta"]["emergency"] is True
     print(f"✅ /chat (emergency) passed in {(time.time()-t0)*1000:.1f}ms")
 
+    # 4. Multi-part question (email and phone)
+    t0 = time.time()
+    res = client.post("/chat", json={"message": "What is your email and phone number?"})
+    assert res.status_code == 200
+    data = res.json()
+    ans = data["answer"].replace(" ", "").replace("\u202f", "")
+    assert "01612345678" in ans
+    assert "hello@brightsmile.co.uk" in data["answer"]
+    print(f"✅ /chat (multi-part email & phone) passed: {data['answer']}")
+
 def test_chat_stream():
     t0 = time.time()
     res = client.post("/chat/stream", json={"message": "What are your opening hours?"})
