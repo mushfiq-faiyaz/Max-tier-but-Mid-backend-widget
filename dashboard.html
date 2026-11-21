@@ -926,6 +926,204 @@
         }
 
         /* -------------------------------------------
+           PRIMARY DASHBOARD TABS (Always at the top)
+        ------------------------------------------- */
+        .main-tabs-wrapper {
+            position: sticky;
+            top: 64px;
+            z-index: 50;
+            background: var(--bg-page);
+            padding: 8px 0 0 0;
+            margin-bottom: 22px;
+            transition: background-color 0.2s ease;
+        }
+        .main-tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            border-bottom: 1.5px solid var(--border-soft);
+            overflow-x: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .main-tabs-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .main-nav-tab {
+            background: none;
+            border: none;
+            padding: 0 0 12px 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            white-space: nowrap;
+            transition: color 0.18s ease;
+            user-select: none;
+        }
+        .main-nav-tab svg {
+            flex-shrink: 0;
+            transition: stroke 0.18s ease;
+        }
+        .main-nav-tab:hover {
+            color: var(--text-primary);
+        }
+        .main-nav-tab.is-active {
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+        .main-nav-tab.is-active::after {
+            content: "";
+            position: absolute;
+            bottom: -1.5px;
+            left: 0;
+            width: 100%;
+            height: 2.5px;
+            background: var(--gold-500);
+            border-radius: 2px 2px 0 0;
+        }
+        .main-nav-tab .tab-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(192, 160, 96, 0.15);
+            color: var(--gold-400);
+            font-weight: 700;
+            transition: all 0.18s ease;
+        }
+        .main-nav-tab.is-active .tab-badge {
+            background: rgba(192, 160, 96, 0.25);
+            color: var(--gold-500);
+        }
+        .main-nav-tab .tab-badge.badge-alert {
+            background: rgba(239, 68, 68, 0.15);
+            color: #F87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* -------------------------------------------
+           SECTION HERO HEADER
+        ------------------------------------------- */
+        .dashboard-section {
+            animation: fadeInSection 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fadeInSection {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .section-hero-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            letter-spacing: -0.01em;
+        }
+        .section-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 620px;
+            line-height: 1.45;
+        }
+
+        /* -------------------------------------------
+           PAGINATION BAR
+        ------------------------------------------- */
+        .pagination-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 4px 6px;
+            margin-top: 16px;
+            border-top: 1px solid var(--border-soft);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .pagination-info {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pagination-pages {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .pagination-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-soft);
+            color: var(--text-primary);
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+            user-select: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        .pagination-btn:hover:not(:disabled) {
+            border-color: rgba(192, 160, 96, 0.5);
+            color: var(--gold-500);
+            transform: translateY(-1px);
+        }
+        .pagination-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        .pagination-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            border-color: var(--border-soft);
+            transform: none;
+            box-shadow: none;
+        }
+        .pagination-page-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 8px;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+        }
+        .pagination-page-btn.is-active {
+            background: var(--gold-500);
+            color: #141414;
+            border-color: var(--gold-500);
+            font-weight: 700;
+        }
+        .pagination-page-btn.is-active:hover {
+            color: #141414;
+            border-color: var(--gold-500);
+            transform: none;
+        }
+        .pagination-ellipsis {
+            padding: 0 4px;
+            color: var(--text-muted);
+            font-size: 13px;
+            user-select: none;
+        }
+
+        /* -------------------------------------------
            MAX TIER SPECIAL: CALM TABBED QUESTIONS PANEL
         ------------------------------------------- */
         .max-panel-section {
@@ -1143,6 +1341,30 @@
                 padding: 6px 10px;
                 font-size: 12px;
             }
+            .main-tabs-wrapper {
+                top: 58px;
+                margin-bottom: 16px;
+            }
+            .main-tabs-bar {
+                gap: 16px;
+            }
+            .main-nav-tab {
+                font-size: 13px;
+                padding-bottom: 10px;
+            }
+            .pagination-bar {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+            .pagination-info {
+                text-align: center;
+                font-size: 12px;
+            }
+            .pagination-controls {
+                width: 100%;
+                justify-content: center;
+            }
         }
     </style>
 </head>
@@ -1227,98 +1449,169 @@
 
     <main class="container">
         
-        <!-- COUNT BOXES AT TOP THAT FILTER -->
-        <div class="stats-header-wrap">
-            <div class="stats-row">
-                <!-- All Leads -->
-                <div class="stat-card active" data-filter="all" onclick="setFilter('all')">
-                    <div class="stat-num" id="stat-total">0</div>
-                    <div class="stat-label">
-                        <span class="stat-pill-indicator stat-indicator-total"></span>
-                        <span>All</span>
-                    </div>
-                </div>
+        <!-- MAIN VIEW TABS (Always visible at the top) -->
+        <div class="main-tabs-wrapper">
+            <div class="main-tabs-bar" role="tablist">
+                <button id="tab-nav-leads" class="main-nav-tab is-active" onclick="switchMainTab('leads')" role="tab" aria-selected="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>Patient Leads</span>
+                    <span class="tab-badge" id="tab-leads-badge">0</span>
+                </button>
 
-                <!-- New Leads -->
-                <div class="stat-card" data-filter="new" onclick="setFilter('new')">
-                    <div class="stat-num" id="stat-new">0</div>
-                    <div class="stat-label">
-                        <span class="stat-pill-indicator stat-indicator-new"></span>
-                        <span>New</span>
-                    </div>
-                </div>
-
-                <!-- Contacted Leads -->
-                <div class="stat-card" data-filter="contacted" onclick="setFilter('contacted')">
-                    <div class="stat-num" id="stat-contacted">0</div>
-                    <div class="stat-label">
-                        <span class="stat-pill-indicator stat-indicator-contacted"></span>
-                        <span>Contacted</span>
-                    </div>
-                </div>
-
-                <!-- Booked Leads -->
-                <div class="stat-card" data-filter="booked" onclick="setFilter('booked')">
-                    <div class="stat-num" id="stat-booked">0</div>
-                    <div class="stat-label">
-                        <span class="stat-pill-indicator stat-indicator-booked"></span>
-                        <span>Booked</span>
-                    </div>
-                </div>
-
-                <!-- Hot Leads (Special to Max!) -->
-                <div class="stat-card" data-filter="hot" onclick="setFilter('hot')">
-                    <div class="stat-num" id="stat-hot">0</div>
-                    <div class="stat-label">
-                        <span class="stat-pill-indicator stat-indicator-hot"></span>
-                        <span>Hot 🔥</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Feed Subheader: Filter Pill & Download Patient List -->
-        <div class="feed-header">
-            <div class="filter-status-text">
-                <span id="filter-display-title">Showing All Enquiries</span>
-                <span class="filter-pill-active" id="filter-pill" style="display:none;"></span>
-                <button class="btn-clear-filter" id="btn-clear-filter" style="display:none;" onclick="setFilter('all')">Clear filter</button>
-            </div>
-
-            <!-- Download Patient List Button (Special to Max) -->
-            <button class="btn-download-csv" onclick="exportCSV()">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-                </svg>
-                <span>Download patient list</span>
-            </button>
-        </div>
-
-        <!-- Leads List Stream -->
-        <div id="leads-container" class="leads-list">
-            <p class="quiet-empty-line" style="text-align:center;">Loading patient enquiries...</p>
-        </div>
-
-        <!-- MAX SPECIAL: CALM PANEL WITH TWO TABS -->
-        <div class="max-panel-section">
-            <div class="max-tabs-header">
-                <button id="tab-btn-missing" class="max-tab-btn is-active" onclick="switchMaxTab('missing')">
+                <button id="tab-nav-missing" class="main-nav-tab" onclick="switchMainTab('missing')" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
                     <span>What your website is missing</span>
                     <span class="tab-badge" id="tab-missing-badge">0</span>
                 </button>
-                <button id="tab-btn-questions" class="max-tab-btn" onclick="switchMaxTab('questions')">
+
+                <button id="tab-nav-questions" class="main-nav-tab" onclick="switchMainTab('questions')" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
                     <span>Questions patients asked</span>
                     <span class="tab-badge" id="tab-questions-badge">0</span>
                 </button>
             </div>
+        </div>
 
-            <!-- Tab 1: What your website is missing -->
-            <div id="tab-pane-missing">
-                <!-- Dynamically populated -->
+        <!-- SECTION 1: PATIENT LEADS -->
+        <div id="section-leads" class="dashboard-section">
+            <!-- COUNT BOXES AT TOP THAT FILTER -->
+            <div class="stats-header-wrap">
+                <div class="stats-row">
+                    <!-- All Leads -->
+                    <div class="stat-card active" data-filter="all" onclick="setFilter('all')">
+                        <div class="stat-num" id="stat-total">0</div>
+                        <div class="stat-label">
+                            <span class="stat-pill-indicator stat-indicator-total"></span>
+                            <span>All</span>
+                        </div>
+                    </div>
+
+                    <!-- New Leads -->
+                    <div class="stat-card" data-filter="new" onclick="setFilter('new')">
+                        <div class="stat-num" id="stat-new">0</div>
+                        <div class="stat-label">
+                            <span class="stat-pill-indicator stat-indicator-new"></span>
+                            <span>New</span>
+                        </div>
+                    </div>
+
+                    <!-- Contacted Leads -->
+                    <div class="stat-card" data-filter="contacted" onclick="setFilter('contacted')">
+                        <div class="stat-num" id="stat-contacted">0</div>
+                        <div class="stat-label">
+                            <span class="stat-pill-indicator stat-indicator-contacted"></span>
+                            <span>Contacted</span>
+                        </div>
+                    </div>
+
+                    <!-- Booked Leads -->
+                    <div class="stat-card" data-filter="booked" onclick="setFilter('booked')">
+                        <div class="stat-num" id="stat-booked">0</div>
+                        <div class="stat-label">
+                            <span class="stat-pill-indicator stat-indicator-booked"></span>
+                            <span>Booked</span>
+                        </div>
+                    </div>
+
+                    <!-- Hot Leads (Special to Max!) -->
+                    <div class="stat-card" data-filter="hot" onclick="setFilter('hot')">
+                        <div class="stat-num" id="stat-hot">0</div>
+                        <div class="stat-label">
+                            <span class="stat-pill-indicator stat-indicator-hot"></span>
+                            <span>Hot 🔥</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Tab 2: Questions patients asked -->
-            <div id="tab-pane-questions" style="display:none;">
+            <!-- Feed Subheader: Filter Pill & Download Patient List -->
+            <div class="feed-header">
+                <div class="filter-status-text">
+                    <span id="filter-display-title">Showing All Enquiries</span>
+                    <span class="filter-pill-active" id="filter-pill" style="display:none;"></span>
+                    <button class="btn-clear-filter" id="btn-clear-filter" style="display:none;" onclick="setFilter('all')">Clear filter</button>
+                </div>
+
+                <!-- Download Patient List Button (Special to Max) -->
+                <button class="btn-download-csv" onclick="exportCSV()">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 16v1a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Download patient list</span>
+                </button>
+            </div>
+
+            <!-- Leads List Stream -->
+            <div id="leads-container" class="leads-list">
+                <p class="quiet-empty-line" style="text-align:center;">Loading patient enquiries...</p>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="pagination-bar" id="leads-pagination" style="display:none;">
+                <div class="pagination-info">
+                    <span id="pagination-info-text">Showing 0 enquiries</span>
+                </div>
+                <div class="pagination-controls">
+                    <button class="pagination-btn pagination-nav-btn" id="pagination-prev-btn" onclick="prevLeadsPage()">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span>Previous</span>
+                    </button>
+                    <div class="pagination-pages" id="pagination-pages-list"></div>
+                    <button class="pagination-btn pagination-nav-btn" id="pagination-next-btn" onclick="nextLeadsPage()">
+                        <span>Next</span>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: WHAT YOUR WEBSITE IS MISSING -->
+        <div id="section-missing" class="dashboard-section" style="display:none;">
+            <div class="section-hero-header">
+                <div>
+                    <h2 class="section-title">What your website is missing</h2>
+                    <p class="section-desc">Questions patients asked where the assistant needed more clinic info. Request updates with one tap.</p>
+                </div>
+                <a id="email-ranfie-missing-btn" href="mailto:support@ranfie.com?subject=Information%20Update%20Request" class="btn-topbar">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span>Request updates</span>
+                </a>
+            </div>
+
+            <!-- Tab 1: What your website is missing content -->
+            <div id="tab-pane-missing" class="qa-list">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+
+        <!-- SECTION 3: QUESTIONS PATIENTS ASKED -->
+        <div id="section-questions" class="dashboard-section" style="display:none;">
+            <div class="section-hero-header">
+                <div>
+                    <h2 class="section-title">Questions patients asked</h2>
+                    <p class="section-desc">Recent questions asked by website visitors and the instant answers given.</p>
+                </div>
+            </div>
+
+            <!-- Tab 2: Questions patients asked content -->
+            <div id="tab-pane-questions" class="qa-list">
                 <!-- Dynamically populated -->
             </div>
         </div>
@@ -1338,6 +1631,9 @@
 (function() {
     const TOKEN_KEY = "ranfie_admin_token";
     const DASHBOARD_THEME_KEY = "ranfie_dashboard_theme"; // Separate key for dashboard theme
+    const LEADS_PER_PAGE = 6;
+    let currentLeadsPage = 1;
+    let activeMainTab = "leads"; // "leads" | "missing" | "questions"
     let allLeads = [];
     let gapEvents = [];
     let allEvents = [];
@@ -1551,9 +1847,10 @@
                     if (tName) tName.textContent = clinicName;
 
                     const emailBtn = document.getElementById("email-ranfie-btn");
-                    if (emailBtn) {
-                        emailBtn.href = `mailto:support@ranfie.com?subject=Information%20Update%20Request%20-%20${encodeURIComponent(clinicName)}&body=Hi%20RanFie%20Team%2C%0A%0APlease%20update%20the%20following%20details%20for%20${encodeURIComponent(clinicName)}%3A%0A%0A-%20`;
-                    }
+                    const emailMissingBtn = document.getElementById("email-ranfie-missing-btn");
+                    const mailtoHref = `mailto:support@ranfie.com?subject=Information%20Update%20Request%20-%20${encodeURIComponent(clinicName)}&body=Hi%20RanFie%20Team%2C%0A%0APlease%20update%20the%20following%20details%20for%20${encodeURIComponent(clinicName)}%3A%0A%0A-%20`;
+                    if (emailBtn) emailBtn.href = mailtoHref;
+                    if (emailMissingBtn) emailMissingBtn.href = mailtoHref;
                 }
             }
         } catch (e) {}
@@ -1598,8 +1895,18 @@
         document.getElementById("stat-booked").textContent = bookedCount;
         document.getElementById("stat-hot").textContent = hotCount;
 
+        const leadsBadge = document.getElementById("tab-leads-badge");
+        if (leadsBadge) leadsBadge.textContent = total;
+
         const missingBadge = document.getElementById("tab-missing-badge");
-        if (missingBadge) missingBadge.textContent = gapEvents.length;
+        if (missingBadge) {
+            missingBadge.textContent = gapEvents.length;
+            if (gapEvents.length > 0) {
+                missingBadge.classList.add("badge-alert");
+            } else {
+                missingBadge.classList.remove("badge-alert");
+            }
+        }
 
         const questionsBadge = document.getElementById("tab-questions-badge");
         if (questionsBadge) questionsBadge.textContent = allEvents.filter(e => e.query).length;
@@ -1637,11 +1944,16 @@
 
     window.setFilter = function(filter) {
         currentFilter = filter;
+        currentLeadsPage = 1;
 
         document.querySelectorAll(".stat-card").forEach(c => {
             if (c.dataset.filter === filter) c.classList.add("active");
             else c.classList.remove("active");
         });
+
+        if (activeMainTab !== "leads") {
+            window.switchMainTab("leads");
+        }
 
         updateFilterDisplayTitle();
         renderLeads();
@@ -1649,6 +1961,7 @@
 
     function renderLeads() {
         const container = document.getElementById("leads-container");
+        const paginationEl = document.getElementById("leads-pagination");
         let filtered = allLeads;
 
         if (currentFilter === "hot") {
@@ -1659,15 +1972,31 @@
 
         if (!allLeads.length) {
             container.innerHTML = `<p class="quiet-empty-line" style="text-align:center;">No patient enquiries yet.</p>`;
+            if (paginationEl) paginationEl.style.display = "none";
             return;
         }
 
         if (!filtered.length) {
             container.innerHTML = `<p class="quiet-empty-line" style="text-align:center;">No enquiries under "${escapeHtml(currentFilter)}". <button class="btn-clear-filter" onclick="setFilter('all')">View all</button></p>`;
+            if (paginationEl) paginationEl.style.display = "none";
             return;
         }
 
-        container.innerHTML = filtered.map(lead => {
+        const totalFiltered = filtered.length;
+        const totalPages = Math.ceil(totalFiltered / LEADS_PER_PAGE) || 1;
+
+        if (currentLeadsPage > totalPages) {
+            currentLeadsPage = totalPages;
+        }
+        if (currentLeadsPage < 1) {
+            currentLeadsPage = 1;
+        }
+
+        const startIndex = (currentLeadsPage - 1) * LEADS_PER_PAGE;
+        const endIndex = Math.min(startIndex + LEADS_PER_PAGE, totalFiltered);
+        const pagedLeads = filtered.slice(startIndex, endIndex);
+
+        container.innerHTML = pagedLeads.map(lead => {
             const rawContact = lead.phone || lead.email || "";
             const isEmail = !lead.phone && (lead.email || rawContact.includes("@"));
             const cleanDigits = rawContact.replace(/\s+/g, "");
@@ -1818,7 +2147,105 @@
                 </div>
             `;
         }).join("");
+
+        renderPagination(totalFiltered, totalPages, startIndex, endIndex);
     }
+
+    function renderPagination(totalCount, totalPages, startIndex, endIndex) {
+        const paginationEl = document.getElementById("leads-pagination");
+        const infoEl = document.getElementById("pagination-info-text");
+        const prevBtn = document.getElementById("pagination-prev-btn");
+        const nextBtn = document.getElementById("pagination-next-btn");
+        const pagesList = document.getElementById("pagination-pages-list");
+
+        if (!paginationEl) return;
+
+        if (totalPages <= 1) {
+            paginationEl.style.display = "flex";
+            if (infoEl) infoEl.textContent = `Showing ${totalCount} of ${totalCount} ${totalCount === 1 ? 'enquiry' : 'enquiries'}`;
+            if (prevBtn) prevBtn.style.display = "none";
+            if (nextBtn) nextBtn.style.display = "none";
+            if (pagesList) pagesList.innerHTML = "";
+            return;
+        }
+
+        paginationEl.style.display = "flex";
+        if (prevBtn) prevBtn.style.display = "inline-flex";
+        if (nextBtn) nextBtn.style.display = "inline-flex";
+
+        if (infoEl) {
+            infoEl.textContent = `Showing ${startIndex + 1}–${endIndex} of ${totalCount} enquiries`;
+        }
+
+        if (prevBtn) {
+            prevBtn.disabled = currentLeadsPage === 1;
+        }
+        if (nextBtn) {
+            nextBtn.disabled = currentLeadsPage === totalPages;
+        }
+
+        if (pagesList) {
+            let pagesHtml = "";
+            const maxVisible = 5;
+            let startPage = Math.max(1, currentLeadsPage - 2);
+            let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+            if (endPage - startPage < maxVisible - 1) {
+                startPage = Math.max(1, endPage - maxVisible + 1);
+            }
+
+            if (startPage > 1) {
+                pagesHtml += `<button class="pagination-btn pagination-page-btn" onclick="goToLeadsPage(1)">1</button>`;
+                if (startPage > 2) {
+                    pagesHtml += `<span class="pagination-ellipsis">&hellip;</span>`;
+                }
+            }
+
+            for (let p = startPage; p <= endPage; p++) {
+                const isActive = p === currentLeadsPage;
+                pagesHtml += `
+                    <button class="pagination-btn pagination-page-btn ${isActive ? 'is-active' : ''}" 
+                            onclick="goToLeadsPage(${p})" 
+                            ${isActive ? 'aria-current="page"' : ''}>
+                        ${p}
+                    </button>
+                `;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    pagesHtml += `<span class="pagination-ellipsis">&hellip;</span>`;
+                }
+                pagesHtml += `<button class="pagination-btn pagination-page-btn" onclick="goToLeadsPage(${totalPages})">${totalPages}</button>`;
+            }
+
+            pagesList.innerHTML = pagesHtml;
+        }
+    }
+
+    window.goToLeadsPage = function(page) {
+        currentLeadsPage = page;
+        renderLeads();
+        const topEl = document.querySelector(".feed-header") || document.getElementById("leads-container");
+        if (topEl) {
+            topEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+    };
+
+    window.prevLeadsPage = function() {
+        if (currentLeadsPage > 1) {
+            window.goToLeadsPage(currentLeadsPage - 1);
+        }
+    };
+
+    window.nextLeadsPage = function() {
+        let filtered = allLeads;
+        if (currentFilter === "hot") filtered = allLeads.filter(isHotLead);
+        else if (currentFilter !== "all") filtered = allLeads.filter(l => (l.status || "new").toLowerCase() === currentFilter);
+        const totalPages = Math.ceil(filtered.length / LEADS_PER_PAGE) || 1;
+        if (currentLeadsPage < totalPages) {
+            window.goToLeadsPage(currentLeadsPage + 1);
+        }
+    };
 
     window.toggleNote = function(id) {
         if (expandedNotes.has(id)) expandedNotes.delete(id);
@@ -1887,6 +2314,13 @@
             });
             if (res.ok) {
                 allLeads = allLeads.filter(l => l.id !== id);
+                let filtered = allLeads;
+                if (currentFilter === "hot") filtered = allLeads.filter(isHotLead);
+                else if (currentFilter !== "all") filtered = allLeads.filter(l => (l.status || "new").toLowerCase() === currentFilter);
+                const totalPages = Math.ceil(filtered.length / LEADS_PER_PAGE) || 1;
+                if (currentLeadsPage > totalPages) {
+                    currentLeadsPage = Math.max(1, totalPages);
+                }
                 updateStats();
                 updateFilterDisplayTitle();
                 renderLeads();
@@ -1917,25 +2351,53 @@
         }
     };
 
-    // ── MAX TIER SPECIAL: TABS FOR QUESTIONS ──
-    window.switchMaxTab = function(tab) {
-        activeMaxTab = tab;
-        const btnM = document.getElementById("tab-btn-missing");
-        const btnQ = document.getElementById("tab-btn-questions");
-        const paneM = document.getElementById("tab-pane-missing");
-        const paneQ = document.getElementById("tab-pane-questions");
+    // ── PRIMARY TABS NAVIGATION (Always at the top) ──
+    window.switchMainTab = function(tab) {
+        activeMainTab = tab;
+        const tabLeads = document.getElementById("tab-nav-leads");
+        const tabMissing = document.getElementById("tab-nav-missing");
+        const tabQuestions = document.getElementById("tab-nav-questions");
+
+        const secLeads = document.getElementById("section-leads");
+        const secMissing = document.getElementById("section-missing");
+        const secQuestions = document.getElementById("section-questions");
+
+        [tabLeads, tabMissing, tabQuestions].forEach(b => {
+            if (b) {
+                b.classList.remove("is-active");
+                b.setAttribute("aria-selected", "false");
+            }
+        });
+
+        if (secLeads) secLeads.style.display = "none";
+        if (secMissing) secMissing.style.display = "none";
+        if (secQuestions) secQuestions.style.display = "none";
 
         if (tab === "missing") {
-            btnM.classList.add("is-active");
-            btnQ.classList.remove("is-active");
-            paneM.style.display = "block";
-            paneQ.style.display = "none";
+            if (tabMissing) {
+                tabMissing.classList.add("is-active");
+                tabMissing.setAttribute("aria-selected", "true");
+            }
+            if (secMissing) secMissing.style.display = "block";
+        } else if (tab === "questions") {
+            if (tabQuestions) {
+                tabQuestions.classList.add("is-active");
+                tabQuestions.setAttribute("aria-selected", "true");
+            }
+            if (secQuestions) secQuestions.style.display = "block";
         } else {
-            btnQ.classList.add("is-active");
-            btnM.classList.remove("is-active");
-            paneQ.style.display = "block";
-            paneM.style.display = "none";
+            // "leads"
+            if (tabLeads) {
+                tabLeads.classList.add("is-active");
+                tabLeads.setAttribute("aria-selected", "true");
+            }
+            if (secLeads) secLeads.style.display = "block";
         }
+    };
+
+    // Backward-compatible alias
+    window.switchMaxTab = function(tab) {
+        window.switchMainTab(tab);
     };
 
     function renderMissingQuestions() {
@@ -1999,6 +2461,7 @@
     function showDashboard() {
         document.getElementById("login-view").style.display = "none";
         document.getElementById("dashboard-view").style.display = "block";
+        switchMainTab(activeMainTab || "leads");
         loadDashboard();
     }
 

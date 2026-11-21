@@ -1,7 +1,7 @@
 (function() {
     const e = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.protocol === "file:";
     const k_cfg = window.RAG_WIDGET_CONFIG || {};
-    const t = k_cfg.baseUrl || (e ? "http://127.0.0.1:8000" : (window.location.origin && window.location.origin !== "null" ? window.location.origin : "http://127.0.0.1:8000"));
+    const t = k_cfg.baseUrl || (e ? "http://127.0.0.1:8000" : "https://max-tier-but-mid-backend-widget.onrender.com");
     const n = t + "/chat/stream";
     const r = t + "/config";
     const o = t + "/lead";
@@ -483,6 +483,9 @@
         document.activeElement === J && J.blur();
         _clearDetailsPrompt();
         _scheduleNextAnimation();
+        try {
+            window.parent.postMessage({ action: 'closePlanChat' }, '*');
+        } catch(err) {}
     }
     O.onclick = e => {
         e.stopPropagation();
