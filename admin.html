@@ -261,6 +261,15 @@
             display: none;
             min-height: 100vh;
         }
+        .app-header-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+            background: var(--bg-page);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+            transition: background-color 0.2s ease;
+        }
         .topbar {
             background: var(--topbar-bg);
             padding: 14px 24px;
@@ -268,10 +277,9 @@
             justify-content: space-between;
             align-items: center;
             border-bottom: 2px solid var(--gold-500);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            width: 100%;
+            box-sizing: border-box;
             transition: background-color 0.2s ease;
         }
         .brand-cluster {
@@ -374,7 +382,7 @@
         .container {
             max-width: 980px;
             margin: 0 auto;
-            padding: 28px 20px 60px;
+            padding: 24px 20px 60px;
         }
 
         /* -------------------------------------------
@@ -948,19 +956,19 @@
            PRIMARY DASHBOARD TABS (Always at the top)
         ------------------------------------------- */
         .main-tabs-wrapper {
-            position: sticky;
-            top: 64px;
-            z-index: 50;
             background: var(--bg-page);
-            padding: 8px 0 0 0;
-            margin-bottom: 22px;
+            width: 100%;
+            box-sizing: border-box;
+            border-bottom: 1.5px solid var(--border-soft);
             transition: background-color 0.2s ease;
         }
         .main-tabs-bar {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 10px 20px 0;
             display: flex;
             align-items: center;
             gap: 24px;
-            border-bottom: 1.5px solid var(--border-soft);
             overflow-x: auto;
             scrollbar-width: none;
             -webkit-overflow-scrolling: touch;
@@ -1290,11 +1298,10 @@
                 overflow-x: hidden;
             }
             .container {
-                padding: 14px 12px 40px;
+                padding: 16px 14px 40px;
                 width: 100%;
                 max-width: 100%;
                 box-sizing: border-box;
-                overflow-x: hidden;
             }
 
             /* TOPBAR: ONE TIDY ROW */
@@ -1303,9 +1310,6 @@
                 gap: 10px;
                 width: 100%;
                 box-sizing: border-box;
-                position: sticky;
-                top: 0;
-                z-index: 100;
             }
             .brand-cluster {
                 display: flex;
@@ -1439,13 +1443,12 @@
                 display: inline !important;
             }
             .main-tabs-wrapper {
-                top: 56px;
-                margin-bottom: 16px;
-                padding: 4px 0 0 0;
+                padding: 0;
                 width: 100%;
                 box-sizing: border-box;
             }
             .main-tabs-bar {
+                padding: 0 14px;
                 gap: 12px;
                 width: 100%;
                 box-sizing: border-box;
@@ -1702,15 +1705,27 @@
             .section-hero-header {
                 flex-direction: column;
                 align-items: stretch;
-                gap: 10px;
+                gap: 12px;
                 width: 100%;
                 box-sizing: border-box;
+                margin-bottom: 16px;
+            }
+            .section-hero-header .btn-topbar {
+                width: 100%;
+                justify-content: center;
+                box-sizing: border-box;
+                padding: 10px 14px;
+                font-size: 13px;
             }
             .section-title {
-                font-size: 16px;
+                font-size: 16.5px;
+                font-weight: 700;
+                line-height: 1.3;
             }
             .section-desc {
                 font-size: 12.5px;
+                line-height: 1.45;
+                margin-top: 2px;
             }
             .qa-item-card {
                 flex-direction: column;
@@ -1753,118 +1768,117 @@
 
 <!-- ================= DASHBOARD VIEW ================= -->
 <div id="dashboard-view">
-    <!-- Sticky Topbar -->
-    <header class="topbar">
-        <div class="brand-cluster">
-            <div class="brand-icon">
-                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2C8.5 2 6 5 6 8c0 4 2 8 3.5 12 .5 1.2 2 2 2.5 2s2-.8 2.5-2C16 16 18 12 18 8c0-3-2.5-6-6-6z"/>
-                </svg>
-            </div>
-            <h1>
-                <span id="topbar-clinic-name">Bright Smile Dental</span>
-                <span class="portal-tag">Leads Portal</span>
-            </h1>
-        </div>
-
-        <div class="topbar-actions">
-            <!-- Sun / Moon Light Mode Switch (Dashboard-Specific, does not touch chat widget) -->
-            <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle color mode" aria-label="Toggle theme">
-                <!-- Injected by JS -->
-            </button>
-
-            <!-- Quiet 'Request a change' button (special to Max) -->
-            <a id="email-ranfie-btn" href="mailto:support@ranfie.com?subject=Information%20Update%20Request" class="btn-topbar">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                </svg>
-                <span>Request a change</span>
-            </a>
-
-            <!-- Refresh button -->
-            <button class="btn-topbar" id="refresh-btn" onclick="loadDashboard()" title="Refresh leads">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
-                    <path d="M21 3v5h-5"></path>
-                </svg>
-                <span>Refresh</span>
-            </button>
-
-            <!-- Sign Out (Only visible when logged in) -->
-            <button class="btn-topbar" id="logout-btn" onclick="doLogout()" title="Sign out">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
-                </svg>
-                <span>Logout</span>
-            </button>
-        </div>
-
-        <!-- Mobile Menu Toggle Button (Visible only on phone) -->
-        <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu" aria-expanded="false">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="6" x2="20" y2="6"></line>
-                <line x1="4" y1="12" x2="20" y2="12"></line>
-                <line x1="4" y1="18" x2="20" y2="18"></line>
-            </svg>
-        </button>
-
-        <!-- Mobile Menu Dropdown -->
-        <div id="mobile-menu-dropdown" class="mobile-menu-dropdown">
-            <button class="mobile-menu-item" onclick="toggleTheme(); closeMobileMenu();">
-                <span class="mobile-menu-icon" id="mobile-theme-icon">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="5"></circle>
-                        <line x1="12" y1="1" x2="12" y2="3"></line>
-                        <line x1="12" y1="21" x2="12" y2="23"></line>
-                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                        <line x1="1" y1="12" x2="3" y2="12"></line>
-                        <line x1="21" y1="12" x2="23" y2="12"></line>
-                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    <!-- Unified Sticky Header: Topbar + Main Tabs Bar -->
+    <header class="app-header-sticky">
+        <div class="topbar">
+            <div class="brand-cluster">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2C8.5 2 6 5 6 8c0 4 2 8 3.5 12 .5 1.2 2 2 2.5 2s2-.8 2.5-2C16 16 18 12 18 8c0-3-2.5-6-6-6z"/>
                     </svg>
-                </span>
-                <span id="mobile-theme-text">Light mode</span>
-            </button>
+                </div>
+                <h1>
+                    <span id="topbar-clinic-name">Bright Smile Dental</span>
+                    <span class="portal-tag">Leads Portal</span>
+                </h1>
+            </div>
 
-            <a id="mobile-email-ranfie-btn" href="mailto:support@ranfie.com?subject=Information%20Update%20Request" class="mobile-menu-item" onclick="closeMobileMenu();">
-                <span class="mobile-menu-icon">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <div class="topbar-actions">
+                <!-- Sun / Moon Light Mode Switch (Dashboard-Specific, does not touch chat widget) -->
+                <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle color mode" aria-label="Toggle theme">
+                    <!-- Injected by JS -->
+                </button>
+
+                <!-- Quiet 'Request a change' button (special to Max) -->
+                <a id="email-ranfie-btn" href="mailto:support@ranfie.com?subject=Information%20Update%20Request" class="btn-topbar">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                     </svg>
-                </span>
-                <span>Request a change</span>
-            </a>
+                    <span>Request a change</span>
+                </a>
 
-            <button class="mobile-menu-item" onclick="loadDashboard(); closeMobileMenu();">
-                <span class="mobile-menu-icon">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Refresh button -->
+                <button class="btn-topbar" id="refresh-btn" onclick="loadDashboard()" title="Refresh leads">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
                         <path d="M21 3v5h-5"></path>
                     </svg>
-                </span>
-                <span>Refresh leads</span>
-            </button>
+                    <span>Refresh</span>
+                </button>
 
-            <div class="mobile-menu-divider"></div>
-
-            <button class="mobile-menu-item mobile-menu-item-danger" onclick="doLogout(); closeMobileMenu();">
-                <span class="mobile-menu-icon">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <!-- Sign Out (Only visible when logged in) -->
+                <button class="btn-topbar" id="logout-btn" onclick="doLogout()" title="Sign out">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                         <polyline points="16 17 21 12 16 7"></polyline>
                         <line x1="21" y1="12" x2="9" y2="12"></line>
                     </svg>
-                </span>
-                <span>Logout</span>
-            </button>
-        </div>
-    </header>
+                    <span>Logout</span>
+                </button>
+            </div>
 
-    <main class="container">
-        
+            <!-- Mobile Menu Toggle Button (Visible only on phone) -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="6" x2="20" y2="6"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="18" x2="20" y2="18"></line>
+                </svg>
+            </button>
+
+            <!-- Mobile Menu Dropdown -->
+            <div id="mobile-menu-dropdown" class="mobile-menu-dropdown">
+                <button class="mobile-menu-item" onclick="toggleTheme(); closeMobileMenu();">
+                    <span class="mobile-menu-icon" id="mobile-theme-icon">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                    </span>
+                    <span id="mobile-theme-text">Light mode</span>
+                </button>
+
+                <a id="mobile-email-ranfie-btn" href="mailto:support@ranfie.com?subject=Information%20Update%20Request" class="mobile-menu-item" onclick="closeMobileMenu();">
+                    <span class="mobile-menu-icon">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                    </span>
+                    <span>Request a change</span>
+                </a>
+
+                <button class="mobile-menu-item" onclick="loadDashboard(); closeMobileMenu();">
+                    <span class="mobile-menu-icon">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                        </svg>
+                    </span>
+                    <span>Refresh leads</span>
+                </button>
+
+                <div class="mobile-menu-divider"></div>
+
+                <button class="mobile-menu-item mobile-menu-item-danger" onclick="doLogout(); closeMobileMenu();">
+                    <span class="mobile-menu-icon">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </svg>
+                    </span>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
         <!-- MAIN VIEW TABS (Always visible at the top) -->
         <div class="main-tabs-wrapper">
             <div class="main-tabs-bar" role="tablist">
@@ -1901,7 +1915,9 @@
                 </button>
             </div>
         </div>
+    </header>
 
+    <main class="container">
         <!-- SECTION 1: PATIENT LEADS -->
         <div id="section-leads" class="dashboard-section">
             <!-- COUNT BOXES AT TOP THAT FILTER -->
@@ -2828,6 +2844,7 @@
     // ── PRIMARY TABS NAVIGATION (Always at the top) ──
     window.switchMainTab = function(tab) {
         activeMainTab = tab;
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         const tabLeads = document.getElementById("tab-nav-leads");
         const tabMissing = document.getElementById("tab-nav-missing");
         const tabQuestions = document.getElementById("tab-nav-questions");
