@@ -117,6 +117,13 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-font-smoothing: antialiased;
@@ -347,6 +354,18 @@
             background: rgba(192, 160, 96, 0.2);
             border-color: var(--gold-500);
             transform: translateY(-1px);
+        }
+        .mobile-menu-btn {
+            display: none;
+        }
+        .mobile-menu-dropdown {
+            display: none;
+        }
+        .tab-label-desktop {
+            display: inline;
+        }
+        .tab-label-mobile {
+            display: none;
         }
 
         /* -------------------------------------------
@@ -1260,102 +1279,404 @@
            RESPONSIVE MOBILE BREAKPOINTS
         ------------------------------------------- */
         @media (max-width: 680px) {
-            .container {
-                padding: 16px 14px 40px;
+            html, body {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden;
             }
-            .stats-row {
-                grid-template-columns: repeat(3, 1fr);
+            #dashboard-view {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+            .container {
+                padding: 14px 12px 40px;
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                overflow-x: hidden;
+            }
+
+            /* TOPBAR: ONE TIDY ROW */
+            .topbar {
+                padding: 10px 14px;
+                gap: 10px;
+                width: 100%;
+                box-sizing: border-box;
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+            .brand-cluster {
+                display: flex;
+                align-items: center;
                 gap: 8px;
+                flex: 1;
+                min-width: 0;
+                overflow: hidden;
+            }
+            .brand-icon {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                flex-shrink: 0;
+            }
+            .brand-icon svg {
+                width: 16px;
+                height: 16px;
+            }
+            .topbar h1 {
+                font-size: 15px;
+                font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                min-width: 0;
+                flex: 1;
+                margin: 0;
+            }
+            #topbar-clinic-name {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: block;
+            }
+            .portal-tag {
+                display: none !important;
+            }
+            .topbar-actions {
+                display: none !important;
+            }
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 36px;
+                height: 36px;
+                border-radius: 9px;
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(192, 160, 96, 0.35);
+                color: var(--gold-500);
+                cursor: pointer;
+                flex-shrink: 0;
+                transition: all 0.2s ease;
+            }
+            .mobile-menu-btn:hover, .mobile-menu-btn:active {
+                background: rgba(192, 160, 96, 0.18);
+                border-color: var(--gold-500);
+            }
+            .mobile-menu-dropdown {
+                display: none;
+                position: absolute;
+                top: calc(100% + 6px);
+                right: 12px;
+                width: 200px;
+                background: var(--card-elevated);
+                border: 1px solid rgba(192, 160, 96, 0.35);
+                border-radius: 12px;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+                padding: 6px;
+                z-index: 200;
+                animation: menuFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            .mobile-menu-dropdown.is-open {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+            @keyframes menuFadeIn {
+                from { opacity: 0; transform: translateY(-6px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .mobile-menu-item {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                padding: 9px 12px;
+                background: transparent;
+                border: none;
+                border-radius: 8px;
+                color: var(--text-primary);
+                font-size: 13px;
+                font-weight: 600;
+                font-family: inherit;
+                cursor: pointer;
+                text-decoration: none;
+                width: 100%;
+                text-align: left;
+                box-sizing: border-box;
+                transition: background 0.15s ease, color 0.15s ease;
+            }
+            .mobile-menu-item:hover, .mobile-menu-item:active {
+                background: rgba(192, 160, 96, 0.14);
+                color: var(--gold-500);
+            }
+            .mobile-menu-item svg {
+                color: var(--gold-500);
+                flex-shrink: 0;
+            }
+            .mobile-menu-item-danger {
+                color: #F87171;
+            }
+            .mobile-menu-item-danger:hover, .mobile-menu-item-danger:active {
+                background: rgba(239, 68, 68, 0.12);
+                color: #EF4444;
+            }
+            .mobile-menu-item-danger svg {
+                color: #F87171;
+            }
+            .mobile-menu-divider {
+                height: 1px;
+                background: var(--border-soft);
+                margin: 4px 0;
+            }
+
+            /* TABS: SHORT LABELS ("Leads", "Website gaps", "Questions") */
+            .tab-label-desktop {
+                display: none !important;
+            }
+            .tab-label-mobile {
+                display: inline !important;
+            }
+            .main-tabs-wrapper {
+                top: 56px;
+                margin-bottom: 16px;
+                padding: 4px 0 0 0;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .main-tabs-bar {
+                gap: 12px;
+                width: 100%;
+                box-sizing: border-box;
+                overflow-x: auto;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            .main-nav-tab {
+                font-size: 13px;
+                padding: 0 0 8px 0;
+                gap: 6px;
+                flex-shrink: 0;
+            }
+            .main-nav-tab svg {
+                width: 14px;
+                height: 14px;
+            }
+            .main-nav-tab .tab-badge {
+                font-size: 10.5px;
+                padding: 1px 6px;
+            }
+
+            /* COUNT BOXES: NEAT EVEN GRID (2 COLUMNS, ALL SPANS 2) */
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                width: 100%;
+                box-sizing: border-box;
             }
             .stat-card {
-                padding: 10px 6px;
+                padding: 10px 8px;
+                box-sizing: border-box;
+                min-width: 0;
+            }
+            .stat-card[data-filter="all"] {
+                grid-column: span 2;
+                padding: 12px 14px;
+            }
+            .stat-card[data-filter="all"] .stat-num {
+                font-size: 24px;
             }
             .stat-num {
                 font-size: 20px;
+                margin-bottom: 2px;
             }
             .stat-label {
-                font-size: 9.5px;
+                font-size: 10px;
+            }
+
+            /* FEED HEADER & CSV BUTTON */
+            .feed-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 0;
+            }
+            .btn-download-csv {
+                width: 100%;
+                justify-content: center;
+                box-sizing: border-box;
+                padding: 9px 14px;
+            }
+
+            /* LEAD CARDS: FIT FULLY INSIDE SCREEN */
+            .leads-list {
+                width: 100%;
+                box-sizing: border-box;
+                gap: 12px;
             }
             .lead-card {
-                padding: 16px 15px;
+                padding: 14px 12px;
                 border-radius: var(--radius-lg);
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                overflow: hidden;
             }
             .lead-card-header {
                 flex-direction: column;
                 align-items: stretch;
-                gap: 12px;
+                gap: 10px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .lead-title-group {
+                width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
+            }
+            .lead-name-row {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .lead-name {
+                font-size: 16px;
+                word-break: break-word;
+                overflow-wrap: break-word;
+            }
+            .lead-time-badge {
+                font-size: 11px;
+                padding: 2px 7px;
+            }
+            .lead-temp-reason {
+                font-size: 12px;
+                word-break: break-word;
             }
             .status-selector {
                 width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
                 display: flex;
             }
             .status-choice-btn {
                 flex: 1;
                 justify-content: center;
-                padding: 8px 4px;
-                font-size: 11px;
+                padding: 7px 4px;
+                font-size: 10.5px;
+                min-width: 0;
             }
-            .btn-cta-contact {
-                min-width: 100%;
+            .lead-meta-grid {
                 width: 100%;
-                height: 48px;
-                font-size: 14.5px;
+                box-sizing: border-box;
+                gap: 6px;
+                margin-bottom: 10px;
             }
-            .btn-icon-copy {
-                flex: 1;
-                height: 42px;
-                justify-content: center;
+            .treatment-banner {
+                font-size: 12px;
+                padding: 5px 10px;
+                max-width: 100%;
+                box-sizing: border-box;
+                word-break: break-word;
             }
+            .appointment-pill {
+                font-size: 11.5px;
+                padding: 4px 8px;
+                max-width: 100%;
+                box-sizing: border-box;
+            }
+
+            /* CALL BUTTON & PHONE NUMBER */
             .lead-action-cluster {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
                 flex-direction: column;
                 align-items: stretch;
                 gap: 8px;
+                margin-bottom: 10px;
             }
-            .lead-action-cluster .btn-icon-copy {
+            .btn-cta-contact {
+                min-width: 0;
                 width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                height: 44px;
+                padding: 0 10px;
+                font-size: 13.5px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 7px;
+                overflow: hidden;
+            }
+            .btn-cta-contact span {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                min-width: 0;
+                max-width: calc(100% - 24px);
+                text-align: center;
+            }
+            .btn-cta-contact svg {
+                flex-shrink: 0;
+                width: 16px;
+                height: 16px;
+            }
+            .btn-icon-copy {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                height: 38px;
+                justify-content: center;
+                font-size: 12.5px;
+            }
+            .lead-notes-box {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
+                padding: 10px 12px;
+            }
+            .notes-content {
+                word-break: break-word;
+                overflow-wrap: break-word;
             }
             .card-footer {
                 flex-direction: column-reverse;
-                align-items: flex-start;
-                gap: 10px;
+                align-items: stretch;
+                gap: 8px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .card-date-subtext {
+                font-size: 11px;
             }
             .delete-action-area {
                 width: 100%;
                 display: flex;
                 justify-content: flex-end;
+                box-sizing: border-box;
             }
             .delete-confirm-box {
                 width: 100%;
                 justify-content: space-between;
+                box-sizing: border-box;
+                flex-wrap: wrap;
+                gap: 6px;
             }
-            .topbar {
-                padding: 12px 16px;
-            }
-            .topbar h1 {
-                font-size: 15px;
-            }
-            .portal-tag {
-                display: none;
-            }
-            .btn-topbar {
-                padding: 6px 10px;
-                font-size: 12px;
-            }
-            .main-tabs-wrapper {
-                top: 58px;
-                margin-bottom: 16px;
-            }
-            .main-tabs-bar {
-                gap: 16px;
-            }
-            .main-nav-tab {
-                font-size: 13px;
-                padding-bottom: 10px;
-            }
+
+            /* PAGINATION */
             .pagination-bar {
                 flex-direction: column;
                 align-items: center;
                 gap: 10px;
+                width: 100%;
+                box-sizing: border-box;
             }
             .pagination-info {
                 text-align: center;
@@ -1364,6 +1685,40 @@
             .pagination-controls {
                 width: 100%;
                 justify-content: center;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            .pagination-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            .pagination-page-btn {
+                min-width: 30px;
+                height: 30px;
+                padding: 0 6px;
+            }
+
+            /* SECTIONS & QA CARDS */
+            .section-hero-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            .section-title {
+                font-size: 16px;
+            }
+            .section-desc {
+                font-size: 12.5px;
+            }
+            .qa-item-card {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 12px;
+                width: 100%;
+                box-sizing: border-box;
             }
         }
     </style>
@@ -1445,6 +1800,67 @@
                 <span>Logout</span>
             </button>
         </div>
+
+        <!-- Mobile Menu Toggle Button (Visible only on phone) -->
+        <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="18" x2="20" y2="18"></line>
+            </svg>
+        </button>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu-dropdown" class="mobile-menu-dropdown">
+            <button class="mobile-menu-item" onclick="toggleTheme(); closeMobileMenu();">
+                <span class="mobile-menu-icon" id="mobile-theme-icon">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </span>
+                <span id="mobile-theme-text">Light mode</span>
+            </button>
+
+            <a id="mobile-email-ranfie-btn" href="mailto:support@ranfie.com?subject=Information%20Update%20Request" class="mobile-menu-item" onclick="closeMobileMenu();">
+                <span class="mobile-menu-icon">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                </span>
+                <span>Request a change</span>
+            </a>
+
+            <button class="mobile-menu-item" onclick="loadDashboard(); closeMobileMenu();">
+                <span class="mobile-menu-icon">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                    </svg>
+                </span>
+                <span>Refresh leads</span>
+            </button>
+
+            <div class="mobile-menu-divider"></div>
+
+            <button class="mobile-menu-item mobile-menu-item-danger" onclick="doLogout(); closeMobileMenu();">
+                <span class="mobile-menu-icon">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </span>
+                <span>Logout</span>
+            </button>
+        </div>
     </header>
 
     <main class="container">
@@ -1459,7 +1875,8 @@
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
-                    <span>Patient Leads</span>
+                    <span class="tab-label-desktop">Patient Leads</span>
+                    <span class="tab-label-mobile">Leads</span>
                     <span class="tab-badge" id="tab-leads-badge">0</span>
                 </button>
 
@@ -1469,7 +1886,8 @@
                         <line x1="12" y1="8" x2="12" y2="12"></line>
                         <line x1="12" y1="16" x2="12.01" y2="16"></line>
                     </svg>
-                    <span>What your website is missing</span>
+                    <span class="tab-label-desktop">What your website is missing</span>
+                    <span class="tab-label-mobile">Website gaps</span>
                     <span class="tab-badge" id="tab-missing-badge">0</span>
                 </button>
 
@@ -1477,7 +1895,8 @@
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                     </svg>
-                    <span>Questions patients asked</span>
+                    <span class="tab-label-desktop">Questions patients asked</span>
+                    <span class="tab-label-mobile">Questions</span>
                     <span class="tab-badge" id="tab-questions-badge">0</span>
                 </button>
             </div>
@@ -1669,11 +2088,64 @@
                 </svg>
             `;
         }
+
+        const mIcon = document.getElementById("mobile-theme-icon");
+        const mText = document.getElementById("mobile-theme-text");
+        if (mText) {
+            mText.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+        }
+        if (mIcon) {
+            mIcon.innerHTML = theme === "dark" ? `
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            ` : `
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            `;
+        }
     }
 
     window.toggleTheme = function() {
         applyTheme(currentTheme === "dark" ? "light" : "dark");
     };
+
+    window.toggleMobileMenu = function(forceState) {
+        const menu = document.getElementById("mobile-menu-dropdown");
+        const btn = document.getElementById("mobile-menu-btn");
+        if (!menu) return;
+        const isOpen = typeof forceState === "boolean" ? forceState : !menu.classList.contains("is-open");
+        if (isOpen) {
+            menu.classList.add("is-open");
+            if (btn) btn.setAttribute("aria-expanded", "true");
+        } else {
+            menu.classList.remove("is-open");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+    };
+
+    window.closeMobileMenu = function() {
+        window.toggleMobileMenu(false);
+    };
+
+    document.addEventListener("click", function(e) {
+        const menu = document.getElementById("mobile-menu-dropdown");
+        const btn = document.getElementById("mobile-menu-btn");
+        if (menu && menu.classList.contains("is-open")) {
+            if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                window.closeMobileMenu();
+            }
+        }
+    });
 
     function escapeHtml(s) {
         return String(s == null ? "" : s)
@@ -1848,9 +2320,11 @@
 
                     const emailBtn = document.getElementById("email-ranfie-btn");
                     const emailMissingBtn = document.getElementById("email-ranfie-missing-btn");
+                    const mobileEmailBtn = document.getElementById("mobile-email-ranfie-btn");
                     const mailtoHref = `mailto:support@ranfie.com?subject=Information%20Update%20Request%20-%20${encodeURIComponent(clinicName)}&body=Hi%20RanFie%20Team%2C%0A%0APlease%20update%20the%20following%20details%20for%20${encodeURIComponent(clinicName)}%3A%0A%0A-%20`;
                     if (emailBtn) emailBtn.href = mailtoHref;
                     if (emailMissingBtn) emailMissingBtn.href = mailtoHref;
+                    if (mobileEmailBtn) mobileEmailBtn.href = mailtoHref;
                 }
             }
         } catch (e) {}
