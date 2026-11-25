@@ -10,7 +10,7 @@
     let a = ["Book Appointment", "Treatment Pricing", "Emergency Dentist", "Opening Hours"];
     let s = "Hi! Ask me about treatments, prices or opening hours.";
     let c = "#1A1A1A";
-    let d = "#C0A060";
+    let d = "#B8860B";
     let p = "#ffffff";
     let m = "#1f2937";
     let g = "https://booking.brightsmileclinic.co.uk";
@@ -61,14 +61,14 @@
     }
     let F = A();
     const P = document.createElement("style");
-    P.innerHTML = `\n        #lr-widget-container * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: normal; word-spacing: normal; -webkit-tap-highlight-color: transparent; outline: none; }\n        #lr-chat-btn { position: fixed; bottom: 24px; right: 24px; height: 48px; width: 114px; padding: 0 18px 0 14px; background: ${c}; border-radius: 9999px; border: 1.5px solid ${d}; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(192,160,96,0.18); display: inline-flex; align-items: center; gap: 9px; transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), padding 0.4s cubic-bezier(0.25, 1, 0.5, 1), gap 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, opacity 0.3s ease; z-index: 999999; color: ${d}; animation: lr-premium-glow 4s ease-in-out infinite; user-select: none; -webkit-user-select: none; outline: none; perspective: 600px; transform-style: preserve-3d; transform-origin: center right; }
+    P.innerHTML = `\n        #lr-widget-container * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: normal; word-spacing: normal; -webkit-tap-highlight-color: transparent; outline: none; }\n        #lr-chat-btn { position: fixed; bottom: 24px; right: 24px; height: 48px; width: 114px; padding: 0 18px 0 14px; background: ${c}; border-radius: 9999px; border: 1.5px solid ${d}; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); display: inline-flex; align-items: center; gap: 9px; transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), padding 0.4s cubic-bezier(0.25, 1, 0.5, 1), gap 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, opacity 0.3s ease; z-index: 999999; color: ${d}; animation: lr-premium-glow 4s ease-in-out infinite; user-select: none; -webkit-user-select: none; outline: none; perspective: 600px; transform-style: preserve-3d; transform-origin: center right; }
         @keyframes lr-btn-morph-cycle {
-            0% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(192,160,96,0.18); border-color: ${d}; width: 114px; padding: 0 18px 0 14px; gap: 9px; }
-            8% { transform: perspective(600px) rotateY(-18deg) rotateX(5deg) translateY(-2.5px) scale(1.015); box-shadow: 0 16px 36px rgba(0,0,0,0.45), 0 0 22px rgba(192,160,96,0.4); border-color: rgba(220, 190, 130, 0.95); width: 114px; padding: 0 18px 0 14px; gap: 9px; }
-            14% { transform: perspective(600px) rotateY(4deg) rotateX(-1.5deg) translateY(-1px) scale(1.005); box-shadow: 0 12px 28px rgba(0,0,0,0.38), 0 0 14px rgba(192,160,96,0.25); width: 114px; padding: 0 18px 0 14px; gap: 9px; }
-            20% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(192,160,96,0.18); border-color: ${d}; width: 114px; padding: 0 18px 0 14px; gap: 9px; }
-            42%, 66% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1); box-shadow: 0 8px 24px rgba(0,0,0,0.32), 0 0 14px rgba(192,160,96,0.22); width: 48px; padding: 0 11.5px; gap: 0px; }
-            90%, 100% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(192,160,96,0.18); border-color: ${d}; width: 114px; padding: 0 18px 0 14px; gap: 9px; }
+            0% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 114px; padding: 0 18px 0 14px; gap: 9px; }
+            8% { transform: perspective(600px) rotateY(-18deg) rotateX(5deg) translateY(-2.5px) scale(1.015); box-shadow: 0 16px 36px rgba(0,0,0,0.45), 0 0 22px rgba(184,134,11,0.4); border-color: rgba(184, 134, 11, 0.95); width: 114px; padding: 0 18px 0 14px; gap: 9px; }
+            14% { transform: perspective(600px) rotateY(4deg) rotateX(-1.5deg) translateY(-1px) scale(1.005); box-shadow: 0 12px 28px rgba(0,0,0,0.38), 0 0 14px rgba(184,134,11,0.25); width: 114px; padding: 0 18px 0 14px; gap: 9px; }
+            20% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 114px; padding: 0 18px 0 14px; gap: 9px; }
+            42%, 66% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1); box-shadow: 0 8px 24px rgba(0,0,0,0.32), 0 0 14px rgba(184,134,11,0.22); width: 48px; padding: 0 11.5px; gap: 0px; }
+            90%, 100% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0) scale(1); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 114px; padding: 0 18px 0 14px; gap: 9px; }
         }
         @keyframes lr-label-morph-cycle {
             0%, 20% { opacity: 1; max-width: 65px; transform: translateX(0); }
@@ -79,10 +79,13 @@
         }
         #lr-chat-btn.lr-anim-flip-morph { animation: lr-btn-morph-cycle 4.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
         #lr-chat-btn.lr-anim-flip-morph .lr-btn-label { animation: lr-label-morph-cycle 4.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
-        .lr-snake-svg { position: absolute; top: -1.5px; left: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); pointer-events: none; overflow: visible; z-index: 4; opacity: 0; border-radius: 9999px; }
+        .lr-snake-svg { position: absolute; top: -1.5px; left: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); pointer-events: none; overflow: visible; z-index: 4; border-radius: 9999px; animation: lr-shine-svg 5s ease-in-out infinite; }
         .lr-snake-path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; will-change: stroke-dashoffset, opacity; }
-        .lr-snake-lead { stroke: #FFFDF0; stroke-width: 1.5px; stroke-dasharray: 120 880; stroke-dashoffset: 0; filter: drop-shadow(0 0 3px #FFE082) drop-shadow(0 0 8px rgba(192, 160, 96, 0.95)); }
-        .lr-snake-trail { stroke: #D4AF37; stroke-width: 2.8px; stroke-dasharray: 165 835; stroke-dashoffset: 70; opacity: 0.75; filter: drop-shadow(0 0 6px rgba(212, 175, 55, 0.85)) drop-shadow(0 0 12px rgba(192, 160, 96, 0.55)); }
+        @keyframes lr-shine-svg { 0%, 10% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 85%, 100% { opacity: 0; } }
+        @keyframes lr-shine-lead { 0% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1000; } }
+        @keyframes lr-shine-trail { 0% { stroke-dashoffset: 70; } 100% { stroke-dashoffset: -930; } }
+        .lr-snake-lead { stroke: #FFF8DC; stroke-width: 1.5px; stroke-dasharray: 120 880; stroke-dashoffset: 0; filter: drop-shadow(0 0 3px #DAA520) drop-shadow(0 0 8px rgba(184, 134, 11, 0.95)); animation: lr-shine-lead 5s linear infinite; }
+        .lr-snake-trail { stroke: #B8860B; stroke-width: 2.8px; stroke-dasharray: 165 835; stroke-dashoffset: 70; opacity: 0.75; filter: drop-shadow(0 0 6px rgba(184, 134, 11, 0.85)) drop-shadow(0 0 12px rgba(184, 134, 11, 0.55)); animation: lr-shine-trail 5s linear infinite; }
         @keyframes lr-snake-lead-expand {
             0%, 65.9% { opacity: 0; stroke-dashoffset: 0; }
             66% { opacity: 1; stroke-dashoffset: 0; }
@@ -104,8 +107,11 @@
         #lr-chat-btn.lr-anim-flip-morph .lr-snake-svg { animation: lr-snake-svg-fade 4.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
         #lr-chat-btn.lr-anim-flip-morph .lr-snake-lead { animation: lr-snake-lead-expand 4.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
         #lr-chat-btn.lr-anim-flip-morph .lr-snake-trail { animation: lr-snake-trail-expand 4.2s cubic-bezier(0.4, 0, 0.2, 1) forwards !important; }
-        @keyframes lr-premium-glow { 0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(192,160,96,0.18), 0 0 0 0 rgba(192,160,96,0.25); } 50% { box-shadow: 0 10px 28px rgba(0,0,0,0.38), 0 0 20px rgba(192,160,96,0.32), 0 0 0 6px rgba(192,160,96,0); } }
-        #lr-chat-btn:hover { transform: translateY(-2px) scale(1.02); animation: none !important; box-shadow: 0 12px 32px rgba(0,0,0,0.45), 0 0 24px rgba(192,160,96,0.35), 0 0 0 3px rgba(192,160,96,0.25); width: 114px !important; padding: 0 18px 0 14px !important; gap: 9px !important; }
+        @keyframes lr-premium-glow { 0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 12px rgba(184,134,11,0.22), 0 0 0 0 rgba(184,134,11,0.28); } 50% { box-shadow: 0 10px 28px rgba(0,0,0,0.38), 0 0 22px rgba(184,134,11,0.38), 0 0 0 6px rgba(184,134,11,0); } }
+        .lr-theme-light #lr-chat-btn { animation: none; box-shadow: 0 6px 18px rgba(140,110,30,0.22), 0 2px 6px rgba(0,0,0,0.10); border-color: #B8860B; }
+        .lr-theme-light #lr-chat-btn:hover { box-shadow: 0 10px 28px rgba(140,110,30,0.30), 0 3px 8px rgba(0,0,0,0.12); }
+        .lr-theme-dark #lr-chat-btn { animation: lr-premium-glow 4s ease-in-out infinite; }
+        #lr-chat-btn:hover { transform: translateY(-2px) scale(1.02); animation: none !important; box-shadow: 0 12px 32px rgba(0,0,0,0.45), 0 0 24px rgba(184,134,11,0.35), 0 0 0 3px rgba(184,134,11,0.25); width: 114px !important; padding: 0 18px 0 14px !important; gap: 9px !important; }
         #lr-chat-btn:hover .lr-btn-label { animation: none !important; opacity: 1 !important; max-width: 65px !important; transform: none !important; }
         #lr-chat-btn:hover .lr-btn-icon-wrap { animation: none !important; transform: none !important; }
         #lr-chat-btn:active { transform: translateY(0) scale(0.97); }
