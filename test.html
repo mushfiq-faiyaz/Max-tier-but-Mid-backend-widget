@@ -5,12 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">Bright Smile Dental Support</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f7f7f6;
             color: #18181b;
             margin: 0;
             padding: 0;
+            overflow-x: hidden;
         }
         .top-nav {
             background: #141414;
@@ -19,13 +23,23 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 16px;
             font-size: 14px;
         }
+        .top-nav-brand {
+            min-width: 0;
+            line-height: 1.35;
+        }
         .top-nav a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
             color: #C0A060;
             text-decoration: none;
             font-weight: 600;
-            padding: 6px 14px;
+            padding: 7px 14px;
             border: 1px solid rgba(192, 160, 96, 0.4);
             border-radius: 8px;
             transition: all 0.2s;
@@ -40,11 +54,11 @@
             text-align: center;
             border-bottom: 1px solid #eaeaea;
         }
-        .hero h1 { font-size: 2.5rem; margin-bottom: 10px; color: #141414; }
+        .hero h1 { font-size: 2.5rem; margin: 0 0 10px; color: #141414; line-height: 1.15; }
         .hero p { font-size: 1.1rem; color: #71717a; max-width: 600px; margin: 0 auto; line-height: 1.6; }
         .content { max-width: 800px; margin: 40px auto; padding: 20px; }
-        .content h2 { color: #141414; margin-bottom: 12px; }
-        .content p { line-height: 1.7; color: #52525b; margin-bottom: 20px; }
+        .content h2 { color: #141414; margin: 0 0 12px; }
+        .content p { line-height: 1.7; color: #52525b; margin: 0 0 20px; }
         .feature-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -58,14 +72,59 @@
             border: 1px solid #eaeaea;
             box-shadow: 0 2px 8px rgba(0,0,0,0.02);
         }
-        .feature-card h3 { font-size: 16px; color: #141414; margin-bottom: 6px; }
+        .feature-card h3 { font-size: 16px; color: #141414; margin: 0 0 6px; }
         .feature-card p { font-size: 13px; color: #71717a; margin: 0; }
+
+        @media (max-width: 600px) {
+            .top-nav {
+                padding: 10px 16px;
+                font-size: 13px;
+                gap: 12px;
+            }
+            .top-nav-sep {
+                display: none;
+            }
+            .top-nav-sub {
+                display: block;
+                font-size: 11px;
+                color: #a1a1aa;
+                font-weight: 400;
+                margin-top: 1px;
+            }
+            .top-nav a {
+                padding: 6px 11px;
+                font-size: 12px;
+            }
+            .hero {
+                padding: 40px 16px;
+            }
+            .hero h1 {
+                font-size: 1.85rem;
+            }
+            .hero p {
+                font-size: 0.98rem;
+                line-height: 1.55;
+            }
+            .content {
+                margin: 24px auto;
+                padding: 16px 16px 88px;
+            }
+            .content h2 {
+                font-size: 1.35rem;
+            }
+            .feature-grid {
+                gap: 12px;
+            }
+            .feature-card {
+                padding: 16px;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="top-nav">
-        <div><strong>Bright Smile Dental</strong> &bull; Max Tier Preview</div>
+        <div class="top-nav-brand"><strong>Bright Smile Dental</strong><span class="top-nav-sep"> &bull; </span><span class="top-nav-sub">Max Tier Preview</span></div>
         <div>
             <a href="/dashboard" target="_blank">Open Clinic Dashboard &rarr;</a>
         </div>
