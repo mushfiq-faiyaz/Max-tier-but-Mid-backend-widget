@@ -283,6 +283,7 @@
             document.querySelector(".lr-header-title").innerText = i
         }
         e.quick_actions && (a = e.quick_actions);
+        if (!a.map(x => x.toLowerCase()).includes("book appointment")) { a.unshift("Book Appointment"); }
         e.welcome_message && (s = e.welcome_message);
         if (e.clinic_phone) clinicPhone = e.clinic_phone;
         else if (e.locations && e.locations[0] && e.locations[0].phone) clinicPhone = e.locations[0].phone;
@@ -920,6 +921,10 @@
                         }
                         const e = document.getElementById("lr-initial-chips");
                         e && e.remove();
+                        if (o === "book appointment") {
+                            Be();
+                            return;
+                        }
                         J.value = t;
                         ye()
                     };
