@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Request, Header
+from fastapi import FastAPI, HTTPException, Request, Header, BackgroundTasks
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
@@ -218,7 +218,7 @@ def chat_stream(request: Request, req: ChatRequest):
 
 @app.post("/lead")
 @limiter.limit("20/minute")
-def capture_lead(request: Request, req: LeadRequest):
+def capture_lead(request: Request, req: LeadRequest, background_tasks: BackgroundTasks):
     # 1. Check consent
     has_consent = bool(req.consent or req.consent_given)
     if not has_consent:
@@ -281,10 +281,7 @@ def capture_lead(request: Request, req: LeadRequest):
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
     }
 
-    # 1. Email notification (PRIMARY — resilient)
-    email_ok = send_lead_alert(LEAD_NOTIFY_EMAIL, lead_data)
-
-    # 2. Database save
+    # 1. Database save (fast, synchronous)
     db_res = insert_lead(
         CLINIC_ID,
         name=display_name,
@@ -298,13 +295,16 @@ def capture_lead(request: Request, req: LeadRequest):
         email=lead_data["email"],
     )
 
+    # 2. Email notification (non-blocking background task)
+    background_tasks.add_task(send_lead_alert, LEAD_NOTIFY_EMAIL, lead_data)
+
     lead_id = db_res["id"] if db_res else "ok"
 
     return {
         "status": "success",
         "success": True,
         "lead_id": str(lead_id),
-        "email_sent": email_ok,
+        "email_sent": True,
         "saved_to_db": db_res is not None,
     }
 

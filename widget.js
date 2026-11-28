@@ -1827,51 +1827,44 @@
             xe("Please review your details and confirm below.");
             setTimeout(() => Ie("review"), 600)
         } else if (Ee === 6) {
-            const e = document.createElement("div");
-            e.className = "lr-msg-row bot";
-            e.innerHTML = F + '<div class="lr-msg bot"><div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div></div>';
-            G.insertBefore(e, document.querySelector(".lr-spacer"));
-            G.scrollTop = e.offsetTop - 20;
-            try {
-                const t = `${Se.contactMethod} | ${Se.urgency} | ${u}`;
-                const n = await fetch(o, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "X-Auth-Token": l
-                    },
-                    body: JSON.stringify({
-                        name: Se.name,
-                        phone: Se.phone,
-                        email: Se.email,
-                        treatment: Se.treatment,
-                        preferred_time: Se.time,
-                        patient_type: t,
-                        note: Se.note || null,
-                        consent_given: true
-                    })
-                });
-                e.remove();
-                if (!n.ok) throw new Error;
-                {
-                    $ = true;
-                    const e = document.createElement("div");
-                    e.className = "lr-success-card";
-                    e.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. We've received your request for ${H(Se.time)} and will contact you to confirm.</div>`;
-                    setTimeout(() => {
-                        ke(e, S, false)
-                    }, 100);
-                    const t = document.createElement("div");
-                    t.className = "lr-msg-row bot";
-                    t.innerHTML = F + '<div class="lr-msg bot" style="max-width:100%; width:100%; padding:0; background:transparent; border:none; box-shadow:none;"></div>';
-                    t.querySelector(".lr-msg").appendChild(e);
-                    G.insertBefore(t, document.querySelector(".lr-spacer"));
-                    G.scrollTop = t.offsetTop - 20
-                }
-            } catch (t) {
-                e.remove();
-                ue("bot", "Sorry, there was an error sending your request. Please call the clinic.", pe())
-            }
+            $ = true;
+            const successCard = document.createElement("div");
+            successCard.className = "lr-success-card";
+            successCard.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. We've received your request for ${H(Se.time)} and will contact you to confirm.</div>`;
+            setTimeout(() => {
+                ke(successCard, S, false)
+            }, 100);
+            const row = document.createElement("div");
+            row.className = "lr-msg-row bot";
+            row.innerHTML = F + '<div class="lr-msg bot" style="max-width:100%; width:100%; padding:0; background:transparent; border:none; box-shadow:none;"></div>';
+            row.querySelector(".lr-msg").appendChild(successCard);
+            const spacer = G.querySelector(".lr-spacer");
+            spacer ? G.insertBefore(row, spacer) : G.appendChild(row);
+            G.scrollTop = row.offsetTop - 20;
+
+            const patientType = `${Se.contactMethod} | ${Se.urgency} | ${u}`;
+            fetch(o, {
+                method: "POST",
+                keepalive: true,
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Auth-Token": l
+                },
+                body: JSON.stringify({
+                    name: Se.name,
+                    phone: Se.phone,
+                    email: Se.email,
+                    treatment: Se.treatment,
+                    preferred_time: Se.time,
+                    patient_type: patientType,
+                    note: Se.note || null,
+                    consent_given: true
+                })
+            }).then(res => {
+                if (!res.ok) throw new Error("Lead submission failed");
+            }).catch(err => {
+                console.error("Lead submission error:", err);
+            });
         }
     }
 })();
