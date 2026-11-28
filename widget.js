@@ -652,8 +652,22 @@
     K.addEventListener("click", e => {
         e.target === K && K.classList.remove("lr-show")
     });
+    let _isGenerating = false;
+    let _msgQueue = [];
+    let _generationId = 0;
+    let _activeAbortController = null;
+
     ee.onclick = () => {
         K.classList.remove("lr-show");
+        _generationId++;
+        if (_activeAbortController) {
+            try {
+                _activeAbortController.abort();
+            } catch (err) {}
+            _activeAbortController = null;
+        }
+        _isGenerating = false;
+        _msgQueue = [];
         sessionStorage.removeItem("ranfie_chat_log");
         sessionStorage.removeItem("lead_offered");
         w = [];
@@ -810,9 +824,10 @@
     }
 
     function he(e, t, n, r, o = false) {
-        const l = e === "bot" && r && r.length > 0;
-        let i = e === "user" ? t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : me(t);
-        const a = e === "bot" && (i.includes("lr-price-card") || i.includes("lr-table-container"));
+        const roleClass = (e === "user" || e === "system") ? e : "bot";
+        const l = roleClass === "bot" && r && r.length > 0;
+        let i = roleClass === "user" ? t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : me(t);
+        const a = roleClass === "bot" && (i.includes("lr-price-card") || i.includes("lr-table-container"));
         let s = `<div class="lr-msg-text" ${a?'style="width: 100%;"':""}>${i}<span class="lr-pad ${l?"lr-has-src":""}"></span></div>`;
         o && (s += '\n                <div class="lr-booking-prompt" id="lr-booking-prompt">\n                    <div class="lr-booking-text">Would you like to book a consultation for this?</div>\n                    <div class="lr-booking-actions">\n                        <button class="lr-btn-prompt-yes" onclick="handleBookingPrompt(\'yes\')">Yes, book now</button>\n                        <button class="lr-btn-prompt-no" onclick="handleBookingPrompt(\'no\')">No, thanks</button>\n                    </div>\n                </div>');
         s += '<div class="lr-msg-footer">';
@@ -823,28 +838,34 @@
         return s + `<div class="lr-timestamp">${n}</div></div>`
     }
 
-    function ue(e, t, n, r = []) {
-        if (e === "system") {
-            const e = document.createElement("div");
-            e.className = "lr-system-msg-row";
-            e.innerHTML = `<div class="lr-system-msg">${H(t)}</div>`;
-            const n = document.querySelector(".lr-spacer");
-            n ? G.insertBefore(e, n) : G.appendChild(e);
-            return e
+    function ue(e, t, n, r = [], opts = {}) {
+        const roleClass = (e === "user" || e === "system") ? e : "bot";
+        const spacer = G.querySelector(".lr-spacer");
+        if (roleClass === "system") {
+            const row = document.createElement("div");
+            row.className = "lr-system-msg-row";
+            row.innerHTML = `<div class="lr-system-msg">${H(t)}</div>`;
+            spacer ? G.insertBefore(row, spacer) : G.appendChild(row);
+            return row
         }
         const o = document.createElement("div");
-        o.className = "lr-msg-row " + (e === "user" ? "user" : "bot");
-        const l = e === "user" ? "" : F;
-        const isW = e === "bot" && (t === s || (Array.isArray(w) && w.some(m => m.content === t && m.isWelcome)));
-        o.innerHTML = l + `<div class="lr-msg ${e}${isW ? " lr-welcome-msg" : ""}">${he(e,t,n,r)}</div>`;
-        e === "bot" && t.includes("|") && o.querySelector(".lr-msg").classList.add("lr-has-table");
-        const i = document.querySelector(".lr-spacer");
-        i ? G.insertBefore(o, i) : G.appendChild(o);
+        o.className = "lr-msg-row " + roleClass;
+        const l = roleClass === "user" ? "" : F;
+        const isW = roleClass === "bot" && (t === s || (Array.isArray(w) && w.some(m => m.content === t && m.isWelcome)));
+        if (opts && opts.isError) {
+            o.innerHTML = l + `<div class="lr-msg bot"><div class="lr-msg-text" style="color:red;">${H(t)}<span class="lr-pad"></span></div><div class="lr-msg-footer"><div class="lr-timestamp">${n}</div></div></div>`;
+        } else {
+            o.innerHTML = l + `<div class="lr-msg ${roleClass}${isW ? " lr-welcome-msg" : ""}">${he(roleClass,t,n,r)}</div>`;
+            roleClass === "bot" && t.includes("|") && o.querySelector(".lr-msg").classList.add("lr-has-table");
+        }
+        spacer ? G.insertBefore(o, spacer) : G.appendChild(o);
         return o
     }
 
     function be() {
-        sessionStorage.setItem("ranfie_chat_log", JSON.stringify(w))
+        try {
+            sessionStorage.setItem("ranfie_chat_log", JSON.stringify(w))
+        } catch (err) {}
     }
     const fe = {
         "book appointment": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
@@ -853,6 +874,38 @@
         "opening hours": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
         default: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>'
     };
+
+    function renderInitialChips() {
+        if (!a || a.length === 0 || document.getElementById("lr-initial-chips")) return;
+        const container = document.createElement("div");
+        container.className = "lr-quick-actions";
+        container.id = "lr-initial-chips";
+        a.forEach((label, idx) => {
+            const btn = document.createElement("button");
+            btn.className = "lr-action-chip";
+            idx === 0 && btn.classList.add("lr-action-chip-primary");
+            const lower = label.toLowerCase();
+            const icon = fe[lower] || fe["default"];
+            btn.innerHTML = `${icon} <span>${H(label)}</span>`;
+            btn.onclick = () => {
+                if (!ie()) {
+                    showLimitReached();
+                    return;
+                }
+                const chips = document.getElementById("lr-initial-chips");
+                chips && chips.remove();
+                if (lower === "book appointment") {
+                    Be();
+                    return;
+                }
+                J.value = label;
+                ye();
+            };
+            container.appendChild(btn);
+        });
+        const spacer = G.querySelector(".lr-spacer");
+        spacer ? G.insertBefore(container, spacer) : G.appendChild(container);
+    }
 
     function xe(e, t = false) {
         const n = pe();
@@ -863,7 +916,7 @@
             isWelcome: t
         });
         be();
-        k = w.filter(e => e.role !== "system").map(e => ({
+        k = w.filter(e => e.role !== "system" && !e.isError && !e.isLimitNotice).map(e => ({
             role: e.role,
             content: e.content
         }));
@@ -874,7 +927,7 @@
         o.innerHTML = '<div class="lr-skeleton-inner"><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div><div class="lr-skeleton-line"></div></div>';
         r.innerHTML = F;
         r.appendChild(o);
-        const l = document.querySelector(".lr-spacer");
+        const l = G.querySelector(".lr-spacer");
         l ? G.insertBefore(r, l) : G.appendChild(r);
         setTimeout(() => {
             G.scrollTop = r.offsetTop - 20
@@ -882,33 +935,7 @@
         setTimeout(() => {
             o.innerHTML = he("bot", e, n, []);
             if (t && a.length > 0) {
-                const e = document.createElement("div");
-                e.className = "lr-quick-actions";
-                e.id = "lr-initial-chips";
-                a.forEach((t, n) => {
-                    const r = document.createElement("button");
-                    r.className = "lr-action-chip";
-                    n === 0 && r.classList.add("lr-action-chip-primary");
-                    const o = t.toLowerCase();
-                    const l = fe[o] || fe["default"];
-                    r.innerHTML = `${l} <span>${H(t)}</span>`;
-                    r.onclick = () => {
-                        if (!ie()) {
-                            showLimitReached();
-                            return;
-                        }
-                        const e = document.getElementById("lr-initial-chips");
-                        e && e.remove();
-                        if (o === "book appointment") {
-                            Be();
-                            return;
-                        }
-                        J.value = t;
-                        ye()
-                    };
-                    e.appendChild(r)
-                });
-                l ? G.insertBefore(e, l) : G.appendChild(e)
+                renderInitialChips();
             }
         }, 300)
     }
@@ -938,9 +965,22 @@
 
     function we() {
         const e = sessionStorage.getItem("ranfie_chat_log");
+        let parsed = null;
         if (e) {
-            w = JSON.parse(e);
-            k = w.filter(e => e.role !== "system").map(e => ({
+            try {
+                const candidate = JSON.parse(e);
+                if (Array.isArray(candidate) && candidate.length > 0) {
+                    parsed = candidate;
+                }
+            } catch (err) {
+                try {
+                    sessionStorage.removeItem("ranfie_chat_log");
+                } catch (removeErr) {}
+            }
+        }
+        if (parsed) {
+            w = parsed;
+            k = w.filter(e => e.role !== "system" && !e.isError && !e.isLimitNotice).map(e => ({
                 role: e.role,
                 content: e.content
             }));
@@ -954,9 +994,14 @@
                     const resetInfo = formatResetTime(data.resetAt || getNextResetTime());
                     renderLimitNoticeDOM(resetInfo, e.time);
                 } else {
-                    ue(e.role, e.content, e.time, e.sources);
+                    ue(e.role, e.content, e.time, e.sources || [], {
+                        isError: !!e.isError
+                    });
                 }
             });
+            if (v === 0 && !isLimitReached()) {
+                renderInitialChips();
+            }
             G.scrollTop = G.scrollHeight;
             if (isLimitReached()) {
                 applyLimitDisabledState();
@@ -1120,32 +1165,71 @@
         });
         e.appendChild(l)
     }
-    async function ye() {
+    function _finishGeneration(genId) {
+        if (genId !== _generationId) return;
+        _activeAbortController = null;
+        _isGenerating = false;
+        if (_msgQueue.length > 0) {
+            if (!ie()) {
+                _msgQueue.forEach(item => item.rowEl && item.rowEl.remove());
+                _msgQueue = [];
+                showLimitReached();
+                return;
+            }
+            const nextItem = _msgQueue.shift();
+            _processMessage(nextItem);
+        } else {
+            ie();
+        }
+    }
+
+    function ye() {
         if (!ie()) {
             showLimitReached();
             return;
         }
         const e = J.value.trim();
         if (!e) return;
+        J.value = "";
+        J.style.height = "38px";
+        if (_isGenerating) {
+            const rowEl = ue("user", e, "Queued");
+            _msgQueue.push({ text: e, rowEl });
+            setTimeout(() => {
+                G.scrollTop = G.scrollHeight;
+            }, 30);
+            return;
+        }
+        _processMessage({ text: e, rowEl: null });
+    }
+
+    async function _processMessage(item) {
+        const e = item.text;
+        const genId = _generationId;
+        _isGenerating = true;
+        _activeAbortController = typeof AbortController !== "undefined" ? new AbortController() : null;
         ae();
         E.add(e.toLowerCase().trim());
-        document.querySelectorAll(".lr-suggestions-container").forEach(e => e.remove());
+        document.querySelectorAll(".lr-suggestions-container").forEach(el => el.remove());
         const t = pe();
         const r = document.getElementById("lr-initial-chips");
         r && r.remove();
-        let o = document.querySelector(".lr-spacer");
+        let o = G.querySelector(".lr-spacer");
         o && o.remove();
-        const i = ue("user", e, t);
+        let i = item.rowEl;
+        if (i) {
+            const tsEl = i.querySelector(".lr-timestamp");
+            if (tsEl) tsEl.textContent = t;
+            G.appendChild(i);
+        } else {
+            i = ue("user", e, t);
+        }
         w.push({
             role: "user",
             content: e,
             time: t
         });
         be();
-        J.value = "";
-        J.style.height = "38px";
-        J.disabled = true;
-        U.disabled = true;
         const a = document.getElementById("lr-messages");
         setTimeout(() => {
             a.scrollTop = i.offsetTop - a.clientHeight * .3
@@ -1182,21 +1266,21 @@
         let y = false;
         let T = null;
 
-        function B(e) {
+        function B(el) {
             if (v) return;
             v = true;
-            const t = setInterval(() => {
-                if (u) {
-                    clearInterval(t);
+            const timer = setInterval(() => {
+                if (genId !== _generationId || u) {
+                    clearInterval(timer);
                     v = false;
                     return
                 }
                 if (x.length > 0) {
-                    const t = x.splice(0, 2).join("");
-                    b += t;
-                    e && (e.innerHTML = ge(b))
+                    const chunk = x.splice(0, 2).join("");
+                    b += chunk;
+                    el && (el.innerHTML = ge(b))
                 } else {
-                    clearInterval(t);
+                    clearInterval(timer);
                     v = false;
                     y && I()
                 }
@@ -1204,6 +1288,7 @@
         }
 
         function I() {
+            if (genId !== _generationId) return;
             const t = pe();
             const n = p.trim() === "" ? "I don't have that information. Please contact the clinic." : p;
             w.push({
@@ -1213,7 +1298,7 @@
                 sources: m
             });
             be();
-            k = w.filter(e => e.role !== "system").map(e => ({
+            k = w.filter(e => e.role !== "system" && !e.isError && !e.isLimitNotice).map(e => ({
                 role: e.role,
                 content: e.content
             }));
@@ -1232,20 +1317,19 @@
                     showLimitReached();
                 }, 350);
             } else {
-                J.disabled = false;
-                U.disabled = false;
                 ie();
             }
             const isBookingOrCallback = /\b(call\s*back|call\s+me(\s+back)?|request\s+a\s+call\s*back|speak\s+to\s+someone|leave\s+(my\s+)?details|contact\s+me|wanna\s+book|want\s+to\s+book|book\s+(an?\s+)?appointment|book\s+(a\s+)?visit|book\s+online|book\s+now|make\s+an?\s+appointment|schedule\s+an?\s+appointment)\b/i.test(e);
 
-            if (!g.emergency && !$ && (g.booking_intent || g.callback_intent || isBookingOrCallback)) {
+            if (_msgQueue.length === 0 && !g.emergency && !$ && (g.booking_intent || g.callback_intent || isBookingOrCallback)) {
                 setTimeout(() => {
                     Be()
                 }, 500)
             }
+            _finishGeneration(genId);
         }
         try {
-            const t = await fetch(n, {
+            const fetchOpts = {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -1256,12 +1340,21 @@
                     history: k,
                     already_shown: Array.from(alreadyShownSuggestions)
                 })
-            });
+            };
+            if (_activeAbortController) {
+                fetchOpts.signal = _activeAbortController.signal;
+            }
+            const t = await fetch(n, fetchOpts);
+            if (genId !== _generationId) return;
             if (!t.ok) {
                 if (t.status === 429) {
                     s && s.remove();
                     const retryAfter = parseInt(t.headers.get("Retry-After") || "60", 10);
                     const resetAt = Date.now() + (retryAfter * 1000);
+                    _msgQueue.forEach(item => item.rowEl && item.rowEl.remove());
+                    _msgQueue = [];
+                    _activeAbortController = null;
+                    _isGenerating = false;
                     showLimitReached(resetAt);
                     return;
                 }
@@ -1275,6 +1368,7 @@
                     done: e,
                     value: t
                 } = await r.read();
+                if (genId !== _generationId) return;
                 if (e) {
                     y = true;
                     break
@@ -1316,12 +1410,20 @@
                 }
             }
             v || I()
-        } catch (e) {
-            console.error(e);
-            c.innerHTML = '<div class="lr-msg-text" style="color:red;">Sorry, I am having trouble connecting right now.</div>';
-            J.disabled = false;
-            U.disabled = false;
-            ie()
+        } catch (err) {
+            if (genId !== _generationId || (err && err.name === "AbortError")) return;
+            console.error(err);
+            const errTime = pe();
+            const errText = "Sorry, I am having trouble connecting right now.";
+            c.innerHTML = `<div class="lr-msg-text" style="color:red;">${errText}<span class="lr-pad"></span></div><div class="lr-msg-footer"><div class="lr-timestamp">${errTime}</div></div>`;
+            w.push({
+                role: "assistant",
+                content: errText,
+                time: errTime,
+                isError: true
+            });
+            be();
+            _finishGeneration(genId);
         }
     }
     window.handleBookingPrompt = e => {
