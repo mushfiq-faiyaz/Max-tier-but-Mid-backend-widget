@@ -92,9 +92,20 @@ def init_db():
                     note TEXT,
                     status TEXT DEFAULT 'new',
                     created_at TEXT,
-                    ip_hash TEXT
+                    ip_hash TEXT,
+                    consent_given INTEGER DEFAULT 0,
+                    consent_at TEXT,
+                    consent_version TEXT
                 );
             """)
+            s_cur.execute("PRAGMA table_info(local_leads);")
+            existing_cols = {row[1] for row in s_cur.fetchall()}
+            if "consent_given" not in existing_cols:
+                s_cur.execute("ALTER TABLE local_leads ADD COLUMN consent_given INTEGER DEFAULT 0;")
+            if "consent_at" not in existing_cols:
+                s_cur.execute("ALTER TABLE local_leads ADD COLUMN consent_at TEXT;")
+            if "consent_version" not in existing_cols:
+                s_cur.execute("ALTER TABLE local_leads ADD COLUMN consent_version TEXT;")
             s_cur.execute("""
                 CREATE TABLE IF NOT EXISTS local_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -142,6 +153,9 @@ def init_db():
                     cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS preferred_time TEXT;")
                     cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS patient_type TEXT;")
                     cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS notes TEXT;")
+                    cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_given BOOLEAN DEFAULT FALSE;")
+                    cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_at TIMESTAMPTZ;")
+                    cur.execute("ALTER TABLE leads ADD COLUMN IF NOT EXISTS consent_version TEXT;")
                     cur.execute("CREATE INDEX IF NOT EXISTS idx_leads_clinic_id ON leads(clinic_id);")
                     cur.execute("CREATE INDEX IF NOT EXISTS idx_leads_created_at ON leads(created_at);")
 
@@ -171,7 +185,8 @@ def init_db():
 
 
 def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None,
-                preferred_time=None, patient_type=None, notes=None, phone=None, email=None):
+                preferred_time=None, patient_type=None, notes=None, phone=None, email=None,
+                consent_given=False, consent_at=None, consent_version=None):
     """
     Insert a lead into Postgres and SQLite fallback.
     Returns dict(id, created_at) on success, or fallback ID.
@@ -185,6 +200,9 @@ def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None
     time_val = (preferred_time or "").strip()[:100] or None
     p_type = (patient_type or "").strip()[:100] or None
     note_val = (notes or "").strip()[:500] or None
+    c_given = consent_given is True
+    c_at = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if c_given else None
+    c_ver = ((consent_version or "").strip()[:50] or None) if c_given else None
 
     lead_id = None
     created_at_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -198,13 +216,15 @@ def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None
                     cur.execute("""
                         INSERT INTO leads (
                             clinic_id, first_name, name, contact, contact_type,
-                            phone, email, treatment, preferred_time, patient_type, notes, status
+                            phone, email, treatment, preferred_time, patient_type, notes,
+                            consent_given, consent_at, consent_version, status
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'new')
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'new')
                         RETURNING id, created_at
                     """, (
                         clinic_id, display_name, display_name, contact_val, c_type,
-                        phone_clean, email_clean, treat, time_val, p_type, note_val
+                        phone_clean, email_clean, treat, time_val, p_type, note_val,
+                        c_given, c_at, c_ver
                     ))
                     row = cur.fetchone()
                     if row:
@@ -230,12 +250,14 @@ def insert_lead(clinic_id, name, contact=None, contact_type=None, treatment=None
             s_cur.execute("""
                 INSERT OR REPLACE INTO local_leads (
                     id, name, phone, email, treatment,
-                    preferred_time, patient_type, note, status, created_at, ip_hash
+                    preferred_time, patient_type, note, status, created_at, ip_hash,
+                    consent_given, consent_at, consent_version
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, '')
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'new', ?, '', ?, ?, ?)
             """, (
                 lead_id, display_name, phone_clean, email_clean,
-                treat, time_val, p_type, note_val, created_at_iso
+                treat, time_val, p_type, note_val, created_at_iso,
+                1 if c_given else 0, c_at, c_ver
             ))
             s_conn.commit()
     except Exception as e:
@@ -258,7 +280,7 @@ def get_leads(clinic_id):
                     cur.execute("""
                         SELECT id, first_name, name, contact, contact_type,
                                phone, email, treatment, preferred_time, patient_type,
-                               notes, status, created_at
+                               notes, consent_given, consent_at, consent_version, status, created_at
                         FROM leads
                         WHERE clinic_id = %s
                         ORDER BY created_at DESC
@@ -288,6 +310,9 @@ def get_leads(clinic_id):
                             "patient_type": r["patient_type"] or "",
                             "note": r["notes"] or "",
                             "notes": r["notes"] or "",
+                            "consent_given": bool(r.get("consent_given")),
+                            "consent_at": to_utc_iso(r["consent_at"]) if r.get("consent_at") else "",
+                            "consent_version": r.get("consent_version") or "",
                             "status": (r["status"] or "new").lower(),
                             "created": to_utc_iso(r["created_at"]),
                             "created_at": to_utc_iso(r["created_at"]),
@@ -305,7 +330,8 @@ def get_leads(clinic_id):
         with _get_sqlite_conn() as s_conn:
             s_cur = s_conn.cursor()
             s_cur.execute("""
-                SELECT id, name, phone, email, treatment, preferred_time, patient_type, note, status, created_at
+                SELECT id, name, phone, email, treatment, preferred_time, patient_type, note, status, created_at,
+                       consent_given, consent_at, consent_version
                 FROM local_leads
                 ORDER BY created_at DESC
                 LIMIT 100
@@ -329,6 +355,9 @@ def get_leads(clinic_id):
                         "patient_type": r[6] or "",
                         "note": r[7] or "",
                         "notes": r[7] or "",
+                        "consent_given": bool(r[10]),
+                        "consent_at": to_utc_iso(r[11]) if r[11] else "",
+                        "consent_version": r[12] or "",
                         "status": (r[8] or "new").lower(),
                         "created": to_utc_iso(r[9]),
                         "created_at": to_utc_iso(r[9]),
@@ -532,7 +561,10 @@ def export_leads_csv(clinic_id):
     leads = get_leads(clinic_id)
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Name", "Phone", "Email", "Treatment", "Time", "Patient Type", "Note", "Status", "Date"])
+    writer.writerow([
+        "Name", "Phone", "Email", "Treatment", "Time", "Patient Type", "Note",
+        "Consent Given", "Consent Time", "Consent Version", "Status", "Date"
+    ])
 
     for l in leads:
         writer.writerow([
@@ -543,6 +575,9 @@ def export_leads_csv(clinic_id):
             _csv_safe(l.get("time")),
             _csv_safe(l.get("patient")),
             _csv_safe(l.get("note")),
+            _csv_safe("Yes" if l.get("consent_given") else "No"),
+            _csv_safe(l.get("consent_at")),
+            _csv_safe(l.get("consent_version")),
             _csv_safe(l.get("status")),
             _csv_safe(l.get("created")),
         ])
@@ -550,9 +585,43 @@ def export_leads_csv(clinic_id):
     return output.getvalue()
 
 
+def clear_all_chat_history(clinic_id):
+    """Delete all saved chat events from Postgres and SQLite."""
+    deleted = 0
+    pg = _get_pg_conn()
+    if pg:
+        try:
+            with pg:
+                with pg.cursor() as cur:
+                    cur.execute("DELETE FROM analytics_events WHERE clinic_id = %s", (clinic_id,))
+                    deleted += cur.rowcount
+            pg.close()
+        except Exception as e:
+            print(f"⚠️ Postgres clear_all_chat_history warning: {e}")
+            try:
+                pg.close()
+            except Exception:
+                pass
+
+    try:
+        with _get_sqlite_conn() as s_conn:
+            s_cur = s_conn.cursor()
+            s_cur.execute("DELETE FROM local_events")
+            deleted += s_cur.rowcount
+            s_conn.commit()
+    except Exception as e:
+        print(f"⚠️ SQLite clear_all_chat_history warning: {e}")
+
+    return deleted
+
+
 def cleanup_old_leads(days=90):
-    """Delete leads older than N days (GDPR). Returns count."""
+    """Delete leads and chat events older than N days from Postgres and SQLite. Returns count."""
     count = 0
+    cutoff_iso = (
+        datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=int(days))
+    ).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     pg = _get_pg_conn()
     if pg:
         try:
@@ -561,10 +630,24 @@ def cleanup_old_leads(days=90):
                     cur.execute("DELETE FROM leads WHERE created_at < NOW() - (%s * INTERVAL '1 day')", (int(days),))
                     count += cur.rowcount
                     cur.execute("DELETE FROM analytics_events WHERE created_at < NOW() - (%s * INTERVAL '1 day')", (int(days),))
+                    count += cur.rowcount
             pg.close()
-        except Exception:
+        except Exception as e:
+            print(f"⚠️ Postgres cleanup_old_leads warning: {e}")
             try:
                 pg.close()
             except Exception:
                 pass
+
+    try:
+        with _get_sqlite_conn() as s_conn:
+            s_cur = s_conn.cursor()
+            s_cur.execute("DELETE FROM local_leads WHERE created_at IS NOT NULL AND created_at < ?", (cutoff_iso,))
+            count += s_cur.rowcount
+            s_cur.execute("DELETE FROM local_events WHERE created_at IS NOT NULL AND created_at < ?", (cutoff_iso,))
+            count += s_cur.rowcount
+            s_conn.commit()
+    except Exception as e:
+        print(f"⚠️ SQLite cleanup_old_leads warning: {e}")
+
     return count

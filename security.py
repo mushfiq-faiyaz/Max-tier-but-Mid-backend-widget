@@ -1,3 +1,5 @@
+import ipaddress
+import os
 import re
 import unicodedata
 
@@ -105,3 +107,33 @@ def is_blocked(user_input: str) -> bool:
     return False
 
 SAFE_REPLY = "I can only help with questions about this clinic."
+
+
+def _parse_valid_ip(raw: str):
+    try:
+        return ipaddress.ip_address(raw.strip())
+    except ValueError:
+        return None
+
+
+def get_client_ip(request) -> str:
+    """
+    Return the visitor's real IP.
+    On Render (behind its edge proxy), trust True-Client-IP / CF-Connecting-IP
+    only when the direct socket peer is an internal proxy IP.
+    Never fall back to X-Forwarded-For or X-Real-IP (visitor-spoofable).
+    """
+    peer_host = request.client.host if getattr(request, "client", None) and request.client.host else ""
+    peer_ip = _parse_valid_ip(peer_host) if peer_host else None
+    is_render = bool(os.getenv("RENDER"))
+    is_internal_peer = bool(peer_ip and (peer_ip.is_private or peer_ip.is_loopback or peer_ip.is_link_local))
+
+    if is_render and is_internal_peer:
+        for header_name in ("true-client-ip", "True-Client-IP", "cf-connecting-ip", "CF-Connecting-IP"):
+            raw_val = request.headers.get(header_name)
+            if raw_val:
+                parsed = _parse_valid_ip(raw_val)
+                if parsed is not None:
+                    return str(parsed)
+
+    return peer_host or "unknown"

@@ -80,6 +80,11 @@ def detect_meta(question: str) -> dict:
 _response_cache = OrderedDict()
 _MAX_CACHE = 200
 
+
+def clear_response_cache():
+    """Clear all remembered answers from the in-memory response cache."""
+    _response_cache.clear()
+
 # --- HYBRID SEARCH SETUP ---
 _bm25 = None
 _all_docs = []

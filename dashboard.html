@@ -2097,6 +2097,20 @@
                     <h2 class="section-title">Questions patients asked</h2>
                     <p class="section-desc">Recent questions asked by website visitors and the instant answers given.</p>
                 </div>
+                <div class="delete-action-area">
+                    <button class="btn-delete-trigger" id="clear-history-btn" onclick="window.showClearHistoryConfirm()">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        <span>Delete All Chat History</span>
+                    </button>
+                    <div class="delete-confirm-box" id="clear-history-confirm-box">
+                        <span class="delete-confirm-msg">Delete all saved chats &amp; remembered answers?</span>
+                        <button class="btn-confirm-delete" id="confirm-clear-history-btn" onclick="window.confirmClearChatHistory()">Yes, Delete All</button>
+                        <button class="btn-cancel-delete" onclick="window.hideClearHistoryConfirm()">Cancel</button>
+                    </div>
+                </div>
             </div>
 
             <!-- Tab 2: Questions patients asked content -->
@@ -2329,10 +2343,14 @@
         }, 2200);
     }
 
-    // Auth
-    function getToken() { return localStorage.getItem(TOKEN_KEY); }
-    function setToken(t) { localStorage.setItem(TOKEN_KEY, t); }
-    function clearToken() { localStorage.removeItem(TOKEN_KEY); }
+    // Auth (tab-scoped sessionStorage with 8-hour signed server token; never store raw passcode)
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    function getToken() { return sessionStorage.getItem(TOKEN_KEY); }
+    function setToken(t) { sessionStorage.setItem(TOKEN_KEY, t); }
+    function clearToken() {
+        sessionStorage.removeItem(TOKEN_KEY);
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    }
 
     window.doLogin = async function() {
         const pwInput = document.getElementById("password-input");
@@ -2346,25 +2364,42 @@
         btn.disabled = true;
         btn.innerHTML = `<span>Signing in...</span>`;
 
+        const resetBtn = () => {
+            btn.disabled = false;
+            btn.innerHTML = `<span>Sign In</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+        };
+
         try {
-            const res = await fetch("/api/dashboard", {
-                headers: { "X-Auth-Token": pw }
+            const res = await fetch("/dashboard/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ password: pw })
             });
+            if (res.status === 429) {
+                errEl.textContent = "Too many login attempts. Please wait and try again.";
+                resetBtn();
+                return;
+            }
             if (res.status === 401 || !res.ok) {
                 errEl.textContent = "Incorrect passcode. Please try again.";
-                btn.disabled = false;
-                btn.innerHTML = `<span>Sign In</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+                resetBtn();
                 return;
             }
 
-            setToken(pw);
+            const data = await res.json();
+            if (!data || !data.token) {
+                errEl.textContent = "Sign-in failed. Please try again.";
+                resetBtn();
+                return;
+            }
+
+            setToken(data.token);
+            pwInput.value = "";
             showDashboard();
-            btn.disabled = false;
-            btn.innerHTML = `<span>Sign In</span>`;
+            resetBtn();
         } catch (e) {
             errEl.textContent = "Connection error. Please try again.";
-            btn.disabled = false;
-            btn.innerHTML = `<span>Sign In</span>`;
+            resetBtn();
         }
     };
 
@@ -2682,7 +2717,7 @@
                             </button>
 
                             <div class="delete-confirm-box" id="confirm-box-${lead.id}">
-                                <span class="delete-confirm-msg">Delete lead?</span>
+                                <span class="delete-confirm-msg">Delete from portal? (Won't delete emails already sent)</span>
                                 <button class="btn-confirm-delete" onclick="window.confirmDeleteLead('${lead.id}')">Yes, Delete</button>
                                 <button class="btn-cancel-delete" onclick="window.hideDeleteConfirm('${lead.id}')">Cancel</button>
                             </div>
@@ -2868,10 +2903,52 @@
                 updateStats();
                 updateFilterDisplayTitle();
                 renderLeads();
-                showToast("Lead deleted");
+                showToast("Lead deleted from portal");
             }
         } catch (e) {
             console.error(e);
+        }
+    };
+
+    window.showClearHistoryConfirm = function() {
+        const btn = document.getElementById("clear-history-btn");
+        const box = document.getElementById("clear-history-confirm-box");
+        if (btn) btn.style.display = "none";
+        if (box) box.classList.add("is-open");
+    };
+
+    window.hideClearHistoryConfirm = function() {
+        const btn = document.getElementById("clear-history-btn");
+        const box = document.getElementById("clear-history-confirm-box");
+        if (box) box.classList.remove("is-open");
+        if (btn) btn.style.display = "inline-flex";
+    };
+
+    window.confirmClearChatHistory = async function() {
+        const confirmBtn = document.getElementById("confirm-clear-history-btn");
+        if (confirmBtn) confirmBtn.disabled = true;
+        try {
+            const res = await fetch("/api/chat-history", {
+                method: "DELETE",
+                headers: { "X-Auth-Token": getToken() }
+            });
+            if (res.status === 401) { doLogout(); return; }
+            if (res.ok) {
+                allEvents = [];
+                gapEvents = [];
+                updateStats();
+                renderMissingQuestions();
+                renderQuestionsList();
+                window.hideClearHistoryConfirm();
+                showToast("All chat history & remembered answers deleted");
+            } else {
+                showToast("Could not delete chat history");
+            }
+        } catch (e) {
+            console.error(e);
+            showToast("Connection error");
+        } finally {
+            if (confirmBtn) confirmBtn.disabled = false;
         }
     };
 

@@ -19,12 +19,14 @@ from typing import Optional
 from client_config import CLINIC_ID, CLIENT_NAME, ADMIN_PASSWORD, AUTH_TOKEN, DASHBOARD_SECRET
 from leads_db import (
     get_leads, update_lead_status, delete_lead,
-    get_events, export_leads_csv
+    get_events, export_leads_csv, clear_all_chat_history
 )
+from rag_engine import clear_response_cache
+from security import get_client_ip
 
 router = APIRouter()
 
-TOKEN_TTL = 12 * 60 * 60  # 12 hours
+TOKEN_TTL = 8 * 60 * 60  # 8 hours
 
 # --- Login brute-force protection ---
 _login_attempts: dict[str, list[float]] = defaultdict(list)
@@ -52,11 +54,14 @@ def _verify_auth(provided_token: Optional[str]) -> bool:
         return True
 
     # 2. HMAC-signed token match (payload = clinic_id|ts|sig)
+    if not DASHBOARD_SECRET:
+        return False
     try:
         parts = tok.split("|")
         if len(parts) == 3:
             cid, ts_str, sig = parts
-            if cid == CLINIC_ID and (time.time() - int(ts_str) <= TOKEN_TTL):
+            age = time.time() - int(ts_str)
+            if cid == CLINIC_ID and 0 <= age <= TOKEN_TTL:
                 expected = hmac.new(
                     DASHBOARD_SECRET.encode(),
                     f"{cid}|{ts_str}".encode(),
@@ -94,7 +99,7 @@ def get_dashboard_data(
     x_auth_token: Optional[str] = Header(None),
     x_dashboard_token: Optional[str] = Header(None)
 ):
-    ip = request.client.host if request.client else "unknown"
+    ip = get_client_ip(request)
     if not _check_rate(ip):
         raise HTTPException(status_code=429, detail="Too many attempts. Try again later.")
 
@@ -145,6 +150,17 @@ def api_delete_lead(
     return {"status": "success"}
 
 
+@router.delete("/api/chat-history")
+def api_clear_chat_history(
+    x_auth_token: Optional[str] = Header(None),
+    x_dashboard_token: Optional[str] = Header(None)
+):
+    _require_auth(x_auth_token, x_dashboard_token)
+    deleted = clear_all_chat_history(CLINIC_ID)
+    clear_response_cache()
+    return {"status": "success", "deleted": deleted}
+
+
 @router.get("/api/leads/export")
 def api_export_leads(
     x_auth_token: Optional[str] = Header(None),
@@ -164,6 +180,8 @@ def api_export_leads(
 # =========================================================================
 
 def _make_token():
+    if not DASHBOARD_SECRET:
+        raise HTTPException(status_code=500, detail="Server authentication is not configured")
     ts = str(int(time.time()))
     payload = f"{CLINIC_ID}|{ts}"
     sig = hmac.new(DASHBOARD_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
@@ -172,7 +190,7 @@ def _make_token():
 
 @router.post("/dashboard/login")
 def login(req: LoginRequest, request: Request):
-    ip = request.client.host if request.client else "unknown"
+    ip = get_client_ip(request)
     if not _check_rate(ip):
         raise HTTPException(status_code=429, detail="Too many login attempts. Try again later.")
     _login_attempts[ip].append(time.time())
@@ -181,7 +199,7 @@ def login(req: LoginRequest, request: Request):
         raise HTTPException(status_code=401, detail="Invalid password")
 
     _login_attempts[ip].clear()
-    return {"token": _make_token(), "client_name": CLIENT_NAME}
+    return {"token": _make_token(), "client_name": CLIENT_NAME, "expires_in": TOKEN_TTL}
 
 
 @router.get("/dashboard/leads")
