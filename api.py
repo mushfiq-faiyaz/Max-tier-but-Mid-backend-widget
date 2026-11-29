@@ -89,6 +89,9 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 _IS_PROD = bool(os.getenv("RENDER") or os.getenv("ENVIRONMENT", "").lower() == "production")
 _raw = os.getenv("ALLOWED_ORIGINS", "")
 _parsed_origins = [o.strip().rstrip("/") for o in _raw.split(",") if o.strip()]
+_render_url = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+if _render_url and _render_url not in _parsed_origins:
+    _parsed_origins.append(_render_url)
 if _IS_PROD:
     # Never allow local dev origins on the live server
     ALLOWED_ORIGINS = [

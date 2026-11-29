@@ -1,7 +1,8 @@
 (function() {
     const e = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.protocol === "file:";
     const k_cfg = window.RAG_WIDGET_CONFIG || {};
-    const t = k_cfg.baseUrl || (e ? "http://127.0.0.1:8000" : "https://max-tier-but-mid-backend-widget.onrender.com");
+    const _isRenderHost = window.location.hostname.endsWith(".onrender.com");
+    const t = k_cfg.baseUrl || (e ? "http://127.0.0.1:8000" : (_isRenderHost ? window.location.origin : "https://max-tier-but-mid-backend-widget-f2mc.onrender.com"));
     const n = t + "/chat/stream";
     const r = t + "/config";
     const o = t + "/lead";
