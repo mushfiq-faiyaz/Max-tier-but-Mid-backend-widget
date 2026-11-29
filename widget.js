@@ -520,10 +520,73 @@
         } catch (e) {}
     }
 
+    let _widgetHistoryDepth = 0;
+    let _suppressPopstate = 0;
+
+    try {
+        if (window.history && window.history.state && window.history.state.__lrWidget) {
+            window.history.replaceState(null, "", window.location.href);
+        }
+    } catch (err) {}
+
+    function _pushWidgetHistory(layer) {
+        try {
+            if (!window.history || !window.history.pushState) return;
+            _widgetHistoryDepth++;
+            window.history.pushState({
+                __lrWidget: true,
+                layer: layer,
+                depth: _widgetHistoryDepth
+            }, "", window.location.href);
+        } catch (err) {}
+    }
+
+    function _popWidgetHistory(steps) {
+        const count = Math.min(steps || 1, _widgetHistoryDepth);
+        if (count <= 0) return;
+        _widgetHistoryDepth -= count;
+        try {
+            if (window.history && window.history.go) {
+                _suppressPopstate++;
+                window.history.go(-count);
+            }
+        } catch (err) {}
+    }
+
+    window.addEventListener("popstate", () => {
+        if (_suppressPopstate > 0) {
+            _suppressPopstate--;
+            return;
+        }
+        if (!oe) {
+            _widgetHistoryDepth = 0;
+            return;
+        }
+        if (_widgetHistoryDepth > 0) {
+            _widgetHistoryDepth--;
+        }
+        const pickerMenu = document.getElementById("lr-treatment-menu");
+        if (pickerMenu && pickerMenu.classList.contains("is-open")) {
+            window.closeTreatmentPicker(true);
+            return;
+        }
+        if (K.classList.contains("lr-show")) {
+            K.classList.remove("lr-show");
+            return;
+        }
+        if (Ee > 0 || document.getElementById("lr-lead-step-card")) {
+            window.cancelLeadFlow(true);
+            return;
+        }
+        ce(true);
+    });
+
     function se() {
+        if (oe) return;
         _dismissBbl(true);
         _stopBtnAnimation();
         oe = true;
+        _pushWidgetHistory("chat");
         W.classList.add("lr-open");
         O.classList.add("lr-hidden");
         if (window.innerWidth <= 480) {
@@ -543,7 +606,8 @@
         }
     }
 
-    function ce() {
+    function ce(fromPopstate) {
+        if (!oe) return;
         oe = false;
         W.classList.remove("lr-open");
         O.classList.remove("lr-hidden");
@@ -552,17 +616,20 @@
         document.activeElement === J && J.blur();
         _clearDetailsPrompt();
         _scheduleNextAnimation();
+        if (fromPopstate !== true && _widgetHistoryDepth > 0) {
+            _popWidgetHistory(_widgetHistoryDepth);
+        }
         try {
             window.parent.postMessage({ action: 'closePlanChat' }, '*');
         } catch(err) {}
     }
     O.onclick = e => {
         e.stopPropagation();
-        oe ? ce() : se()
+        oe ? ce(false) : se()
     };
-    R.onclick = ce;
+    R.onclick = () => ce(false);
     document.addEventListener("click", e => {
-        !oe || W.contains(e.target) || O.contains(e.target) || Y.contains(e.target) || ce()
+        !oe || W.contains(e.target) || O.contains(e.target) || Y.contains(e.target) || ce(false)
     });
     W.addEventListener("click", e => e.stopPropagation());
     window.visualViewport && window.visualViewport.addEventListener("resize", () => {
@@ -656,13 +723,26 @@
     });
     U.onclick = ye;
     V.onclick = () => {
-        K.classList.add("lr-show")
+        if (!K.classList.contains("lr-show")) {
+            K.classList.add("lr-show");
+            _pushWidgetHistory("confirm");
+        }
     };
     Q.onclick = () => {
-        K.classList.remove("lr-show")
+        if (K.classList.contains("lr-show")) {
+            K.classList.remove("lr-show");
+            if (window.history && window.history.state && window.history.state.layer === "confirm") {
+                _popWidgetHistory(1);
+            }
+        }
     };
     K.addEventListener("click", e => {
-        e.target === K && K.classList.remove("lr-show")
+        if (e.target === K && K.classList.contains("lr-show")) {
+            K.classList.remove("lr-show");
+            if (window.history && window.history.state && window.history.state.layer === "confirm") {
+                _popWidgetHistory(1);
+            }
+        }
     });
     let _isGenerating = false;
     let _msgQueue = [];
@@ -671,6 +751,10 @@
 
     ee.onclick = () => {
         K.classList.remove("lr-show");
+        Ee = 0;
+        if (_widgetHistoryDepth > 1) {
+            _popWidgetHistory(_widgetHistoryDepth - 1);
+        }
         _generationId++;
         if (_activeAbortController) {
             try {
@@ -1429,6 +1513,7 @@
 
     function Be() {
         if ($) return;
+        if (Ee === 0) _pushWidgetHistory("form");
         Ee = 1;
         Se = {};
         Te = null;
@@ -1437,12 +1522,15 @@
             Ie("name")
         }, 600)
     }
-    window.cancelLeadFlow = () => {
+    window.cancelLeadFlow = fromPopstate => {
         const e = document.getElementById("lr-lead-step-card");
         e && e.remove();
         Ee = 0;
         Se = {};
         Te = null;
+        if (fromPopstate !== true && _widgetHistoryDepth > 1) {
+            _popWidgetHistory(1);
+        }
         xe("No problem. I'm here if you need anything else.");
         setTimeout(() => {
             if (S && S.length > 0) {
@@ -1531,18 +1619,23 @@
             backdrop && backdrop.classList.add("is-open");
             trigger && trigger.classList.add("is-open");
             trigger && trigger.setAttribute("aria-expanded", "true");
+            _pushWidgetHistory("picker");
         }
     };
 
-    window.closeTreatmentPicker = function() {
+    window.closeTreatmentPicker = function(fromPopstate) {
         const menu = document.getElementById("lr-treatment-menu");
         const backdrop = document.getElementById("lr-treatment-backdrop");
         const trigger = document.getElementById("lr-treatment-trigger");
+        const wasOpen = !!(menu && menu.classList.contains("is-open"));
         if (menu) menu.classList.remove("is-open");
         if (backdrop) backdrop.classList.remove("is-open");
         if (trigger) {
             trigger.classList.remove("is-open");
             trigger.setAttribute("aria-expanded", "false");
+        }
+        if (wasOpen && fromPopstate !== true && window.history && window.history.state && window.history.state.layer === "picker") {
+            _popWidgetHistory(1);
         }
     };
 
@@ -1814,6 +1907,10 @@
             setTimeout(() => Ie("review"), 600)
         } else if (Ee === 6) {
             $ = true;
+            Ee = 0;
+            if (window.history && window.history.state && window.history.state.layer === "form") {
+                _popWidgetHistory(1);
+            }
             const successCard = document.createElement("div");
             successCard.className = "lr-success-card";
             successCard.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. We've received your request for ${H(Se.time)} and will contact you to confirm.</div>`;
