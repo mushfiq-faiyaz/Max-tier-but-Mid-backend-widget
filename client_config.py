@@ -16,6 +16,7 @@ CLINIC_PHONE = "0161 234 5678"
 CLINIC_EMAIL = "hello@brightsmile.co.uk"
 CLINIC_ADDRESS = "42 King Street, Manchester M2 4LQ"
 BOOKING_URL = "https://booking.brightsmile.co.uk"
+PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "https://ragbyranfie.vercel.app/privacy").strip() or "https://ragbyranfie.vercel.app/privacy"
 
 # ------------------------------------------
 # WIDGET QUICK ACTIONS
@@ -48,12 +49,12 @@ LEAD_FORM_TREATMENTS = [
 ]
 
 # ------------------------------------------
-# AUTH (secrets from .env)
+# AUTH (secrets from .env — no built-in backup passwords)
 # ------------------------------------------
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "42h5Fx3PSGCzfv5wl-i8sw")
-AUTH_TOKEN = os.getenv("AUTH_TOKEN", "my_secret_token_123")
-DASHBOARD_SECRET = os.getenv("DASHBOARD_SECRET", "7ylc_ZXXaJVxIgYQTrMS7a3t6R_a0ybLbunacMPTfCQ")
-WIDGET_PUBLIC_TOKEN = os.getenv("WIDGET_PUBLIC_TOKEN", "pub_secret_token_987")
+ADMIN_PASSWORD = (os.getenv("ADMIN_PASSWORD") or "").strip()
+AUTH_TOKEN = (os.getenv("AUTH_TOKEN") or "").strip()
+DASHBOARD_SECRET = (os.getenv("DASHBOARD_SECRET") or "").strip()
+WIDGET_PUBLIC_TOKEN = (os.getenv("WIDGET_PUBLIC_TOKEN") or "").strip()
 
 BOOKING_RESPONSE = (
     f"Here is the booking link: [Book online]({BOOKING_URL})"

@@ -4,15 +4,18 @@ from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from contextlib import asynccontextmanager
+from urllib.parse import urlparse
+import asyncio
+import secrets
 from rag_engine import ask_bot, stream_bot, warm_up as warm_up_rag
 from llm_client import warm_up_clients
 from dashboard import router as dashboard_router
 from leads_db import init_db, insert_lead, cleanup_old_leads
 from email_alerts import send_lead_alert
-from datetime import datetime
+from security import get_client_ip
+from datetime import datetime, timezone
 import os
 import re
 import json
@@ -21,14 +24,14 @@ from dotenv import load_dotenv
 # Import config variables
 from client_config import (
     CLIENT_NAME, CLINIC_ID, CLINIC_PHONE, CLINIC_EMAIL, CLINIC_ADDRESS,
-    BOOKING_URL, QUICK_ACTIONS, WELCOME_MESSAGE, INSTANT_ANSWERS,
+    BOOKING_URL, PRIVACY_POLICY_URL, QUICK_ACTIONS, WELCOME_MESSAGE, INSTANT_ANSWERS,
     LEAD_FORM_TREATMENTS, WIDGET_COLORS, WIDGET_PUBLIC_TOKEN
 )
 
 load_dotenv()
 LEAD_NOTIFY_EMAIL = os.getenv("LEAD_NOTIFY_EMAIL", CLINIC_EMAIL)
 
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=get_client_ip)
 
 # --- Contact validation ---
 PHONE_RE = re.compile(r"^[\d\s\-+()]{7,20}$")
@@ -46,6 +49,18 @@ def _validate_contact(contact, contact_type):
     return False
 
 
+async def _daily_cleanup_loop():
+    """Run 90-day retention cleanup once every 24 hours."""
+    while True:
+        await asyncio.sleep(86400)
+        try:
+            deleted = cleanup_old_leads(90)
+            if deleted:
+                print(f"🧹 Daily 90-day cleanup removed {deleted} old record(s)")
+        except Exception as e:
+            print(f"⚠️ Daily cleanup note: {e}")
+
+
 @asynccontextmanager
 async def lifespan(app):
     # Runs once before the server accepts traffic
@@ -56,23 +71,63 @@ async def lifespan(app):
         cleanup_old_leads(90)
     except Exception as e:
         print(f"⚠️ DB startup note: {e}")
-    yield
+    cleanup_task = asyncio.create_task(_daily_cleanup_loop())
+    try:
+        yield
+    finally:
+        cleanup_task.cancel()
+        try:
+            await cleanup_task
+        except asyncio.CancelledError:
+            pass
 
 
 app = FastAPI(lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
+_IS_PROD = bool(os.getenv("RENDER") or os.getenv("ENVIRONMENT", "").lower() == "production")
 _raw = os.getenv("ALLOWED_ORIGINS", "")
-ALLOWED_ORIGINS = (
-    [o.strip() for o in _raw.split(",") if o.strip()]
-    if _raw.strip()
-    else ["*"]
-)
+_parsed_origins = [o.strip().rstrip("/") for o in _raw.split(",") if o.strip()]
+if _IS_PROD:
+    # Never allow local dev origins on the live server
+    ALLOWED_ORIGINS = [
+        o for o in _parsed_origins
+        if not o.startswith("http://localhost") and not o.startswith("http://127.0.0.1")
+    ]
+else:
+    ALLOWED_ORIGINS = _parsed_origins or ["http://localhost:8000", "http://127.0.0.1:8000"]
+
+
+def _extract_request_origin(request: Request) -> str:
+    origin = (request.headers.get("origin") or "").strip().rstrip("/")
+    if origin:
+        return origin
+    referer = (request.headers.get("referer") or "").strip()
+    if referer:
+        parsed = urlparse(referer)
+        if parsed.scheme and parsed.netloc:
+            return f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
+    return ""
+
+
+def _verify_widget_access(request: Request, require_token: bool = True):
+    origin = _extract_request_origin(request)
+    if not origin or origin not in ALLOWED_ORIGINS:
+        raise HTTPException(status_code=403, detail="Website not approved")
+    if require_token:
+        provided = (
+            request.headers.get("x-auth-token")
+            or request.headers.get("x-widget-token")
+            or ""
+        ).strip()
+        if not WIDGET_PUBLIC_TOKEN or not provided or not secrets.compare_digest(provided, WIDGET_PUBLIC_TOKEN):
+            raise HTTPException(status_code=403, detail="Invalid widget token")
+
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=ALLOWED_ORIGINS if ALLOWED_ORIGINS != ["*"] else ["*"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS", "HEAD"],
     allow_headers=["*"],
@@ -95,7 +150,8 @@ def serve_widget():
 
 @app.get("/config")
 @app.head("/config", include_in_schema=False)
-def get_config():
+def get_config(request: Request):
+    _verify_widget_access(request, require_token=False)
     return {
         "client_name": CLIENT_NAME,
         "clinic_phone": CLINIC_PHONE,
@@ -106,6 +162,8 @@ def get_config():
         "instant_answers": INSTANT_ANSWERS,
         "lead_form_treatments": LEAD_FORM_TREATMENTS,
         "booking_url": BOOKING_URL or "",
+        "privacy_policy_url": PRIVACY_POLICY_URL,
+        "widget_token": WIDGET_PUBLIC_TOKEN,
         "branding": {
             "primary_color": WIDGET_COLORS.get("primary", "#1A1A1A"),
             "accent_color": WIDGET_COLORS.get("accent", "#C0A060"),
@@ -147,6 +205,7 @@ class LeadRequest(BaseModel):
     notes: Optional[str] = None
     consent: Optional[bool] = None
     consent_given: Optional[bool] = None
+    consent_version: Optional[str] = None
 
 
 @app.get("/health")
@@ -158,6 +217,7 @@ def health():
 @app.post("/chat")
 @limiter.limit("60/minute")
 def chat(request: Request, req: ChatRequest):
+    _verify_widget_access(request, require_token=True)
     try:
         result = ask_bot(req.message, req.history, req.callback_offered or False, req.already_shown)
         answer = result.get("answer", "")
@@ -179,6 +239,7 @@ def chat(request: Request, req: ChatRequest):
 @app.post("/chat/stream")
 @limiter.limit("60/minute")
 def chat_stream(request: Request, req: ChatRequest):
+    _verify_widget_access(request, require_token=True)
 
     def event_generator():
         has_sent_text = False
@@ -219,10 +280,12 @@ def chat_stream(request: Request, req: ChatRequest):
 @app.post("/lead")
 @limiter.limit("20/minute")
 def capture_lead(request: Request, req: LeadRequest, background_tasks: BackgroundTasks):
+    _verify_widget_access(request, require_token=True)
     # 1. Check consent
-    has_consent = bool(req.consent or req.consent_given)
+    has_consent = (req.consent is True) or (req.consent_given is True)
     if not has_consent:
         raise HTTPException(status_code=400, detail="Consent is required")
+    consent_version = (req.consent_version or "v2.0").strip()[:50] or "v2.0"
 
     # 2. Extract and normalize fields
     display_name = (req.name or req.first_name or "Patient Enquiry").strip()
@@ -293,6 +356,8 @@ def capture_lead(request: Request, req: LeadRequest, background_tasks: Backgroun
         notes=note_val,
         phone=lead_data["phone"],
         email=lead_data["email"],
+        consent_given=True,
+        consent_version=consent_version,
     )
 
     # 2. Email notification (non-blocking background task)
