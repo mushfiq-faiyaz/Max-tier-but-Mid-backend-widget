@@ -25,7 +25,8 @@ def test_config():
     assert res.status_code == 200
     data = res.json()
     assert data["client_name"] == "Bright Smile Dental"
-    assert "Book Appointment" in data["quick_actions"]
+    assert "Treatment Pricing" in data["quick_actions"]
+    assert "Book Appointment" not in data["quick_actions"]
     assert "branding" in data
     assert "locations" in data
     print("✅ /config passed")

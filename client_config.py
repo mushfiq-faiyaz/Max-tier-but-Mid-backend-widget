@@ -22,7 +22,6 @@ PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "https://ragbyranfie.vercel
 # WIDGET QUICK ACTIONS
 # ------------------------------------------
 QUICK_ACTIONS = [
-    "Book Appointment",
     "Treatment Pricing",
     "Emergency Dentist",
     "Opening Hours"
@@ -90,7 +89,7 @@ INSTANT_ANSWERS = {
     },
     "broad_pricing": {
         "keywords": ["treatment pricing", "price list", "all prices", "pricing"],
-        "response": "We offer a range of treatments. Here are some popular options:\n- Dental Check-up: £80\n- Invisalign: from £1900\n- Dental Implants: £3400\n- Teeth Whitening: £460\n\nWould you like the price for a specific treatment? I have the full fee guide."
+        "response": "We offer a range of treatments. Here are some popular options:\n- Dental Check-up: £80\n- Invisalign: from £1,900\n- Dental Implants: £3,400\n- Teeth Whitening: £460\n\nWould you like the price for a specific treatment? I have the full fee guide."
     },
     "emergency_info": {
         "keywords": ["emergency dentist", "emergency"],

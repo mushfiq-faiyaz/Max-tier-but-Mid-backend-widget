@@ -167,10 +167,57 @@ def warm_up():
         print(f"⚠️ RAG warm-up note: {e}")
 
 
+_SUGGESTION_STOPWORDS = {
+    "what", "are", "the", "is", "how", "can", "do", "you", "at", "on", "in",
+    "for", "of", "to", "a", "an", "clinic", "dental", "bright", "smile",
+    "available", "offered", "does", "much", "cost", "costs", "price", "prices",
+    "there", "any", "your", "when", "where", "who", "which", "with", "near",
+    "by", "from", "get", "book", "appointment", "appointments"
+}
+
+_TOPIC_PATTERNS = [
+    ("opening_hours", re.compile(r"\b(opening hours|open|hours|weekdays|wednesday|time do you open|close)\b")),
+    ("saturday", re.compile(r"\b(saturday|sunday|weekend)\b")),
+    ("contact", re.compile(r"\b(contact|phone|call|email|telephone|reach)\b")),
+    ("location", re.compile(r"\b(located|location|address|where is|postcode|find you)\b")),
+    ("parking", re.compile(r"\b(park|parking)\b")),
+    ("cancel", re.compile(r"\b(cancel|cancellation|notice|reschedule)\b")),
+    ("emergency", re.compile(r"\b(emergency|out-of-hours|out of hours|urgent)\b")),
+    ("finance", re.compile(r"\b(finance|financing|interest-free|monthly|payment plan)\b")),
+]
+
+
+def _suggestion_topics(text: str) -> set:
+    t = text.lower()
+    return {name for name, pat in _TOPIC_PATTERNS if pat.search(t)}
+
+
+def _are_same_meaning(q1: str, q2: str) -> bool:
+    n1 = q1.strip().lower()
+    n2 = q2.strip().lower()
+    if not n1 or not n2:
+        return False
+    if n1 == n2:
+        return True
+    if difflib.SequenceMatcher(None, n1, n2).ratio() > 0.55:
+        return True
+    t1 = _suggestion_topics(n1)
+    t2 = _suggestion_topics(n2)
+    if t1 and t2 and (t1 & t2):
+        return True
+    w1 = set(re.findall(r"\b[a-z0-9]{3,}\b", n1)) - _SUGGESTION_STOPWORDS
+    w2 = set(re.findall(r"\b[a-z0-9]{3,}\b", n2)) - _SUGGESTION_STOPWORDS
+    if w1 and w2:
+        jaccard = len(w1 & w2) / len(w1 | w2)
+        if jaccard >= 0.45:
+            return True
+    return False
+
+
 def get_verified_suggestions(query: str, answer: str, already_shown: list = None, history: list = None) -> list:
     """
     Select 2 follow-up questions strictly from the clinic's own content.
-    Runs in < 1ms with 0 extra AI calls. Guaranteed answerable.
+    Runs in < 1ms with 0 extra AI calls. Guaranteed answerable and distinct in meaning.
     """
     questions_pool = _load_clinic_questions()
     if not questions_pool:
@@ -206,8 +253,7 @@ def get_verified_suggestions(query: str, answer: str, already_shown: list = None
         cand_lower = cand.lower().strip()
         if not cand_lower or cand_lower in excluded:
             continue
-        # Avoid questions that are basically the same as the query
-        if difflib.SequenceMatcher(None, cand_lower, clean_query).ratio() > 0.70:
+        if _are_same_meaning(cand_lower, clean_query):
             continue
 
         cand_words = set(re.findall(r'\b\w{3,}\b', cand_lower))
@@ -216,15 +262,26 @@ def get_verified_suggestions(query: str, answer: str, already_shown: list = None
         scored.append((score, cand))
 
     scored.sort(key=lambda x: x[0], reverse=True)
-    results = [q for score, q in scored[:2]]
+    results = []
+    for _, cand in scored:
+        if any(_are_same_meaning(cand, picked) for picked in results):
+            continue
+        results.append(cand)
+        if len(results) == 2:
+            break
 
-    # Ensure we always provide 2 suggestions so the widget renders properly
+    # Ensure we always provide 2 distinct-meaning suggestions if available
     if len(results) < 2:
         for item in questions_pool:
             cand = item.get("question", "")
             cand_lower = cand.lower().strip()
-            if cand_lower and cand_lower not in excluded and cand not in results:
-                results.append(cand)
+            if not cand_lower or cand_lower in excluded:
+                continue
+            if _are_same_meaning(cand_lower, clean_query):
+                continue
+            if any(_are_same_meaning(cand, picked) for picked in results):
+                continue
+            results.append(cand)
             if len(results) == 2:
                 break
 
@@ -260,6 +317,7 @@ def clean_llm_output(text):
     text = re.sub(r'<[^>]+>', '', text)
     text = re.sub(r'£\s*(\d+)\s+(\d+)', r'£\1\2', text)
     text = re.sub(r'\b(\d+)\s+(\d{3})\b', r'\1\2', text)
+    text = re.sub(r'([£$€]\s?)(\d{4,})(\.\d{2})?', lambda m: f"{m.group(1)}{int(m.group(2)):,}{m.group(3) or ''}", text)
 
     lines = text.split('\n')
     unique_lines = set()
@@ -583,9 +641,9 @@ def check_fast_path(question: str):
         if single_key == "pricing_checkup":
             return "A Dental Check-up is £80. Would you like to book an appointment?"
         if single_key == "pricing_invisalign":
-            return "Invisalign starts from £1900. Would you like to book a consultation?"
+            return "Invisalign starts from £1,900. Would you like to book a consultation?"
         if single_key == "pricing_implants":
-            return "Dental Implants are £3400. Would you like to book a consultation?"
+            return "Dental Implants are £3,400. Would you like to book a consultation?"
         if single_key == "pricing_whitening":
             return "Teeth Whitening is £460 (Home kit: £460, In-office laser whitening: £630). Would you like to book an appointment?"
         if single_key in INSTANT_ANSWERS:
