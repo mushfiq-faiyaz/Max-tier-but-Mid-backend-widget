@@ -89,7 +89,7 @@ INSTANT_ANSWERS = {
     },
     "broad_pricing": {
         "keywords": ["treatment pricing", "price list", "all prices", "pricing"],
-        "response": "We offer a range of treatments. Here are some popular options:\n- Dental Check-up: £80\n- Invisalign: from £1,900\n- Dental Implants: £3,400\n- Teeth Whitening: £460\n\nWould you like the price for a specific treatment? I have the full fee guide."
+        "response": "Here are some of our popular treatments:\n- Dental Check-up: £80\n- Invisalign: from £1,900 to £6,250\n- Dental Implant and Crown: £3,400\n- Home Whitening Kit: £460\n- In-Office Laser Whitening: £630\n\nAsk about any specific treatment for full pricing details."
     },
     "emergency_info": {
         "keywords": ["emergency dentist", "emergency"],
@@ -137,7 +137,13 @@ MULTI-PART QUESTIONS:
 - Always use the saved clinic information above to answer contact, address, hours, or booking questions, and use the context for treatments/pricing/policies.
 
 RULES:
-- Price: give the TOTAL cost. Give monthly finance only if asked.
+- Price: give the TOTAL cost from the context. Give monthly finance only if asked.
+- Price formatting:
+  - If a treatment has multiple options with separate prices in the context, write a short 1-sentence intro and list EACH option on its own bullet line as "- Option Name: £X" (never combine multiple options onto one line).
+  - If the user asks about one specific option, answer only for that option.
+  - If the context only gives a range or "from" price, state that clearly (e.g. "- Composite Bonding: £190 - £550" or "- Full Ceramic Crown: from £995").
+  - Explain what changes the price ONLY if the context says so, and briefly note that the clinic can confirm the exact cost after an assessment. Never guess or make up prices.
+  - Do NOT ask "Would you like to book..." at the end of a price answer (the chat UI already shows booking buttons).
 - Treatments: if a treatment isn't in the context, say "I don't have that information". Never substitute a similar one.
 - Location: reply with {CLINIC_ADDRESS}.
 - Staff: only talk about the person asked about.

@@ -546,20 +546,9 @@ def check_fast_path(question: str):
     if re.search(r'\b(booking\s+link|booking\s+url|book\s+online|how\s+to\s+book)\b', q):
         intents.add("booking_link")
 
-    # Broad Pricing / Specific Saved Prices
-    if re.search(r'\b(treatment\s+pricing|price\s+list|all\s+prices|pricing|prices|fees|fee\s+guide|cost\s+list|how\s+much\s+(are\s+treatments|do\s+treatments\s+cost|is\s+everything))\b', q):
+    # Broad Pricing (only when asking generally, not for a specific treatment)
+    if re.search(r'\b(treatment\s+pricing|price\s+list|all\s+prices|fee\s+guide|cost\s+list|how\s+much\s+(are\s+treatments|do\s+treatments\s+cost|is\s+everything))\b', q) or re.fullmatch(r'(pricing|prices|fees)\??', q.strip()):
         intents.add("broad_pricing")
-    elif re.search(r'\b(price|prices|cost|how\s+much)\b', q):
-        if re.search(r'\b(check-?up|exam)\b', q):
-            intents.add("pricing_checkup")
-        elif re.search(r'\b(invisalign|aligners?)\b', q):
-            intents.add("pricing_invisalign")
-        elif re.search(r'\b(implants?)\b', q):
-            intents.add("pricing_implants")
-        elif re.search(r'\b(whitening)\b', q):
-            intents.add("pricing_whitening")
-        elif not any(w in q for w in ["phone", "email", "address", "where", "location", "hours", "open"]):
-            intents.add("broad_pricing")
 
     # Emergency Info
     if re.search(r'\b(emergency|dental\s+emergency)\b', q):
@@ -606,17 +595,25 @@ def check_fast_path(question: str):
         return f"You can email us at {CLINIC_EMAIL}. We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening on Wednesdays."
 
     # Combinations with Pricing
+    _broad_prices_block = (
+        "Our popular treatment prices include:\n"
+        "- Dental Check-up: £80\n"
+        "- Invisalign: from £1,900 to £6,250\n"
+        "- Dental Implant and Crown: £3,400\n"
+        "- Home Whitening Kit: £460\n"
+        "- In-Office Laser Whitening: £630"
+    )
     if "broad_pricing" in intents and "hours_weekday" in intents:
-        return f"We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening on Wednesdays.\n\nOur popular treatment prices include:\n- Dental Check-up: £80\n- Invisalign: from £1900\n- Dental Implants: £3400\n- Teeth Whitening: £460"
+        return f"We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening on Wednesdays.\n\n{_broad_prices_block}"
 
     if "broad_pricing" in intents and "location" in intents:
-        return f"Our clinic is located at {CLINIC_ADDRESS}.\n\nOur popular treatment prices include:\n- Dental Check-up: £80\n- Invisalign: from £1900\n- Dental Implants: £3400\n- Teeth Whitening: £460"
+        return f"Our clinic is located at {CLINIC_ADDRESS}.\n\n{_broad_prices_block}"
 
     if "broad_pricing" in intents and "phone" in intents:
-        return f"You can call us on {CLINIC_PHONE}.\n\nOur popular treatment prices include:\n- Dental Check-up: £80\n- Invisalign: from £1900\n- Dental Implants: £3400\n- Teeth Whitening: £460"
+        return f"You can call us on {CLINIC_PHONE}.\n\n{_broad_prices_block}"
 
     if "broad_pricing" in intents and "email" in intents:
-        return f"You can email us at {CLINIC_EMAIL}.\n\nOur popular treatment prices include:\n- Dental Check-up: £80\n- Invisalign: from £1900\n- Dental Implants: £3400\n- Teeth Whitening: £460"
+        return f"You can email us at {CLINIC_EMAIL}.\n\n{_broad_prices_block}"
 
     # Combinations with Emergency
     if "emergency_info" in intents and "phone" in intents:
@@ -638,14 +635,6 @@ def check_fast_path(question: str):
     # "Single simple questions should still get the quick answer."
     if len(intents) == 1:
         single_key = next(iter(intents))
-        if single_key == "pricing_checkup":
-            return "A Dental Check-up is £80. Would you like to book an appointment?"
-        if single_key == "pricing_invisalign":
-            return "Invisalign starts from £1,900. Would you like to book a consultation?"
-        if single_key == "pricing_implants":
-            return "Dental Implants are £3,400. Would you like to book a consultation?"
-        if single_key == "pricing_whitening":
-            return "Teeth Whitening is £460 (Home kit: £460, In-office laser whitening: £630). Would you like to book an appointment?"
         if single_key in INSTANT_ANSWERS:
             return INSTANT_ANSWERS[single_key]["response"]
 

@@ -141,7 +141,7 @@
         .lr-limit-msg { border-left: 3px solid ${d} !important; }
         .lr-msg.lr-welcome-msg { padding: 9px 13px 18px 13px !important; font-size: 13.5px !important; line-height: 1.42 !important; max-width: 82% !important; display: inline-block !important; width: auto !important; }
         .lr-msg.lr-welcome-msg .lr-msg-footer { bottom: 5px !important; right: 10px !important; }
-        .lr-msg.lr-welcome-msg .lr-timestamp { font-size: 8.5px !important; opacity: 0.85; }\n        .lr-branding { font-size: 10px; padding: 7px 12px 9px 12px; letter-spacing: 0.01em; border-top: 1px solid; text-align: center; font-weight: 500; z-index: 20; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; flex-shrink: 0; transition: background-color 0.4s ease, color 0.4s ease, border-top-color 0.4s ease; }\n        .lr-warning-text { font-weight: 500; white-space: nowrap; }\n        .lr-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60px; pointer-events: none; z-index: 15; transition: background 0.4s ease; }\n\n        /* ✨ Dynamic Suggestions Styles (Fixed Layout) */\n        .lr-suggestions-container { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 14px; animation: lr-fadeIn 0.5s ease-out; }\n        .lr-suggestion-btn { background: none; border: none; padding: 6px 0; color: ${d}; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: flex-start; gap: 6px; text-align: left; line-height: 1.4; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline: none; }\n        .lr-suggestion-btn:hover { transform: translateX(4px); filter: brightness(1.2); }\n        .lr-suggestion-btn svg { width: 14px; height: 14px; opacity: 0.8; flex-shrink: 0; margin-top: 2px; }\n\n        .lr-booking-prompt { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(128,128,128,0.15); animation: lr-fadeIn 0.4s ease-out; padding-bottom: 24px; }\n        .lr-booking-text { font-size: 13px; font-weight: 500; margin-bottom: 10px; }\n        .lr-booking-actions { display: flex; gap: 8px; }\n        .lr-btn-prompt-yes { flex: 1; background: ${d}; color: white; border: none; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.1s; }\n        .lr-btn-prompt-yes:active { transform: scale(0.97); }\n        .lr-btn-prompt-no { flex: 1; background: transparent; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; }\n\n        .lr-error-text { font-size: 12px; font-weight: 600; margin-bottom: 8px; display: none; animation: lr-fadeIn 0.2s ease-out; }\n        .lr-error-text.lr-show { display: block; }\n\n        .lr-review-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; font-size: 13px; }\n        .lr-review-row:last-child { border-bottom: none; }\n        .lr-review-label { font-weight: 500; opacity: 0.7; white-space: nowrap; }\n        .lr-review-value { font-weight: 600; flex: 1; padding-left: 10px; word-break: break-word; max-height: 80px; overflow-y: auto; }\n        .lr-review-edit { font-weight: 700; cursor: pointer; text-decoration: underline; font-size: 12px; background: none; border: none; flex-shrink: 0; margin-left: 8px; }\n        #lr-speech-bubble { position: fixed; bottom: 27px; right: 154px; z-index: 999997; display: none; align-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; animation: lr-bubble-popin 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease; }\n        #lr-speech-bubble:hover { transform: translateY(-2px); }\n        #lr-speech-bubble:active { transform: translateY(0) scale(0.98); }\n        #lr-speech-bubble.lr-bubble-fadeout { opacity: 0 !important; transform: translateX(8px) scale(0.95) !important; pointer-events: none !important; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important; }\n        .lr-bubble-card { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: -0.1px; position: relative; white-space: nowrap; border: 1.5px solid ${d}; background: #1a1917; color: #f3f4f6; box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 12px rgba(184,134,11,0.25); transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease; }\n        .lr-bubble-card::after { content: ""; position: absolute; right: -6px; top: 50%; margin-top: -5px; width: 10px; height: 10px; background: inherit; border-top: 1.5px solid ${d}; border-right: 1.5px solid ${d}; transform: rotate(45deg); border-top-right-radius: 2px; pointer-events: none; }\n        .lr-bubble-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }\n        .lr-bubble-close { background: none; border: none; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; opacity: 0.6; color: #94a3b8; transition: opacity 0.2s, background-color 0.2s, transform 0.2s, color 0.2s; flex-shrink: 0; }\n        .lr-bubble-close svg { width: 10px; height: 10px; stroke: currentColor; display: block; }\n        .lr-bubble-close:hover { opacity: 1; color: #ffffff; background: rgba(255,255,255,0.12); transform: scale(1.15); }\n        .lr-theme-light .lr-bubble-card { background: #ffffff; color: #1a1a1a; border-color: ${d}; box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 2px 8px rgba(184,134,11,0.2); }\n        .lr-theme-light .lr-bubble-close { color: #64748b; }\n        .lr-theme-light .lr-bubble-close:hover { color: #1a1a1a; background: rgba(0,0,0,0.06); }\n        .lr-theme-dark .lr-bubble-card { background: #1a1917; color: #f3f4f6; border-color: ${d}; box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 12px rgba(184,134,11,0.25); }\n        .lr-theme-dark .lr-bubble-close { color: #94a3b8; }\n        .lr-theme-dark .lr-bubble-close:hover { color: #ffffff; background: rgba(255,255,255,0.12); }\n        @keyframes lr-bubble-popin { 0% { opacity: 0; transform: translateX(10px) scale(0.92); } 100% { opacity: 1; transform: translateX(0) scale(1); } }\n\n        @media (max-width: 480px) {\n            #lr-chat-window { left: 0; right: 0; width: 100%; height: 100dvh; max-height: none; bottom: 0; border-radius: 24px 24px 0 0; transform: translateY(100%); }\n            #lr-chat-window.lr-open { transform: translateY(0); }\n            #lr-chat-btn { height: 44px; width: 98px; padding: 0 15px 0 12px; bottom: 16px; right: 16px; gap: 8px; }\n            #lr-chat-btn:hover { width: 98px !important; padding: 0 15px 0 12px !important; gap: 8px !important; }\n            #lr-chat-btn:hover .lr-btn-label { max-width: 58px !important; }\n            .lr-btn-icon-wrap { width: 20px; height: 20px; }\n            .lr-btn-icon-wrap svg { width: 18px !important; height: 18px !important; }\n            .lr-btn-label { font-size: 13.5px; max-width: 58px; }\n            .lr-btn-status-dot { width: 7px; height: 7px; top: -2px; right: -2px; border-width: 1.5px; }\n            @keyframes lr-btn-morph-cycle {\n                0% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                8% { transform: perspective(600px) rotateY(-16deg) rotateX(5deg) translateY(-2px) scale(1.02); box-shadow: 0 16px 36px rgba(0,0,0,0.45), 0 0 20px rgba(184,134,11,0.35); border-color: rgba(184,134,11, 0.95); width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                14% { transform: perspective(600px) rotateY(3deg) rotateX(-1deg) translateY(-1px); width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                20% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); border-color: ${d}; width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                42%, 66% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.32), 0 0 14px rgba(184,134,11,0.22); width: 44px; padding: 0 10.5px; gap: 0px; }\n                90%, 100% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n            }\n            @keyframes lr-label-morph-cycle {\n                0%, 20% { opacity: 1; max-width: 58px; transform: translateX(0); }\n                26% { opacity: 0.6; }\n                38%, 68% { opacity: 0; max-width: 0px; transform: translateX(-3px); }\n                75% { opacity: 0; max-width: 32px; transform: translateX(-2px); }\n                88%, 100% { opacity: 1; max-width: 58px; transform: translateX(0); }\n            }\n            .lr-msg { max-width: 85%; }\n            .lr-quick-tool-btn { height: 31px; padding: 0 10px; font-size: 12px; gap: 5px; }\n            .lr-quick-tool-btn svg { width: 13px !important; height: 13px !important; }\n            #lr-send { width: 36px; height: 36px; }\n            #lr-input { min-height: 36px; font-size: 16px; }\n            .lr-step-input { font-size: 16px; }\n            .lr-quick-actions { padding-left: 0; }\n            .lr-action-chip { width: 100%; min-width: 0; justify-content: center; }\n            .lr-treatment-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 1000000; display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .lr-msg.lr-welcome-msg .lr-timestamp { font-size: 8.5px !important; opacity: 0.85; }\n        .lr-branding { font-size: 10px; padding: 7px 12px 9px 12px; letter-spacing: 0.01em; border-top: 1px solid; text-align: center; font-weight: 500; z-index: 20; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; flex-shrink: 0; transition: background-color 0.4s ease, color 0.4s ease, border-top-color 0.4s ease; }\n        .lr-warning-text { font-weight: 500; white-space: nowrap; }\n        .lr-fade-bottom { position: absolute; bottom: 0; left: 0; width: 100%; height: 60px; pointer-events: none; z-index: 15; transition: background 0.4s ease; }\n\n        /* ✨ Dynamic Suggestions Styles (Fixed Layout) */\n        .lr-suggestions-container { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 14px; animation: lr-fadeIn 0.5s ease-out; }\n        .lr-suggestion-btn { background: none; border: none; padding: 6px 0; color: ${d}; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: flex-start; gap: 6px; text-align: left; line-height: 1.4; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); outline: none; }\n        .lr-suggestion-btn:hover { transform: translateX(4px); filter: brightness(1.2); }\n        .lr-suggestion-btn svg { width: 14px; height: 14px; opacity: 0.8; flex-shrink: 0; margin-top: 2px; }\n\n        .lr-booking-prompt { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(128,128,128,0.15); animation: lr-fadeIn 0.4s ease-out; padding-bottom: 14px; }\n        .lr-booking-text { font-size: 13px; font-weight: 500; margin-bottom: 10px; }\n        .lr-booking-actions { display: flex; gap: 8px; }\n        .lr-btn-prompt-yes { flex: 1; background: ${d}; color: white; border: none; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.1s; }\n        .lr-btn-prompt-yes:active { transform: scale(0.97); }\n        .lr-btn-prompt-no { flex: 1; background: transparent; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; }\n\n        .lr-error-text { font-size: 12px; font-weight: 600; margin-bottom: 8px; display: none; animation: lr-fadeIn 0.2s ease-out; }\n        .lr-error-text.lr-show { display: block; }\n\n        .lr-review-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 8px 0; font-size: 13px; }\n        .lr-review-row:last-child { border-bottom: none; }\n        .lr-review-label { font-weight: 500; opacity: 0.7; white-space: nowrap; }\n        .lr-review-value { font-weight: 600; flex: 1; padding-left: 10px; word-break: break-word; max-height: 80px; overflow-y: auto; }\n        .lr-review-edit { font-weight: 700; cursor: pointer; text-decoration: underline; font-size: 12px; background: none; border: none; flex-shrink: 0; margin-left: 8px; }\n        #lr-speech-bubble { position: fixed; bottom: 27px; right: 154px; z-index: 999997; display: none; align-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; animation: lr-bubble-popin 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s ease; }\n        #lr-speech-bubble:hover { transform: translateY(-2px); }\n        #lr-speech-bubble:active { transform: translateY(0) scale(0.98); }\n        #lr-speech-bubble.lr-bubble-fadeout { opacity: 0 !important; transform: translateX(8px) scale(0.95) !important; pointer-events: none !important; transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important; }\n        .lr-bubble-card { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; line-height: 1.3; letter-spacing: -0.1px; position: relative; white-space: nowrap; border: 1.5px solid ${d}; background: #1a1917; color: #f3f4f6; box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 12px rgba(184,134,11,0.25); transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, box-shadow 0.4s ease; }\n        .lr-bubble-card::after { content: ""; position: absolute; right: -6px; top: 50%; margin-top: -5px; width: 10px; height: 10px; background: inherit; border-top: 1.5px solid ${d}; border-right: 1.5px solid ${d}; transform: rotate(45deg); border-top-right-radius: 2px; pointer-events: none; }\n        .lr-bubble-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }\n        .lr-bubble-close { background: none; border: none; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; opacity: 0.6; color: #94a3b8; transition: opacity 0.2s, background-color 0.2s, transform 0.2s, color 0.2s; flex-shrink: 0; }\n        .lr-bubble-close svg { width: 10px; height: 10px; stroke: currentColor; display: block; }\n        .lr-bubble-close:hover { opacity: 1; color: #ffffff; background: rgba(255,255,255,0.12); transform: scale(1.15); }\n        .lr-theme-light .lr-bubble-card { background: #ffffff; color: #1a1a1a; border-color: ${d}; box-shadow: 0 8px 24px rgba(0,0,0,0.08), 0 2px 8px rgba(184,134,11,0.2); }\n        .lr-theme-light .lr-bubble-close { color: #64748b; }\n        .lr-theme-light .lr-bubble-close:hover { color: #1a1a1a; background: rgba(0,0,0,0.06); }\n        .lr-theme-dark .lr-bubble-card { background: #1a1917; color: #f3f4f6; border-color: ${d}; box-shadow: 0 10px 28px rgba(0,0,0,0.45), 0 0 12px rgba(184,134,11,0.25); }\n        .lr-theme-dark .lr-bubble-close { color: #94a3b8; }\n        .lr-theme-dark .lr-bubble-close:hover { color: #ffffff; background: rgba(255,255,255,0.12); }\n        @keyframes lr-bubble-popin { 0% { opacity: 0; transform: translateX(10px) scale(0.92); } 100% { opacity: 1; transform: translateX(0) scale(1); } }\n\n        @media (max-width: 480px) {\n            #lr-chat-window { left: 0; right: 0; width: 100%; height: 100dvh; max-height: none; bottom: 0; border-radius: 24px 24px 0 0; transform: translateY(100%); }\n            #lr-chat-window.lr-open { transform: translateY(0); }\n            #lr-chat-btn { height: 44px; width: 98px; padding: 0 15px 0 12px; bottom: 16px; right: 16px; gap: 8px; }\n            #lr-chat-btn:hover { width: 98px !important; padding: 0 15px 0 12px !important; gap: 8px !important; }\n            #lr-chat-btn:hover .lr-btn-label { max-width: 58px !important; }\n            .lr-btn-icon-wrap { width: 20px; height: 20px; }\n            .lr-btn-icon-wrap svg { width: 18px !important; height: 18px !important; }\n            .lr-btn-label { font-size: 13.5px; max-width: 58px; }\n            .lr-btn-status-dot { width: 7px; height: 7px; top: -2px; right: -2px; border-width: 1.5px; }\n            @keyframes lr-btn-morph-cycle {\n                0% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                8% { transform: perspective(600px) rotateY(-16deg) rotateX(5deg) translateY(-2px) scale(1.02); box-shadow: 0 16px 36px rgba(0,0,0,0.45), 0 0 20px rgba(184,134,11,0.35); border-color: rgba(184,134,11, 0.95); width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                14% { transform: perspective(600px) rotateY(3deg) rotateX(-1deg) translateY(-1px); width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                20% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); border-color: ${d}; width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n                42%, 66% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.32), 0 0 14px rgba(184,134,11,0.22); width: 44px; padding: 0 10.5px; gap: 0px; }\n                90%, 100% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 98px; padding: 0 15px 0 12px; gap: 8px; }\n            }\n            @keyframes lr-label-morph-cycle {\n                0%, 20% { opacity: 1; max-width: 58px; transform: translateX(0); }\n                26% { opacity: 0.6; }\n                38%, 68% { opacity: 0; max-width: 0px; transform: translateX(-3px); }\n                75% { opacity: 0; max-width: 32px; transform: translateX(-2px); }\n                88%, 100% { opacity: 1; max-width: 58px; transform: translateX(0); }\n            }\n            .lr-msg { max-width: 85%; }\n            .lr-quick-tool-btn { height: 31px; padding: 0 10px; font-size: 12px; gap: 5px; }\n            .lr-quick-tool-btn svg { width: 13px !important; height: 13px !important; }\n            #lr-send { width: 36px; height: 36px; }\n            #lr-input { min-height: 36px; font-size: 16px; }\n            .lr-step-input { font-size: 16px; }\n            .lr-quick-actions { padding-left: 0; }\n            .lr-action-chip { width: 100%; min-width: 0; justify-content: center; }\n            .lr-treatment-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 1000000; display: none; opacity: 0; transition: opacity 0.3s ease; }
             .lr-treatment-backdrop.is-open { display: block; opacity: 1; }
             .lr-treatment-picker-menu { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; width: 100% !important; max-height: 80vh !important; border-radius: 24px 24px 0 0 !important; padding: 10px 18px max(24px, env(safe-area-inset-bottom)) 18px !important; box-sizing: border-box !important; border-bottom: none !important; border-left: none !important; border-right: none !important; border-top: 1.5px solid rgba(184,134,11, 0.45) !important; box-shadow: 0 -12px 48px rgba(0, 0, 0, 0.7) !important; z-index: 1000001 !important; display: flex !important; transform: translateY(100%) !important; transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.32s ease !important; visibility: hidden !important; pointer-events: none !important; }
             .lr-treatment-picker-menu.is-open { transform: translateY(0) !important; visibility: visible !important; pointer-events: auto !important; }
@@ -946,6 +946,40 @@
         return formatPoundPrices(e).replace(/([£$€]?\d[\d,.]*(?:am|pm)?)\s*[—–]\s*([£$€]?\d[\d,.]*(?:am|pm)?)/gi, "$1 to $2").replace(/\s*—\s*/g, ", ").replace(/\s*–\s*/g, " - ");
     }
 
+    function parsePriceLine(rawLine) {
+        if (!rawLine) return null;
+        let line = String(rawLine).replace(/<[^>]+>/g, "").replace(/\*\*|\*/g, "").trim();
+        if (!line || line.includes("?")) return null;
+        const isBullet = /^\s*[-*•]\s+/.test(line);
+        line = line.replace(/^\s*[-*•]\s+/, "").trim();
+        const priceExprRe = /((?:from\s+|starting\s+at\s+|starts\s+at\s+|approx\.?\s+|around\s+|about\s+)?[£$€]\s?[\d,]+(?:\.\d{2})?(?:\s*(?:to|-)\s*[£$€]\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:\/|\s*per\s+)\s*(?:arch|month|tooth|visit|session|jaw))?)\s*\.?$/i;
+        let label = "";
+        let priceVal = "";
+        const colonIdx = line.lastIndexOf(":");
+        if (colonIdx > 0) {
+            const left = line.slice(0, colonIdx).trim();
+            const right = line.slice(colonIdx + 1).trim();
+            const m = right.match(priceExprRe);
+            if (m && right === m[0].trim()) {
+                label = left;
+                priceVal = m[1].trim();
+            }
+        }
+        if (!priceVal) {
+            const sepMatch = line.match(/^(.+?)\s+(?:[-–—]|costs?|is|are)\s+((?:from\s+|starting\s+at\s+|starts\s+at\s+)?[£$€]\s?[\d,]+(?:\.\d{2})?(?:\s*(?:to|-)\s*[£$€]\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:\/|\s*per\s+)\s*(?:arch|month|tooth|visit|session|jaw))?)\s*\.?$/i);
+            if (sepMatch) {
+                label = sepMatch[1].trim();
+                priceVal = sepMatch[2].trim();
+            }
+        }
+        if (!label || !priceVal) return null;
+        if (!isBullet && (label.split(/\s+/).length > 7 || /[.!]/.test(label))) return null;
+        if (label.length < 2 || label.length > 70) return null;
+        if (/^(yes|no|we|you|if|please|note|our|this|that|it|the\s+clinic|prices|for\s+more)\b/i.test(label) && !isBullet) return null;
+        priceVal = priceVal.replace(/\s+-\s+/g, " - ").replace(/\bstarting\s+at\b|\bstarts\s+at\b/gi, "from");
+        return `<div class="lr-price-card"><span class="lr-price-name">${H(label)}</span><span class="lr-price-val">${H(priceVal)}</span></div>`;
+    }
+
     function me(e) {
         if (!e) return "";
         e = deDash(e);
@@ -982,25 +1016,10 @@
                 l = [];
                 o = false
             }
-            const a = /[£$€]\s?[\d,]+(?:\.\d{2})?/g;
-            const s = t.match(a);
-            if (s) {
-                let e = s.length === 1 ? s[0] : `${s[0]} to ${s[s.length-1]}`;
-                let n = t;
-                n = n.replace(/\*\*|\*/g, "");
-                s.forEach(e => {
-                    n = n.replace(e, "")
-                });
-                n = n.replace(/\(\s*\)/g, "");
-                n = n.replace(/\[\s*\]/g, "");
-                n = n.replace(/^\s*[-*]\s*/, "");
-                n = n.replace(/\b(costs?|is|are|from|to|starting at|starts at|about|approx\.?|around)\b/gi, "");
-                n = n.replace(/^[.,;:\-–—\s]+|[.,;:\-–—\s]+$/g, "");
-                n = n.replace(/\s+/g, " ").trim();
-                if (n.length > 1) {
-                    r.push(`<div class="lr-price-card"><span class="lr-price-name">${H(n)}</span><span class="lr-price-val">${H(e)}</span></div>`);
-                    continue
-                }
+            const priceCard = parsePriceLine(t);
+            if (priceCard) {
+                r.push(priceCard);
+                continue;
             }
             t = t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
             t = t.replace(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/g, "<strong>$1</strong>").replace(/\b(0\d{2,4}[\s-]?\d{3,4}[\s-]?\d{3,4})\b/g, "<strong>$1</strong>");
@@ -1022,51 +1041,43 @@
     function ge(e) {
         if (!e) return "";
         e = deDash(e);
-        let t = e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        t = t.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-        t = t.replace(/\*(.*?)\*/g, "<em>$1</em>");
-        t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (e, t, n) => `<a href="${j(n)}" target="_blank" rel="noopener noreferrer">${t}</a>`);
-        const n = t.split("\n");
+        const n = e.split("\n");
         let r = [];
-        for (let e = 0; e < n.length; e++) {
-            let t = n[e].trim();
-            if (!t) {
-                r.push("<br>");
-                continue
+        for (let idx = 0; idx < n.length; idx++) {
+            let raw = n[idx].trim();
+            if (!raw) {
+                if (r.length > 0 && r[r.length - 1] !== "<br>") r.push("<br>");
+                continue;
             }
-            const o = /[£$€]\s?[\d,]+(?:\.\d{2})?/g;
-            const l = t.match(o);
-            if (l) {
-                let e = l.length === 1 ? l[0] : `${l[0]} to ${l[l.length-1]}`;
-                let n = t;
-                n = n.replace(/\*\*|\*/g, "");
-                l.forEach(e => {
-                    n = n.replace(e, "")
-                });
-                n = n.replace(/\(\s*\)/g, "");
-                n = n.replace(/\[\s*\]/g, "");
-                n = n.replace(/^\s*[-*]\s*/, "");
-                n = n.replace(/\b(costs?|is|are|from|to|starting at|starts at|about|approx\.?|around)\b/gi, "");
-                n = n.replace(/^[.,;:\-–—\s]+|[.,;:\-–—\s]+$/g, "");
-                n = n.replace(/\s+/g, " ").trim();
-                if (n.length > 1) {
-                    r.push(`<div class="lr-price-card"><span class="lr-price-name">${H(n)}</span><span class="lr-price-val">${H(e)}</span></div>`);
-                    continue
-                }
+            const priceCard = parsePriceLine(raw);
+            if (priceCard) {
+                r.push(priceCard);
+                continue;
             }
+            let t = raw.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+            t = t.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+            t = t.replace(/\*(.*?)\*/g, "<em>$1</em>");
+            t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (e, t, n) => `<a href="${j(n)}" target="_blank" rel="noopener noreferrer">${t}</a>`);
             t.match(/^\s*[-*]\s+(.*)$/) ? r.push(t.replace(/^\s*[-*]\s+(.*)$/g, '<span class="lr-stream-bullet"></span>$1')) : r.push(t)
         }
         let o = r.join("<br>");
-        o = o.replace(/<br><div class="lr-price-card">/g, '<div class="lr-price-card">').replace(/<\/div><br>/g, "</div>");
+        o = o.replace(/<br><div class="lr-price-card">/g, '<div class="lr-price-card">').replace(/<\/div><br>/g, "</div>").replace(/(<br>){2,}/g, "<br>");
         return o
     }
 
     function he(e, t, n, r, o = false) {
         const roleClass = (e === "user" || e === "system") ? e : "bot";
         const l = roleClass === "bot" && r && r.length > 0;
-        let i = roleClass === "user" ? t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : me(t);
+        let cleanText = t;
+        if (roleClass === "bot" && o) {
+            cleanText = String(cleanText).replace(/\s*(?:Would you like to book[^.!?\n]*\??|Want to book[^.!?\n]*\??|Shall I help you book[^.!?\n]*\??)\s*$/i, "").trim();
+        }
+        let i = roleClass === "user" ? cleanText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : me(cleanText);
         const a = roleClass === "bot" && (i.includes("lr-price-card") || i.includes("lr-table-container"));
-        let s = `<div class="lr-msg-text" ${a?'style="width: 100%;"':""}>${i}<span class="lr-pad ${l?"lr-has-src":""}"></span></div>`;
+        const endsWithBlock = /<\/div>\s*$/i.test(i);
+        const padHtml = o ? "" : `<span class="lr-pad ${l?"lr-has-src":""}"></span>`;
+        const textStyle = a ? (o ? 'style="width: 100%;"' : (endsWithBlock ? 'style="width: 100%; padding-bottom: 14px;"' : 'style="width: 100%;"')) : "";
+        let s = `<div class="lr-msg-text" ${textStyle}>${i}${endsWithBlock ? "" : padHtml}</div>`;
         o && (s += '\n                <div class="lr-booking-prompt" id="lr-booking-prompt">\n                    <div class="lr-booking-text">Would you like to book a consultation for this?</div>\n                    <div class="lr-booking-actions">\n                        <button class="lr-btn-prompt-yes" onclick="handleBookingPrompt(\'yes\')">Yes, book now</button>\n                        <button class="lr-btn-prompt-no" onclick="handleBookingPrompt(\'no\')">No, thanks</button>\n                    </div>\n                </div>');
         s += '<div class="lr-msg-footer">';
         if (l) {
