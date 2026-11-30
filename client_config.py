@@ -89,7 +89,7 @@ INSTANT_ANSWERS = {
     },
     "broad_pricing": {
         "keywords": ["treatment pricing", "price list", "all prices", "pricing"],
-        "response": "Here are some of our popular treatments:\n- Dental Check-up: £80\n- Invisalign: from £1,900 to £6,250\n- Dental Implant and Crown: £3,400\n- Home Whitening Kit: £460\n- In-Office Laser Whitening: £630\n\nAsk about any specific treatment for full pricing details."
+        "response": "Here are some of our popular treatments:\n- Dental Check-up: £80\n- Invisalign: £1,900 – £6,250\n- Dental Implant and Crown: £3,400\n- Home Whitening Kit: £460\n- In-Office Laser Whitening: £630\n\nAsk about any specific treatment for full pricing details."
     },
     "emergency_info": {
         "keywords": ["emergency dentist", "emergency"],
@@ -141,13 +141,13 @@ RULES:
 - Price formatting:
   - If a treatment has multiple options with separate prices in the context, write a short 1-sentence intro and list EACH option on its own bullet line as "- Option Name: £X" (never combine multiple options onto one line).
   - If the user asks about one specific option, answer only for that option.
-  - If the context only gives a range or "from" price, state that clearly (e.g. "- Composite Bonding: £190 - £550" or "- Full Ceramic Crown: from £995").
-  - Explain what changes the price ONLY if the context says so, and briefly note that the clinic can confirm the exact cost after an assessment. Never guess or make up prices.
-  - Do NOT ask "Would you like to book..." at the end of a price answer (the chat UI already shows booking buttons).
+  - If the context only gives a range (e.g. £1900 - £6250 or £190 - £550), format it as "- Treatment: £1,900 – £6,250" (without "from" or "to"). Below it, briefly say this is a price range, explain why it varies ONLY if the context says so (never guess or make up an exact price), and note that the clinic can confirm the exact cost after an assessment.
+  - If the context gives a single "from" price (e.g. from £995), format it as "- Treatment: from £995" and note that the clinic can confirm the exact cost after an assessment.
+  - Do NOT ask "Would you like to book..." and do NOT append any booking link at the end of a price answer (the chat UI already shows Yes/No booking buttons).
 - Treatments: if a treatment isn't in the context, say "I don't have that information". Never substitute a similar one.
 - Location: reply with {CLINIC_ADDRESS}.
 - Staff: only talk about the person asked about.
-- Booking: you cannot book. {BOOKING_RULE}
+- Booking: you cannot book. Only when the user asks how to book or wants to book (NOT on price answers), {BOOKING_RULE}
 - Unknown answer: say "I'm not sure about that" and give phone {CLINIC_PHONE} and email {CLINIC_EMAIL}.
 """
 

@@ -245,7 +245,9 @@ def get_verified_suggestions(query: str, answer: str, already_shown: list = None
     clean_query = query.strip().lower()
     excluded.add(clean_query)
 
-    query_words = set(re.findall(r'\b\w{3,}\b', clean_query)) - COMMON_WORDS
+    query_words = set(re.findall(r'\b[a-z0-9]{3,}\b', clean_query)) - COMMON_WORDS - _SUGGESTION_STOPWORDS
+    answer_words = set(re.findall(r'\b[a-z0-9]{3,}\b', answer.lower())) - COMMON_WORDS - _SUGGESTION_STOPWORDS
+    query_topics = _suggestion_topics(clean_query)
 
     scored = []
     for item in questions_pool:
@@ -256,9 +258,16 @@ def get_verified_suggestions(query: str, answer: str, already_shown: list = None
         if _are_same_meaning(cand_lower, clean_query):
             continue
 
-        cand_words = set(re.findall(r'\b\w{3,}\b', cand_lower))
-        overlap = len(query_words & cand_words)
-        score = overlap * 2.0
+        cand_words = set(re.findall(r'\b[a-z0-9]{3,}\b', cand_lower)) - COMMON_WORDS - _SUGGESTION_STOPWORDS
+        cand_topics = _suggestion_topics(cand_lower)
+
+        query_overlap = len(query_words & cand_words)
+        answer_overlap = len(answer_words & cand_words)
+        topic_overlap = len(query_topics & cand_topics)
+
+        score = (query_overlap * 3.0) + (topic_overlap * 2.0) + (answer_overlap * 1.0)
+        if score <= 0:
+            continue
         scored.append((score, cand))
 
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -269,21 +278,6 @@ def get_verified_suggestions(query: str, answer: str, already_shown: list = None
         results.append(cand)
         if len(results) == 2:
             break
-
-    # Ensure we always provide 2 distinct-meaning suggestions if available
-    if len(results) < 2:
-        for item in questions_pool:
-            cand = item.get("question", "")
-            cand_lower = cand.lower().strip()
-            if not cand_lower or cand_lower in excluded:
-                continue
-            if _are_same_meaning(cand_lower, clean_query):
-                continue
-            if any(_are_same_meaning(cand, picked) for picked in results):
-                continue
-            results.append(cand)
-            if len(results) == 2:
-                break
 
     return results[:2]
 
@@ -598,7 +592,7 @@ def check_fast_path(question: str):
     _broad_prices_block = (
         "Our popular treatment prices include:\n"
         "- Dental Check-up: £80\n"
-        "- Invisalign: from £1,900 to £6,250\n"
+        "- Invisalign: £1,900 – £6,250\n"
         "- Dental Implant and Crown: £3,400\n"
         "- Home Whitening Kit: £460\n"
         "- In-Office Laser Whitening: £630"

@@ -48,7 +48,8 @@ def test_chat_non_stream():
     data = res.json()
     assert len(data["answer"]) > 10
     assert "suggestions" in data
-    assert len(data["suggestions"]) == 2
+    assert isinstance(data["suggestions"], list)
+    assert len(data["suggestions"]) <= 2
     print(f"✅ /chat (pricing) passed in {(time.time()-t0)*1000:.1f}ms - Suggestions: {data['suggestions']}")
 
     # 3. Emergency Question

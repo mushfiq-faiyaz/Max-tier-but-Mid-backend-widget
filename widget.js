@@ -281,9 +281,12 @@
             e.branding.accent_color && (d = e.branding.accent_color);
             e.branding.background_color && (p = e.branding.background_color);
             e.branding.text_color && (m = e.branding.text_color);
-            e.branding.booking_url && (g = e.branding.booking_url);
+            if ("booking_url" in e.branding) { g = (e.branding.booking_url || "").trim(); }
             const _bv = document.getElementById("btn-book-visit");
-            if (_bv) _bv.href = j(g);
+            if (_bv) {
+                if (g && /^https?:\/\//i.test(g)) { _bv.href = j(g); _bv.style.display = ""; }
+                else { _bv.style.display = "none"; }
+            }
             F = A()
         }
     }).catch(e => console.log("Using default config", e));
@@ -943,7 +946,12 @@
 
     function deDash(e) {
         if (!e) return "";
-        return formatPoundPrices(e).replace(/([£$€]?\d[\d,.]*(?:am|pm)?)\s*[—–]\s*([£$€]?\d[\d,.]*(?:am|pm)?)/gi, "$1 to $2").replace(/\s*—\s*/g, ", ").replace(/\s*–\s*/g, " - ");
+        let s = formatPoundPrices(e)
+            .replace(/(\d[\d,.]*(?:am|pm)?)\s*[—–]\s*(\d[\d,.]*(?:am|pm)?)/gi, "$1 to $2")
+            .replace(/\s*—\s*/g, ", ")
+            .replace(/\s*–\s*/g, " - ");
+        s = s.replace(/([£$€]\s?[\d,]+(?:\.\d{2})?)\s*(?:[-–—]|to)\s*([£$€]\s?[\d,]+(?:\.\d{2})?)/gi, "$1 – $2");
+        return s;
     }
 
     function parsePriceLine(rawLine) {
@@ -952,7 +960,7 @@
         if (!line || line.includes("?")) return null;
         const isBullet = /^\s*[-*•]\s+/.test(line);
         line = line.replace(/^\s*[-*•]\s+/, "").trim();
-        const priceExprRe = /((?:from\s+|starting\s+at\s+|starts\s+at\s+|approx\.?\s+|around\s+|about\s+)?[£$€]\s?[\d,]+(?:\.\d{2})?(?:\s*(?:to|-)\s*[£$€]\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:\/|\s*per\s+)\s*(?:arch|month|tooth|visit|session|jaw))?)\s*\.?$/i;
+        const priceExprRe = /((?:from\s+|starting\s+at\s+|starts\s+at\s+|approx\.?\s+|around\s+|about\s+)?[£$€]\s?[\d,]+(?:\.\d{2})?(?:\s*(?:to|[-–—])\s*[£$€]\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:\/|\s*per\s+)\s*(?:arch|month|tooth|visit|session|jaw))?)\s*\.?$/i;
         let label = "";
         let priceVal = "";
         const colonIdx = line.lastIndexOf(":");
@@ -966,7 +974,7 @@
             }
         }
         if (!priceVal) {
-            const sepMatch = line.match(/^(.+?)\s+(?:[-–—]|costs?|is|are)\s+((?:from\s+|starting\s+at\s+|starts\s+at\s+)?[£$€]\s?[\d,]+(?:\.\d{2})?(?:\s*(?:to|-)\s*[£$€]\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:\/|\s*per\s+)\s*(?:arch|month|tooth|visit|session|jaw))?)\s*\.?$/i);
+            const sepMatch = line.match(/^(.+?)\s+(?:[-–—]|costs?|is|are)\s+((?:from\s+|starting\s+at\s+|starts\s+at\s+)?[£$€]\s?[\d,]+(?:\.\d{2})?(?:\s*(?:to|[-–—])\s*[£$€]\s?[\d,]+(?:\.\d{2})?)?(?:\s*(?:\/|\s*per\s+)\s*(?:arch|month|tooth|visit|session|jaw))?)\s*\.?$/i);
             if (sepMatch) {
                 label = sepMatch[1].trim();
                 priceVal = sepMatch[2].trim();
@@ -976,7 +984,13 @@
         if (!isBullet && (label.split(/\s+/).length > 7 || /[.!]/.test(label))) return null;
         if (label.length < 2 || label.length > 70) return null;
         if (/^(yes|no|we|you|if|please|note|our|this|that|it|the\s+clinic|prices|for\s+more)\b/i.test(label) && !isBullet) return null;
-        priceVal = priceVal.replace(/\s+-\s+/g, " - ").replace(/\bstarting\s+at\b|\bstarts\s+at\b/gi, "from");
+        priceVal = priceVal.replace(/\bstarting\s+at\b|\bstarts\s+at\b/gi, "from");
+        const rangeMatches = priceVal.match(/[£$€]\s?[\d,]+(?:\.\d{2})?/g);
+        if (rangeMatches && rangeMatches.length >= 2) {
+            priceVal = priceVal
+                .replace(/^(?:from|approx\.?|around|about)\s+/i, "")
+                .replace(/([£$€]\s?[\d,]+(?:\.\d{2})?)\s*(?:to|[-–—])\s*([£$€]\s?[\d,]+(?:\.\d{2})?)/i, "$1 – $2");
+        }
         return `<div class="lr-price-card"><span class="lr-price-name">${H(label)}</span><span class="lr-price-val">${H(priceVal)}</span></div>`;
     }
 
@@ -1070,7 +1084,11 @@
         const l = roleClass === "bot" && r && r.length > 0;
         let cleanText = t;
         if (roleClass === "bot" && o) {
-            cleanText = String(cleanText).replace(/\s*(?:Would you like to book[^.!?\n]*\??|Want to book[^.!?\n]*\??|Shall I help you book[^.!?\n]*\??)\s*$/i, "").trim();
+            cleanText = String(cleanText)
+                .replace(/\s*Here is the booking link:\s*\[[^\]]*\]\([^)]*\)\.?\s*/gi, "\n")
+                .replace(/\s*Here is the booking link:\s*https?:\/\/\S+\.?\s*/gi, "\n")
+                .replace(/\s*(?:Would you like to book[^.!?\n]*\??|Want to book[^.!?\n]*\??|Shall I help you book[^.!?\n]*\??)\s*$/i, "")
+                .trim();
         }
         let i = roleClass === "user" ? cleanText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;") : me(cleanText);
         const a = roleClass === "bot" && (i.includes("lr-price-card") || i.includes("lr-table-container"));
@@ -1372,7 +1390,7 @@
         const o = e.querySelector(".lr-suggestions-container");
         o && o.remove();
         let r = t.filter(e => typeof e === "string" && e.trim().length > 0 && !alreadyShownSuggestions.has(e.toLowerCase().trim()) && !E.has(e.toLowerCase().trim()));
-        if (r.length < 2) return;
+        if (r.length < 1) return;
         r = r.slice(0, 2);
         const l = document.createElement("div");
         l.className = "lr-suggestions-container";
@@ -1571,8 +1589,9 @@
 
             if (_msgQueue.length === 0 && !g.emergency && !$ && (g.booking_intent || g.callback_intent || isBookingOrCallback)) {
                 setTimeout(() => {
-                    Be()
-                }, 500)
+                    if (g.callback_intent && !g.booking_intent) Be();
+                    else _openBookingOrForm();
+                }, 400);
             }
             _finishGeneration(genId);
         }
@@ -1674,10 +1693,17 @@
             _finishGeneration(genId);
         }
     }
+    function _openBookingOrForm() {
+        if (g && /^https?:\/\//i.test(g.trim())) {
+            window.open(j(g.trim()), "_blank", "noopener,noreferrer");
+        } else {
+            Be();
+        }
+    }
     window.handleBookingPrompt = e => {
         const t = document.getElementById("lr-booking-prompt");
         t && t.remove();
-        e === "yes" && Be()
+        e === "yes" && _openBookingOrForm();
     };
 
     function $e(e) {
