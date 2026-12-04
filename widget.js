@@ -20,7 +20,7 @@
     let clinicPhone = "020 7946 0321";
     let clinicEmail = "hello@brightsmileclinic.co.uk";
     new URLSearchParams(window.location.search).get("demo");
-    let h = k_cfg.privacyUrl || "https://ragbyranfie.vercel.app/privacy";
+    let h = k_cfg.privacyUrl || "https://ranfie.com/privacy";
     let u = "Direct";
     const b = new URLSearchParams(window.location.search);
     b.get("utm_source") ? u = b.get("utm_source") : b.get("source") ? u = b.get("source") : document.referrer && (u = document.referrer.includes("google") ? "Google Organic" : document.referrer.includes("facebook") ? "Facebook" : "Referral");
