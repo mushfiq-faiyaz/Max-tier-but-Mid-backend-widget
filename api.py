@@ -265,7 +265,10 @@ def chat_stream(request: Request, req: ChatRequest):
             yield f"data: {json.dumps(event)}\n\n"
 
         if not has_sent_text:
-            fallback = {"type": "token", "data": "I don't have that information. Please contact the clinic directly."}
+            fallback = {
+                "type": "token",
+                "data": f"I'm sorry, I'm having trouble answering that right now. Please contact our clinic directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}.",
+            }
             yield f"data: {json.dumps(fallback)}\n\n"
             yield f"data: {json.dumps({'type': 'suggestions', 'data': []})}\n\n"
 

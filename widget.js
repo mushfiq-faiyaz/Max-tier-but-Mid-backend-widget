@@ -1532,31 +1532,43 @@
         let y = false;
         let T = null;
 
+        let _lastTypeTs = 0;
+        let _typeCarry = 0;
+
         function B(el) {
             if (v) return;
             v = true;
-            const timer = setInterval(() => {
+            _lastTypeTs = performance.now();
+            _typeCarry = 0;
+            function step(now) {
                 if (genId !== _generationId || u) {
-                    clearInterval(timer);
                     v = false;
                     return
                 }
                 if (x.length > 0) {
-                    const chunk = x.splice(0, 2).join("");
-                    b += chunk;
-                    el && (el.innerHTML = ge(b))
+                    const dt = Math.min(50, Math.max(4, now - _lastTypeTs));
+                    _lastTypeTs = now;
+                    const rate = x.length > 100 ? Math.min(420, 140 + (x.length - 100) * 1.5) : 140;
+                    _typeCarry += (dt / 1000) * rate;
+                    const count = Math.min(x.length, Math.floor(_typeCarry));
+                    if (count > 0) {
+                        _typeCarry -= count;
+                        b += x.splice(0, count).join("");
+                        el && (el.innerHTML = ge(b))
+                    }
+                    requestAnimationFrame(step)
                 } else {
-                    clearInterval(timer);
                     v = false;
                     y && I()
                 }
-            }, 15)
+            }
+            requestAnimationFrame(step)
         }
 
         function I() {
             if (genId !== _generationId) return;
             const t = pe();
-            const n = p.trim() === "" ? "I don't have that information. Please contact the clinic." : p;
+            const n = p.trim() === "" ? `I'm sorry, I'm having trouble answering that right now. Please contact our clinic directly on ${clinicPhone} or email ${clinicEmail}.` : p;
             w.push({
                 role: "assistant",
                 content: n,
@@ -1670,7 +1682,7 @@
                             x = []
                         }
                         if (!u) {
-                            x.push(...n.data.split(""));
+                            x.push(...Array.from(n.data));
                             B(T)
                         }
                     }
@@ -1681,7 +1693,7 @@
             if (genId !== _generationId || (err && err.name === "AbortError")) return;
             console.error(err);
             const errTime = pe();
-            const errText = "Sorry, I am having trouble connecting right now.";
+            const errText = `I'm sorry, I'm having trouble connecting right now. Please contact our clinic directly on ${clinicPhone} or email ${clinicEmail}.`;
             c.innerHTML = `<div class="lr-msg-text" style="color:red;">${errText}<span class="lr-pad"></span></div><div class="lr-msg-footer">${renderTimestampHtml(errTime)}</div>`;
             w.push({
                 role: "assistant",

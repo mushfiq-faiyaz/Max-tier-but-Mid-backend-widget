@@ -23,6 +23,7 @@ DB_DIR = "chroma_db"
 COLLECTION_NAME = "client_knowledge"
 FALLBACK_MSG = f"I'm not sure about that. Please contact the clinic directly at {CLINIC_PHONE} or email {CLINIC_EMAIL}."
 CALLBACK_OFFER_MSG = "I'm not sure about that. Would you like someone from our clinic to call you back?"
+AI_UNAVAILABLE_MSG = f"I'm sorry, I'm having trouble answering that right now. Please contact our clinic directly on {CLINIC_PHONE} or email {CLINIC_EMAIL}."
 
 # --- META DETECTION (lead form triggers, emergency bypass) ---
 EMERGENCY_KEYWORDS = [
@@ -701,10 +702,10 @@ def ask_bot(question: str, history: list = None, callback_offered: bool = False,
     try:
         answer = call_llm(messages)
     except Exception:
-        fallback_val = _multi_part_fallback(fixed_question) or fallback_answer
+        fallback_val = _multi_part_fallback(fixed_question) or AI_UNAVAILABLE_MSG
         latency_ms = int((time.time() - t_start) * 1000)
         log_event(CLINIC_ID, "gap", question, fallback_val, latency_ms)
-        return {"answer": fallback_val, "sources": sources or ["contact.txt"], "suggestions": [], "meta": meta, "offer_callback": can_offer_callback}
+        return {"answer": fallback_val, "sources": sources or ["contact.txt"], "suggestions": [], "meta": meta, "offer_callback": False}
 
     if not answer or len(answer.strip()) < 5 or "don't have that information" in answer.lower() or "not sure" in answer.lower():
         fallback_val = _multi_part_fallback(fixed_question)
@@ -831,20 +832,21 @@ def stream_bot(question: str, history: list = None, callback_offered: bool = Fal
 
         except Exception as e:
             print(f"⚠️ Stream exception: {e}")
-            fallback_val = _multi_part_fallback(fixed_question)
+            fallback_val = _multi_part_fallback(fixed_question) if not full_response.strip() else None
             if fallback_val:
                 yield {"type": "token", "data": fallback_val}
                 suggs = get_verified_suggestions(question, fallback_val, already_shown=already_shown, history=history)
                 yield {"type": "suggestions", "data": suggs}
             else:
-                yield {"type": "offer_callback", "data": can_offer_callback}
-                yield {"type": "token", "data": fallback_answer}
+                yield {"type": "offer_callback", "data": False}
+                msg = f"\n\n{AI_UNAVAILABLE_MSG}" if full_response.strip() else AI_UNAVAILABLE_MSG
+                yield {"type": "token", "data": msg}
                 yield {"type": "suggestions", "data": []}
             latency_ms = int((time.time() - t_start) * 1000)
-            log_event(CLINIC_ID, "gap", question, fallback_val or fallback_answer, latency_ms)
+            log_event(CLINIC_ID, "gap", question, fallback_val or AI_UNAVAILABLE_MSG, latency_ms)
 
     except Exception as e:
         print(f"⚠️ Stream top-level exception: {e}")
         yield {"type": "offer_callback", "data": False}
-        yield {"type": "token", "data": FALLBACK_MSG}
+        yield {"type": "token", "data": AI_UNAVAILABLE_MSG}
         yield {"type": "suggestions", "data": []}
