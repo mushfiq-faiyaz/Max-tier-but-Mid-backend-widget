@@ -1370,8 +1370,27 @@
         passive: true
     });
     J.addEventListener("pointerdown", _stopInputGlow);
-    const _inputHints = ["Ask a question..."];
-    J.placeholder = _inputHints[0];
+    const _inputHints = [
+        "Ask about treatments or prices...",
+        "Ask about opening hours...",
+        "Ask about dental emergencies...",
+        "Ask a dental question..."
+    ];
+    let _currHintIdx = 0;
+    if (!J.disabled && !J.value.length) {
+        J.placeholder = _inputHints[0];
+    }
+    setInterval(() => {
+        if (J.disabled || J.value.length > 0) return;
+        _currHintIdx = (_currHintIdx + 1) % _inputHints.length;
+        J.classList.add("lr-hint-fade");
+        setTimeout(() => {
+            if (!J.disabled && !J.value.length) {
+                J.placeholder = _inputHints[_currHintIdx];
+            }
+            J.classList.remove("lr-hint-fade");
+        }, 380);
+    }, 3800);
 
     document.addEventListener("visibilitychange", () => {
         if (!document.hidden && J.disabled && J.placeholder === "Chat limit reached") {
