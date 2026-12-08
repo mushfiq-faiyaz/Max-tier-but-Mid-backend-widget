@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">Bright Smile Dental Support</title>
+    <title id="page-title">Clinic Support</title>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -124,46 +124,52 @@
 <body>
 
     <div class="top-nav">
-        <div class="top-nav-brand"><strong>Bright Smile Dental</strong><span class="top-nav-sep"> &bull; </span><span class="top-nav-sub">Max Tier Preview</span></div>
+        <div class="top-nav-brand"><strong id="nav-clinic-name">Clinic Assistant</strong><span class="top-nav-sep"> &bull; </span><span class="top-nav-sub">Max Tier Preview</span></div>
         <div>
             <a href="/dashboard" target="_blank">Open Clinic Dashboard &rarr;</a>
         </div>
     </div>
 
     <div class="hero">
-        <h1 id="hero-title">Bright Smile Dental</h1>
-        <p id="hero-subtitle">Premium dental care in Manchester. Try out the Max chat widget in the bottom right corner with interactive booking, price cards, opening hours, emergency cards, and light/dark mode.</p>
+        <h1 id="hero-title">Clinic Assistant</h1>
+        <p id="hero-subtitle">Loading clinic preview...</p>
     </div>
 
     <div class="content">
         <h2>Our Popular Treatments</h2>
-        <p>Ask our AI assistant about Invisalign, Teeth Whitening, Dental Implants, Routine Check-ups, Emergency Appointments, and opening hours.</p>
+        <p id="content-subtitle">Ask our AI assistant about treatments, pricing, appointments, and opening hours.</p>
 
-        <div class="feature-grid">
-            <div class="feature-card">
-                <h3>✨ Invisalign Aligners</h3>
-                <p>From £1900 with 0% interest-free monthly finance available.</p>
-            </div>
-            <div class="feature-card">
-                <h3>🦷 Dental Implants</h3>
-                <p>Permanent single and multi-tooth restorations by Dr James Whitford.</p>
-            </div>
-            <div class="feature-card">
-                <h3>⚡ Teeth Whitening</h3>
-                <p>In-clinic Philips Zoom laser whitening and take-home custom trays.</p>
-            </div>
-            <div class="feature-card">
-                <h3>🚨 Emergency Care</h3>
-                <p>Same-day relief for severe toothache, broken teeth, and swelling.</p>
-            </div>
-        </div>
+        <div class="feature-grid" id="feature-grid"></div>
     </div>
 
     <script>
+        function escHtml(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
         fetch('/config').then(r => r.json()).then(c => {
             if (c.client_name) {
                 document.getElementById('page-title').innerText = c.client_name + " Support";
+                document.getElementById('nav-clinic-name').innerText = c.client_name;
                 document.getElementById('hero-title').innerText = c.client_name;
+            }
+            if (c.preview && c.preview.tagline) {
+                document.getElementById('hero-subtitle').innerText = c.preview.tagline;
+            }
+            if (c.preview && Array.isArray(c.preview.highlights)) {
+                const grid = document.getElementById('feature-grid');
+                grid.innerHTML = c.preview.highlights.map(item =>
+                    `<div class="feature-card"><h3>${escHtml(item.title)}</h3><p>${escHtml(item.text)}</p></div>`
+                ).join('');
+            }
+            if (c.branding && c.branding.accent_color) {
+                const accent = c.branding.accent_color;
+                document.querySelectorAll('.top-nav a').forEach(a => {
+                    a.style.color = accent;
+                    a.style.borderColor = accent;
+                });
+            }
+            if (c.branding && c.branding.primary_color) {
+                document.querySelector('.top-nav').style.background = c.branding.primary_color;
             }
         }).catch(() => {});
     </script>

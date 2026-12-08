@@ -8,21 +8,29 @@ Max Dashboard routes:
 """
 import hmac
 import hashlib
+import os
 import time
 import secrets
 from collections import defaultdict
+from dotenv import load_dotenv
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 from typing import Optional
 
-from client_config import CLINIC_ID, CLIENT_NAME, ADMIN_PASSWORD, AUTH_TOKEN, DASHBOARD_SECRET
+from client_config import CLINIC_ID, CLIENT_NAME
 from leads_db import (
     get_leads, update_lead_status, delete_lead,
     get_events, export_leads_csv, clear_all_chat_history
 )
 from rag_engine import clear_response_cache
 from security import get_client_ip
+
+load_dotenv()
+
+ADMIN_PASSWORD = (os.getenv("ADMIN_PASSWORD") or "").strip()
+AUTH_TOKEN = (os.getenv("AUTH_TOKEN") or "").strip()
+DASHBOARD_SECRET = (os.getenv("DASHBOARD_SECRET") or "").strip()
 
 router = APIRouter()
 

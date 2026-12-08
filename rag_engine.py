@@ -11,7 +11,9 @@ from dotenv import load_dotenv
 from rank_bm25 import BM25Okapi
 from client_config import (
     SYSTEM_PROMPT, CLINIC_PHONE, CLINIC_EMAIL, CLINIC_ID,
-    CLINIC_ADDRESS, CLIENT_NAME, BOOKING_URL, INSTANT_ANSWERS
+    CLINIC_ADDRESS, CLIENT_NAME, BOOKING_URL, BOOKING_RESPONSE, INSTANT_ANSWERS,
+    OPENING_HOURS_SUMMARY, EMERGENCY_CHAT_REPLY, EMERGENCY_NUMBER,
+    URGENT_ADVICE_LABEL, POPULAR_PRICES_LIST_TEXT
 )
 from llm_client import call_llm, stream_llm
 from security import is_blocked, SAFE_REPLY
@@ -170,11 +172,11 @@ def warm_up():
 
 _SUGGESTION_STOPWORDS = {
     "what", "are", "the", "is", "how", "can", "do", "you", "at", "on", "in",
-    "for", "of", "to", "a", "an", "clinic", "dental", "bright", "smile",
+    "for", "of", "to", "a", "an", "clinic", "dental",
     "available", "offered", "does", "much", "cost", "costs", "price", "prices",
     "there", "any", "your", "when", "where", "who", "which", "with", "near",
     "by", "from", "get", "book", "appointment", "appointments"
-}
+} | {w for w in re.findall(r"[a-z0-9]+", CLIENT_NAME.lower()) if len(w) > 2}
 
 _TOPIC_PATTERNS = [
     ("opening_hours", re.compile(r"\b(opening hours|open|hours|weekdays|wednesday|time do you open|close)\b")),
@@ -427,9 +429,9 @@ Clinic Name: {CLIENT_NAME}
 Phone: {CLINIC_PHONE}
 Email: {CLINIC_EMAIL}
 Address: {CLINIC_ADDRESS}
-Opening Hours: Monday to Friday 8:30 am to 5:30 pm, with late opening available on Wednesdays. Closed Saturdays and Sundays.
+Opening Hours: {OPENING_HOURS_SUMMARY}
 Online Booking: {BOOKING_URL or "Please share your details in the form and our team will get in touch to book your visit."}
-Emergency Dental Care: For urgent dental advice call NHS 111 or the clinic directly at {CLINIC_PHONE}. Call 999 for life-threatening emergencies.
+Emergency Dental Care: For urgent dental advice call {URGENT_ADVICE_LABEL} or the clinic directly at {CLINIC_PHONE}. Call {EMERGENCY_NUMBER} for life-threatening emergencies.
 """
 
 MULTI_PART_RULE = f"""
@@ -452,7 +454,7 @@ def _multi_part_fallback(q: str):
     if any(w in ql for w in ["where", "address", "location"]):
         parts.append(f"our address is {CLINIC_ADDRESS}")
     if any(w in ql for w in ["hours", "open", "time"]):
-        parts.append("we are open Monday to Friday 8:30 am to 5:30 pm (late opening Wednesdays)")
+        parts.append(f"our opening hours are {OPENING_HOURS_SUMMARY}")
 
     if len(parts) >= 2:
         if len(parts) == 2:
@@ -487,7 +489,7 @@ def check_fast_path(question: str):
     # 1. Emergency Check
     if any(w in q for w in EMERGENCY_KEYWORDS):
         if not any(w in q for w in EMERGENCY_EXCLUDE):
-            return f"This sounds like a dental emergency. If you have trouble swallowing, breathing, severe swelling, or a knocked-out tooth, call 999 or go to A&E immediately. Otherwise, call the clinic at {CLINIC_PHONE}."
+            return EMERGENCY_CHAT_REPLY
 
     # Callback intent check
     is_callback = any(re.search(r'\b' + re.escape(p) + r'\b', q) for p in CALLBACK_PHRASES) or bool(re.search(r'\b(call\s*back|call\s+me(\s+back)?|request\s+a\s+call\s*back|speak\s+to\s+someone|leave\s+(my\s+)?details)\b', q))
@@ -571,7 +573,7 @@ def check_fast_path(question: str):
         if "location" in intents:
             return f"Our clinic is located at {CLINIC_ADDRESS}. You can call us on {CLINIC_PHONE} or email us at {CLINIC_EMAIL}."
         if "hours_weekday" in intents:
-            return f"You can call us on {CLINIC_PHONE} or email us at {CLINIC_EMAIL}. We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening available on Wednesdays."
+            return f"You can call us on {CLINIC_PHONE} or email us at {CLINIC_EMAIL}. Our opening hours: {OPENING_HOURS_SUMMARY}"
         return f"You can call us on {CLINIC_PHONE} or email us at {CLINIC_EMAIL}."
 
     if "location" in intents and "phone" in intents:
@@ -581,25 +583,22 @@ def check_fast_path(question: str):
         return f"Our clinic is located at {CLINIC_ADDRESS}, and you can email us at {CLINIC_EMAIL}."
 
     if "location" in intents and "hours_weekday" in intents:
-        return f"Our clinic is located at {CLINIC_ADDRESS}. We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening on Wednesdays."
+        return f"Our clinic is located at {CLINIC_ADDRESS}. Our opening hours: {OPENING_HOURS_SUMMARY}"
 
     if "phone" in intents and "hours_weekday" in intents:
-        return f"You can call us on {CLINIC_PHONE}. We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening on Wednesdays."
+        return f"You can call us on {CLINIC_PHONE}. Our opening hours: {OPENING_HOURS_SUMMARY}"
 
     if "email" in intents and "hours_weekday" in intents:
-        return f"You can email us at {CLINIC_EMAIL}. We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening on Wednesdays."
+        return f"You can email us at {CLINIC_EMAIL}. Our opening hours: {OPENING_HOURS_SUMMARY}"
 
     # Combinations with Pricing
     _broad_prices_block = (
-        "Our popular treatment prices include:\n"
-        "- Dental Check-up: £80\n"
-        "- Invisalign: £1,900 – £6,250\n"
-        "- Dental Implant and Crown: £3,400\n"
-        "- Home Whitening Kit: £460\n"
-        "- In-Office Laser Whitening: £630"
+        f"Our popular treatment prices include:\n{POPULAR_PRICES_LIST_TEXT}"
+        if POPULAR_PRICES_LIST_TEXT
+        else f"Please contact us on {CLINIC_PHONE} for pricing details."
     )
     if "broad_pricing" in intents and "hours_weekday" in intents:
-        return f"We are open Monday to Friday from 8:30 am to 5:30 pm, with late opening on Wednesdays.\n\n{_broad_prices_block}"
+        return f"Our opening hours: {OPENING_HOURS_SUMMARY}\n\n{_broad_prices_block}"
 
     if "broad_pricing" in intents and "location" in intents:
         return f"Our clinic is located at {CLINIC_ADDRESS}.\n\n{_broad_prices_block}"
@@ -612,13 +611,13 @@ def check_fast_path(question: str):
 
     # Combinations with Emergency
     if "emergency_info" in intents and "phone" in intents:
-        return f"If this is a dental emergency, call the clinic immediately at {CLINIC_PHONE}. If you have trouble swallowing, breathing, or severe swelling, please call 999 or go to A&E immediately."
+        return f"If this is a dental emergency, call the clinic immediately at {CLINIC_PHONE}. If you have trouble swallowing, breathing, or severe swelling, please call {EMERGENCY_NUMBER} or go to A&E immediately."
 
     if "emergency_info" in intents and "location" in intents:
-        return f"Our clinic is located at {CLINIC_ADDRESS}. For emergencies, call the clinic at {CLINIC_PHONE} or call 999 immediately if severe."
+        return f"Our clinic is located at {CLINIC_ADDRESS}. For emergencies, call the clinic at {CLINIC_PHONE} or call {EMERGENCY_NUMBER} immediately if severe."
 
     if "emergency_info" in intents and "hours_weekday" in intents:
-        return f"We are open Monday to Friday 8:30 am to 5:30 pm. For out-of-hours emergencies, please call NHS 111. During clinic hours, call {CLINIC_PHONE} (or 999 if severe)."
+        return f"Our opening hours: {OPENING_HOURS_SUMMARY} For out-of-hours emergencies, please call {URGENT_ADVICE_LABEL}. During clinic hours, call {CLINIC_PHONE} (or {EMERGENCY_NUMBER} if severe)."
 
     if "phone" in intents and "booking_link" in intents:
         return f"You can call us on {CLINIC_PHONE}. {BOOKING_RESPONSE}"

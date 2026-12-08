@@ -7,10 +7,15 @@ Comprehensive test script for New Max Tier:
 - Max dashboard API (login, leads, questions asked, content gaps, status update, CSV export)
 """
 import json
+import os
 import time
+from dotenv import load_dotenv
 from fastapi.testclient import TestClient
 from api import app
-from client_config import ADMIN_PASSWORD, AUTH_TOKEN
+
+load_dotenv()
+ADMIN_PASSWORD = (os.getenv("ADMIN_PASSWORD") or "").strip()
+AUTH_TOKEN = (os.getenv("AUTH_TOKEN") or "").strip()
 
 client = TestClient(app)
 

@@ -7,13 +7,14 @@ import os
 import html as html_module
 import httpx
 from dotenv import load_dotenv
+from client_config import EMAIL_COLORS, EMAIL_FROM_NAME
 
 load_dotenv()
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY")
 RESEND_URL = "https://api.resend.com/emails"
 FROM_ADDRESS = os.getenv("RESEND_FROM_ADDRESS", "onboarding@resend.dev")
-FROM_NAME = os.getenv("RESEND_FROM_NAME", "Bright Smile AI Assistant")
+FROM_NAME = os.getenv("RESEND_FROM_NAME") or EMAIL_FROM_NAME
 
 
 def _e(v) -> str:
@@ -71,13 +72,19 @@ def send_lead_alert(clinic_email, lead_data):
           </tr>
         """
 
+    header_bg = _e(EMAIL_COLORS.get("header_bg", "#1A1A1A"))
+    header_title = _e(EMAIL_COLORS.get("header_title", "#C0A060"))
+    header_subtitle = _e(EMAIL_COLORS.get("header_subtitle", "#888888"))
+    body_bg = _e(EMAIL_COLORS.get("body_bg", "#f4f4f4"))
+    card_bg = _e(EMAIL_COLORS.get("card_bg", "#ffffff"))
+
     html = f"""
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:0;background:#f4f4f4;">
-      <div style="background:#1A1A1A;padding:24px 20px;text-align:center;border-radius:12px 12px 0 0;">
-        <h2 style="color:#C0A060;margin:0;font-size:20px;font-weight:700;letter-spacing:0.3px;">New Patient Enquiry</h2>
-        <p style="color:#888;margin:6px 0 0;font-size:12px;">Captured via your AI Assistant</p>
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;padding:0;background:{body_bg};">
+      <div style="background:{header_bg};padding:24px 20px;text-align:center;border-radius:12px 12px 0 0;">
+        <h2 style="color:{header_title};margin:0;font-size:20px;font-weight:700;letter-spacing:0.3px;">New Patient Enquiry</h2>
+        <p style="color:{header_subtitle};margin:6px 0 0;font-size:12px;">Captured via your AI Assistant</p>
       </div>
-      <div style="background:#ffffff;padding:24px 20px;border-radius:0 0 12px 12px;border:1px solid #eaeaea;border-top:none;">
+      <div style="background:{card_bg};padding:24px 20px;border-radius:0 0 12px 12px;border:1px solid #eaeaea;border-top:none;">
         <table style="width:100%;border-collapse:collapse;font-size:14px;color:#333;">
           <tr>
             <td style="padding:10px 0;color:#888;width:120px;vertical-align:top;"><strong>Name</strong></td>

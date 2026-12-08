@@ -9,23 +9,44 @@
     let l = k_cfg.publicToken || "";
     const CONSENT_VERSION = "v2.0";
     const NOTICE_STORAGE_KEY = "ranfie_notice_v2_seen";
-    let i = "Bright Smile Dental";
+    let i = "Clinic Assistant";
     let a = ["Treatment Pricing", "Emergency Dentist", "Opening Hours"];
     let s = "Hi! Ask me about treatments, prices or opening hours.";
     let c = "#1A1A1A";
     let d = "#B8860B";
     let p = "#ffffff";
     let m = "#1f2937";
-    let g = "https://booking.brightsmileclinic.co.uk";
-    let clinicPhone = "020 7946 0321";
-    let clinicEmail = "hello@brightsmileclinic.co.uk";
+    let g = "";
+    let clinicPhone = "";
+    let clinicEmail = "";
+    let logoUrl = null;
+    let openDays = [1, 2, 3, 4, 5];
+    let openHour = 8;
+    let closeHour = 18;
+    let bubbleOpenText = "Got a question? Ask me 👋";
+    let bubbleClosedText = "We’re closed, but I can help now";
+    let preparedByLabel = "Prepared by RanFie";
+    let limitTitle = "You've reached today's chat limit.";
+    let limitSubtext = "If you need assistance in the meantime, our practice is available to help:";
+    let emergencyCfg = {
+        number: "999",
+        urgent_label: "NHS 111",
+        urgent_number: "111",
+        card_title: "⚠️ Dental Emergency",
+        card_text: "If you have trouble breathing or severe bleeding, call 999. For urgent dental advice, call NHS 111 or the clinic.",
+        form_title: "🚨 Need emergency dental care?",
+        form_text: "Please call the clinic directly or call NHS 111 for urgent advice:",
+        form_note: "Call 999 only for life-threatening problems like trouble breathing or heavy bleeding.",
+        consent_text: "Emergency? Call 999.",
+        footer_text: "Emergency? 999"
+    };
     new URLSearchParams(window.location.search).get("demo");
     let h = k_cfg.privacyUrl || "https://ranfie.com/privacy";
     let u = "Direct";
     const b = new URLSearchParams(window.location.search);
     b.get("utm_source") ? u = b.get("utm_source") : b.get("source") ? u = b.get("source") : document.referrer && (u = document.referrer.includes("google") ? "Google Organic" : document.referrer.includes("facebook") ? "Facebook" : "Referral");
-    const f = k_cfg.sessionLimit || 100;
-    const x = k_cfg.dailyLimit || 100;
+    let f = k_cfg.sessionLimit || 100;
+    let x = k_cfg.dailyLimit || 100;
     let _limitUnlockTimer = null;
     let v = 0;
     let w = [];
@@ -60,11 +81,21 @@
     }
 
     function A() {
-        return `<div style="width:24px; height:24px; background:${d}; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:12px; font-weight:bold; flex-shrink:0; box-shadow: 0 2px 10px rgba(184,134,11,0.3);">${H(i.charAt(0))}</div>`
+        const inner = logoUrl
+            ? `<img src="${j(logoUrl)}" alt="${H(i)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
+            : H(i.charAt(0));
+        return `<div style="width:24px; height:24px; background:${d}; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:12px; font-weight:bold; flex-shrink:0; overflow:hidden; box-shadow: 0 2px 10px rgba(184,134,11,0.3);">${inner}</div>`
+    }
+    function renderHeaderLogo() {
+        if (logoUrl) {
+            return `<img src="${j(logoUrl)}" alt="${H(i)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+        }
+        return H(i.charAt(0));
     }
     let F = A();
     const P = document.createElement("style");
-    P.innerHTML = `\n        #lr-widget-container * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: normal; word-spacing: normal; -webkit-tap-highlight-color: transparent; outline: none; }\n        #lr-chat-btn { position: fixed; bottom: 24px; right: 24px; height: 48px; width: 114px; padding: 0 18px 0 14px; background: ${c}; border-radius: 9999px; border: 1.5px solid ${d}; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); display: inline-flex; align-items: center; gap: 9px; transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), padding 0.4s cubic-bezier(0.25, 1, 0.5, 1), gap 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, opacity 0.3s ease; z-index: 999999; color: ${d}; animation: lr-premium-glow 4s ease-in-out infinite; user-select: none; -webkit-user-select: none; outline: none; perspective: 600px; transform-style: preserve-3d; transform-origin: center right; }
+    function buildWidgetCss() {
+        return `\n        #lr-widget-container * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: normal; word-spacing: normal; -webkit-tap-highlight-color: transparent; outline: none; }\n        #lr-chat-btn { position: fixed; bottom: 24px; right: 24px; height: 48px; width: 114px; padding: 0 18px 0 14px; background: ${c}; border-radius: 9999px; border: 1.5px solid ${d}; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); display: inline-flex; align-items: center; gap: 9px; transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1), padding 0.4s cubic-bezier(0.25, 1, 0.5, 1), gap 0.4s cubic-bezier(0.25, 1, 0.5, 1), transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s ease, opacity 0.3s ease; z-index: 999999; color: ${d}; animation: lr-premium-glow 4s ease-in-out infinite; user-select: none; -webkit-user-select: none; outline: none; perspective: 600px; transform-style: preserve-3d; transform-origin: center right; }
         @keyframes lr-btn-morph-cycle {
             0% { transform: perspective(600px) rotateY(0deg) rotateX(0deg) translateY(0); box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 10px rgba(184,134,11,0.18); border-color: ${d}; width: 114px; padding: 0 18px 0 14px; gap: 9px; }
             8% { transform: perspective(600px) rotateY(-18deg) rotateX(5deg) translateY(-2.5px) scale(1.015); box-shadow: 0 16px 36px rgba(0,0,0,0.45), 0 0 22px rgba(184,134,11,0.4); border-color: rgba(184, 134, 11, 0.95); width: 114px; padding: 0 18px 0 14px; gap: 9px; }
@@ -159,19 +190,21 @@
             .lr-picker-close-btn:hover { opacity: 1; background: rgba(184,134,11, 0.15); }
             .lr-treatment-option { padding: 13px 16px !important; font-size: 14.5px !important; border-radius: 12px !important; }\n            .lr-branding { font-size: 9.5px; padding: 8px 12px max(26px, calc(env(safe-area-inset-bottom, 0px) + 14px)) 12px; white-space: nowrap; }\n            .lr-consent-screen { top: 64px; bottom: max(50px, calc(env(safe-area-inset-bottom, 0px) + 34px)); padding: 12px; }\n            .lr-consent-box { padding: 16px; border-radius: 16px; max-width: 100%; }\n            .lr-consent-title { font-size: 16px; margin-bottom: 8px; }\n            .lr-consent-badge { padding: 6px 10px; font-size: 12px; margin-bottom: 10px; }\n            .lr-consent-text { font-size: 13px; line-height: 1.45; margin-bottom: 12px; }\n            .lr-consent-btn { padding: 12px; font-size: 14.5px; margin-bottom: 6px; }\n            .lr-emergency-actions { gap: 6px; }\n            .lr-emergency-btn { padding: 8px 6px; }\n            .lr-em-btn-top { font-size: 11.5px; gap: 4px; }\n            .lr-em-btn-top svg { width: 13px; height: 13px; }\n            .lr-em-btn-sub { font-size: 10.5px; }\n            .lr-emergency-999-text { font-size: 10.5px; line-height: 1.4; }\n            #lr-speech-bubble { bottom: 21px; right: 136px; }\n            .lr-bubble-card { padding: 6px 8px 6px 12px; font-size: 12px; }\n            .lr-bubble-text { max-width: calc(100vw - 120px); }\n            .lr-bubble-close { width: 16px; height: 16px; margin-left: 2px; }\n            #lr-messages { -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }\n            #lr-chat-window button, #lr-chat-window a, #lr-input, .lr-step-input { touch-action: manipulation; }\n            #lr-chat-window.lr-kb-open { border-radius: 0 !important; }\n            #lr-chat-window.lr-kb-open #lr-quick-tools { display: none !important; }\n            #lr-chat-window.lr-kb-open .lr-branding { display: none !important; }\n            #lr-chat-window.lr-kb-open #lr-input-area { padding: 8px 12px 8px 12px !important; }\n            #lr-chat-window.lr-kb-open #lr-messages { padding-bottom: 16px !important; }\n        }\n\n        @media (prefers-reduced-motion: reduce) {\n            #lr-chat-window {\n                transition: opacity 0.3s ease, visibility 0.3s ease !important;\n                transform: none !important;\n            }\n            #lr-chat-window:not(.lr-open) {\n                opacity: 0;\n                visibility: hidden;\n            }\n            #lr-chat-window.lr-open {\n                opacity: 1;\n                visibility: visible;\n            }\n            #lr-backdrop {\n                transition: opacity 0.3s ease, visibility 0.3s ease !important;\n            }\n            #lr-input.lr-input-glow {\n                animation: none !important;\n                box-shadow: 0 0 0 2px rgba(184,134,11, 0.45), 0 0 10px rgba(184,134,11, 0.25) !important;\n            }\n            #lr-input::placeholder {\n                transition: none !important;\n            }\n            #lr-chat-btn { animation: none !important; box-shadow: 0 8px 32px rgba(0,0,0,0.35), 0 0 14px rgba(184,134,11,0.25) !important; transform: none !important; transition: none !important; }\n            #lr-chat-btn.lr-anim-flip-morph, #lr-chat-btn.lr-anim-flip-morph .lr-btn-label { animation: none !important; }
             .lr-btn-shine { animation: none !important; opacity: 0 !important; display: none !important; }\n            .lr-btn-label { opacity: 1 !important; max-width: none !important; transform: none !important; }\n            #lr-speech-bubble { animation: none !important; transition: opacity 0.3s ease !important; }\n            #lr-speech-bubble.lr-bubble-fadeout { transition: opacity 0.3s ease !important; transform: none !important; }\n            #btn-leave-details.lr-details-prompt { animation: none !important; box-shadow: 0 0 0 2px rgba(184,134,11, 0.45) !important; border-color: rgba(184,134,11, 0.75) !important; }\n            .lr-quick-tool-btn { transition: none !important; }\n        }\n    `;
+    }
+    P.innerHTML = buildWidgetCss();
     document.head.appendChild(P);
 
     function D() {
         const e = new Date;
         const t = e.getDay();
         const n = e.getHours();
-        if (t === 0 || t === 6) return false;
-        if (n < 8 || n >= 18) return false;
+        if (!openDays.includes(t)) return false;
+        if (n < openHour || n >= closeHour) return false;
         return true
     }
     const q = document.createElement("div");
     q.id = "lr-widget-container";
-    q.innerHTML = `\n        <div id="lr-backdrop"></div>\n        <button id="lr-chat-btn" aria-label="Open Chat"><span class="lr-btn-shine" aria-hidden="true"></span><div class="lr-btn-icon-wrap">${T}<div class="lr-btn-status-dot ${D()?'lr-online':'lr-offline'}" id="lr-btn-dot"></div></div><span class="lr-btn-label">Ask us</span></button>\n        <div id="lr-speech-bubble" class="lr-speech-bubble" style="display:none;" role="status">\n            <div class="lr-bubble-card">\n                <span class="lr-bubble-text" id="lr-bubble-text"></span>\n                <button type="button" id="lr-bubble-close" class="lr-bubble-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>\n            </div>\n        </div>\n        <div id="lr-chat-window">\n            <div id="lr-header">\n                <div class="lr-header-left">\n                    <div class="lr-logo">${i.charAt(0)}</div>\n                    <div class="lr-header-text">\n                        <span class="lr-header-title">${i}</span>\n                        <div class="lr-header-status">\n                            <div class="lr-status-dot"></div>\n                            <span class="lr-status-text">${D()?"Open now · Replies instantly":"Clinic closed · Assistant replies instantly"}</span>\n                        </div>\n                    </div>\n                </div>\n                <div class="lr-header-actions">\n                    <button id="lr-theme-toggle" title="Toggle Theme"></button>\n                    <button id="lr-reset" title="Start again">${I}</button>\n                    <button id="lr-close">${B}</button>\n                </div>\n            </div>\n            \n            \x3c!-- CONSENT SCREEN --\x3e\n            <div id="lr-consent-screen" class="lr-consent-screen">\n                <div class="lr-consent-box">\n                    <div class="lr-consent-title">Before we start</div>\n                    <div class="lr-consent-badge">Prepared by RanFie</div>\n                    <p class="lr-consent-text">AI assistant, not medical advice. Please don't share personal or health details. Emergency? Call 999. Chats are saved for up to 90 days and can be seen by practice staff.</p>\n                    <button id="lr-consent-btn" class="lr-consent-btn">Start chat</button>\n                    <div class="lr-consent-terms-wrap">\n                        <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-consent-link" id="lr-consent-privacy-link">Privacy Policy</a>\n                    </div>\n                </div>\n            </div>\n\n            <div id="lr-messages"></div>\n            <div class="lr-fade-bottom"></div>\n            <div id="lr-input-area">\n                <div id="lr-quick-tools">\n                    <button type="button" id="btn-leave-details" class="lr-quick-tool-btn" title="Leave your details" aria-label="Leave your details">${N}<span>Leave Details</span></button>\n                    <a href="${g}" target="_blank" rel="noopener noreferrer" id="btn-book-visit" class="lr-quick-tool-btn" title="Book Visit" aria-label="Book Visit">${_}<span>Book Visit</span></a>\n                </div>\n                <div class="lr-input-row">\n                    <textarea id="lr-input" placeholder="Ask a question..." rows="1"></textarea>\n                    <button id="lr-send" aria-label="Send">${C}</button>\n                </div>\n            </div>\n            <div class="lr-branding"><span class="lr-warning-text">AI assistant · Confirm prices with clinic · Emergency? 999</span></div>\n            <div id="lr-confirm-modal" class="lr-modal-overlay">\n                <div class="lr-modal-card">\n                    <div class="lr-modal-title">Start over?</div>\n                    <div class="lr-modal-text">This clears the chat from this browser tab only.</div>\n                    <div class="lr-modal-actions">\n                        <button id="lr-confirm-cancel" class="lr-modal-btn lr-modal-btn-cancel">Cancel</button>\n                        <button id="lr-confirm-yes" class="lr-modal-btn lr-modal-btn-confirm">Yes, start over</button>\n                    </div>\n                </div>\n            </div>\n        </div>\n    `;
+    q.innerHTML = `\n        <div id="lr-backdrop"></div>\n        <button id="lr-chat-btn" aria-label="Open Chat"><span class="lr-btn-shine" aria-hidden="true"></span><div class="lr-btn-icon-wrap">${T}<div class="lr-btn-status-dot ${D()?'lr-online':'lr-offline'}" id="lr-btn-dot"></div></div><span class="lr-btn-label">Ask us</span></button>\n        <div id="lr-speech-bubble" class="lr-speech-bubble" style="display:none;" role="status">\n            <div class="lr-bubble-card">\n                <span class="lr-bubble-text" id="lr-bubble-text"></span>\n                <button type="button" id="lr-bubble-close" class="lr-bubble-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>\n            </div>\n        </div>\n        <div id="lr-chat-window">\n            <div id="lr-header">\n                <div class="lr-header-left">\n                    <div class="lr-logo">${renderHeaderLogo()}</div>\n                    <div class="lr-header-text">\n                        <span class="lr-header-title">${i}</span>\n                        <div class="lr-header-status">\n                            <div class="lr-status-dot"></div>\n                            <span class="lr-status-text">${D()?"Open now · Replies instantly":"Clinic closed · Assistant replies instantly"}</span>\n                        </div>\n                    </div>\n                </div>\n                <div class="lr-header-actions">\n                    <button id="lr-theme-toggle" title="Toggle Theme"></button>\n                    <button id="lr-reset" title="Start again">${I}</button>\n                    <button id="lr-close">${B}</button>\n                </div>\n            </div>\n            \n            \x3c!-- CONSENT SCREEN --\x3e\n            <div id="lr-consent-screen" class="lr-consent-screen">\n                <div class="lr-consent-box">\n                    <div class="lr-consent-title">Before we start</div>\n                    <div class="lr-consent-badge" id="lr-consent-badge">${H(preparedByLabel)}</div>\n                    <p class="lr-consent-text" id="lr-consent-text">AI assistant, not medical advice. Please don't share personal or health details. ${H(emergencyCfg.consent_text)} Chats are saved for up to 90 days and can be seen by practice staff.</p>\n                    <button id="lr-consent-btn" class="lr-consent-btn">Start chat</button>\n                    <div class="lr-consent-terms-wrap">\n                        <a href="${j(h)}" target="_blank" rel="noopener noreferrer" class="lr-consent-link" id="lr-consent-privacy-link">Privacy Policy</a>\n                    </div>\n                </div>\n            </div>\n\n            <div id="lr-messages"></div>\n            <div class="lr-fade-bottom"></div>\n            <div id="lr-input-area">\n                <div id="lr-quick-tools">\n                    <button type="button" id="btn-leave-details" class="lr-quick-tool-btn" title="Leave your details" aria-label="Leave your details">${N}<span>Leave Details</span></button>\n                    <a href="${g}" target="_blank" rel="noopener noreferrer" id="btn-book-visit" class="lr-quick-tool-btn" title="Book Visit" aria-label="Book Visit">${_}<span>Book Visit</span></a>\n                </div>\n                <div class="lr-input-row">\n                    <textarea id="lr-input" placeholder="Ask a question..." rows="1"></textarea>\n                    <button id="lr-send" aria-label="Send">${C}</button>\n                </div>\n            </div>\n            <div class="lr-branding"><span class="lr-warning-text" id="lr-footer-warning">AI assistant · Confirm prices with clinic · ${H(emergencyCfg.footer_text)}</span></div>\n            <div id="lr-confirm-modal" class="lr-modal-overlay">\n                <div class="lr-modal-card">\n                    <div class="lr-modal-title">Start over?</div>\n                    <div class="lr-modal-text">This clears the chat from this browser tab only.</div>\n                    <div class="lr-modal-actions">\n                        <button id="lr-confirm-cancel" class="lr-modal-btn lr-modal-btn-cancel">Cancel</button>\n                        <button id="lr-confirm-yes" class="lr-modal-btn lr-modal-btn-confirm">Yes, start over</button>\n                    </div>\n                </div>\n            </div>\n        </div>\n    `;
     document.body.appendChild(q);
     const O = document.getElementById("lr-chat-btn");
     const W = document.getElementById("lr-chat-window");
@@ -247,7 +280,7 @@
                 sessionStorage.setItem("ranfie_bubble_shown", "1")
             } catch (e) {}
             const isClosed = !D();
-            _bblTxt.textContent = isClosed ? "We’re closed, but I can help now" : "Got a question? Ask me 👋";
+            _bblTxt.textContent = isClosed ? bubbleClosedText : bubbleOpenText;
             _bbl.style.display = "flex";
             _bblFadeT = setTimeout(() => {
                 _dismissBbl(false)
@@ -266,10 +299,53 @@
         }
         e.quick_actions && (a = e.quick_actions.filter(x => String(x).toLowerCase() !== "book appointment"));
         e.welcome_message && (s = e.welcome_message);
+        if (e.bubble_open_text) bubbleOpenText = e.bubble_open_text;
+        if (e.bubble_closed_text) bubbleClosedText = e.bubble_closed_text;
         if (e.clinic_phone) clinicPhone = e.clinic_phone;
         else if (e.locations && e.locations[0] && e.locations[0].phone) clinicPhone = e.locations[0].phone;
         if (e.clinic_email) clinicEmail = e.clinic_email;
         else if (e.locations && e.locations[0] && e.locations[0].email) clinicEmail = e.locations[0].email;
+        if (Array.isArray(e.lead_form_treatments) && e.lead_form_treatments.length > 0) {
+            ke_treatments = e.lead_form_treatments.map(t => ({ val: String(t), label: String(t) }));
+        }
+        if (e.hours) {
+            if (Array.isArray(e.hours.open_days)) openDays = e.hours.open_days;
+            if (typeof e.hours.open_hour === "number") openHour = e.hours.open_hour;
+            if (typeof e.hours.close_hour === "number") closeHour = e.hours.close_hour;
+            const isOpenNow = D();
+            const btnDot = document.getElementById("lr-btn-dot");
+            if (btnDot) {
+                btnDot.classList.toggle("lr-online", isOpenNow);
+                btnDot.classList.toggle("lr-offline", !isOpenNow);
+            }
+            const statusTextEl = document.querySelector(".lr-status-text");
+            if (statusTextEl) {
+                statusTextEl.textContent = isOpenNow ? "Open now · Replies instantly" : "Clinic closed · Assistant replies instantly";
+            }
+            const statusDot = document.querySelector(".lr-status-dot");
+            if (statusDot) {
+                statusDot.style.background = isOpenNow ? "#22c55e" : "#ef4444";
+                statusDot.style.boxShadow = isOpenNow ? "0 0 8px #22c55e" : "0 0 8px #ef4444";
+            }
+        }
+        if (e.limits) {
+            if (!k_cfg.sessionLimit && typeof e.limits.session_limit === "number") f = e.limits.session_limit;
+            if (!k_cfg.dailyLimit && typeof e.limits.daily_limit === "number") x = e.limits.daily_limit;
+            if (e.limits.limit_reached_title) limitTitle = e.limits.limit_reached_title;
+            if (e.limits.limit_reached_subtext) limitSubtext = e.limits.limit_reached_subtext;
+        }
+        if (e.emergency) {
+            emergencyCfg = Object.assign({}, emergencyCfg, e.emergency);
+            const cText = document.getElementById("lr-consent-text");
+            if (cText) cText.textContent = `AI assistant, not medical advice. Please don't share personal or health details. ${emergencyCfg.consent_text} Chats are saved for up to 90 days and can be seen by practice staff.`;
+            const fWarn = document.getElementById("lr-footer-warning");
+            if (fWarn) fWarn.textContent = `AI assistant · Confirm prices with clinic · ${emergencyCfg.footer_text}`;
+        }
+        if (e.portal && e.portal.prepared_by_label) {
+            preparedByLabel = e.portal.prepared_by_label;
+            const badgeEl = document.getElementById("lr-consent-badge");
+            if (badgeEl) badgeEl.textContent = preparedByLabel;
+        }
         if (e.privacy_policy_url && !k_cfg.privacyUrl) {
             h = e.privacy_policy_url;
             document.querySelectorAll("#lr-consent-privacy-link, .lr-privacy-link").forEach(el => {
@@ -277,10 +353,17 @@
             });
         }
         if (e.branding) {
+            const prevC = c, prevD = d;
             e.branding.primary_color && (c = e.branding.primary_color);
             e.branding.accent_color && (d = e.branding.accent_color);
             e.branding.background_color && (p = e.branding.background_color);
             e.branding.text_color && (m = e.branding.text_color);
+            if ("logo_url" in e.branding) logoUrl = e.branding.logo_url || null;
+            if (c !== prevC || d !== prevD) {
+                P.innerHTML = buildWidgetCss();
+            }
+            const hdrLogo = document.querySelector(".lr-logo");
+            if (hdrLogo) hdrLogo.innerHTML = renderHeaderLogo();
             if ("booking_url" in e.branding) { g = (e.branding.booking_url || "").trim(); }
             const _bv = document.getElementById("btn-book-visit");
             if (_bv) {
@@ -451,8 +534,8 @@
         const cleanPhone = clinicPhone.replace(/\s+/g, "");
 
         let html = `<div class="lr-msg-text">`;
-        html += `<p style="margin: 0 0 8px 0; font-weight: 500; line-height: 1.5;">You've reached today's chat limit. Please try again after <strong>${H(resetInfo.timeStr)}</strong> (in ${H(resetInfo.timeLeft)}).</p>`;
-        html += `<p style="margin: 0 0 10px 0; font-size: 13px; opacity: 0.9; line-height: 1.4;">If you need assistance in the meantime, our practice is available to help:</p>`;
+        html += `<p style="margin: 0 0 8px 0; font-weight: 500; line-height: 1.5;">${H(limitTitle)} Please try again after <strong>${H(resetInfo.timeStr)}</strong> (in ${H(resetInfo.timeLeft)}).</p>`;
+        html += `<p style="margin: 0 0 10px 0; font-size: 13px; opacity: 0.9; line-height: 1.4;">${H(limitSubtext)}</p>`;
         html += `<div class="lr-contact-actions" style="margin-top: 8px;">`;
         html += `<a href="${j("tel:" + cleanPhone)}" class="lr-contact-btn">📞 Call Clinic</a>`;
         html += `<a href="${j("mailto:" + clinicEmail)}" class="lr-contact-btn">✉️ Email Clinic</a>`;
@@ -485,7 +568,7 @@
 
         const resetInfo = formatResetTime(resetAt);
         const timeNow = pe();
-        const limitNoticeText = `You've reached today's chat limit. Please try again after ${resetInfo.timeStr} (in ${resetInfo.timeLeft}). If you need assistance in the meantime, our practice is available to help:`;
+        const limitNoticeText = `${limitTitle} Please try again after ${resetInfo.timeStr} (in ${resetInfo.timeLeft}). ${limitSubtext}`;
 
         w.push({
             role: "assistant",
@@ -1603,7 +1686,7 @@
             const o = e.toLowerCase();
             const l = /price|cost|how much|fee|invisalign|whitening|implant|braces|veneer|check-up|checkup|hygiene|root canal|filling|crown|bridge/i.test(o);
             !l || n.includes("I don't have that information") || $ || g.emergency || g.booking_intent || (r = true);
-            if (g.emergency) c.innerHTML = `<div class="lr-msg-text" style="margin-bottom: 12px;">${me(n)}</div>\n                    <div class="lr-emergency-card">\n                        <div class="lr-emergency-title">⚠️ Dental Emergency</div>\n                        <div class="lr-emergency-text">If you have trouble breathing or severe bleeding, call 999. For urgent dental advice, call NHS 111 or the clinic.</div>\n                        <div class="lr-emergency-buttons">\n                            <a href="tel:999" class="lr-emergency-btn lr-btn-999">Call 999</a>\n                            <a href="tel:111" class="lr-emergency-btn lr-btn-111">Call NHS 111</a>\n                            <a href="${j("tel:" + clinicPhone.replace(/\s+/g, ""))}" class="lr-emergency-btn lr-btn-clinic">Call Clinic</a>\n                        </div>\n                    </div>`;
+            if (g.emergency) c.innerHTML = `<div class="lr-msg-text" style="margin-bottom: 12px;">${me(n)}</div>\n                    <div class="lr-emergency-card">\n                        <div class="lr-emergency-title">${H(emergencyCfg.card_title)}</div>\n                        <div class="lr-emergency-text">${H(emergencyCfg.card_text)}</div>\n                        <div class="lr-emergency-buttons">\n                            <a href="tel:${H(emergencyCfg.number)}" class="lr-emergency-btn lr-btn-999">Call ${H(emergencyCfg.number)}</a>\n                            <a href="tel:${H(emergencyCfg.urgent_number)}" class="lr-emergency-btn lr-btn-111">Call ${H(emergencyCfg.urgent_label)}</a>\n                            <a href="${j("tel:" + clinicPhone.replace(/\s+/g, ""))}" class="lr-emergency-btn lr-btn-clinic">Call Clinic</a>\n                        </div>\n                    </div>`;
             else {
                 c.innerHTML = he("bot", n, t, m, r);
                 n.includes("|") && c.classList.add("lr-has-table")
@@ -1810,7 +1893,7 @@
         });
         toggleContactInput(m);
     };
-    const ke_treatments = [
+    let ke_treatments = [
         { val: "Invisalign", label: "Invisalign" },
         { val: "Whitening", label: "Teeth Whitening" },
         { val: "Veneers", label: "Veneers" },
@@ -1990,7 +2073,7 @@
                     <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='Next few weeks'?'is-selected':''}" data-val="Next few weeks" onclick="selectTimeframe('Next few weeks')"><span class="lr-dot-green"></span> Next few weeks</button>
                     <button type="button" class="lr-choice-chip lr-timeframe-chip ${Se.urgency==='Just researching'?'is-selected':''}" data-val="Just researching" onclick="selectTimeframe('Just researching')"><span class="lr-dot-grey"></span> Just researching</button>
                 </div>
-                <div id="lr-emergency-box" class="lr-emergency-box" style="display:${Se.urgency==='Emergency'?'block':'none'};"><div style="font-size:12.5px; font-weight:700; color:#ef4444; margin-bottom:4px;">🚨 Need emergency dental care?</div><div style="font-size:12px; line-height:1.4; opacity:0.85; margin-bottom:8px;">Please call the clinic directly or call NHS 111 for urgent advice:</div><div class="lr-emergency-actions"><a href="tel:${clinicPhone.replace(/\s+/g,'')}" class="lr-emergency-btn lr-emergency-call-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call Clinic</span></span><span class="lr-em-btn-sub">${clinicPhone}</span></a><a href="tel:111" class="lr-emergency-btn lr-emergency-nhs-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>NHS 111</span></span><span class="lr-em-btn-sub">Urgent Advice</span></a></div><div class="lr-emergency-999-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lr-emergency-999-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>Call 999 only for life-threatening problems like trouble breathing or heavy bleeding.</span></div></div>
+                <div id="lr-emergency-box" class="lr-emergency-box" style="display:${Se.urgency==='Emergency'?'block':'none'};"><div style="font-size:12.5px; font-weight:700; color:#ef4444; margin-bottom:4px;">${H(emergencyCfg.form_title)}</div><div style="font-size:12px; line-height:1.4; opacity:0.85; margin-bottom:8px;">${H(emergencyCfg.form_text)}</div><div class="lr-emergency-actions"><a href="tel:${H(clinicPhone.replace(/\s+/g,''))}" class="lr-emergency-btn lr-emergency-call-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Call Clinic</span></span><span class="lr-em-btn-sub">${H(clinicPhone)}</span></a><a href="tel:${H(emergencyCfg.urgent_number)}" class="lr-emergency-btn lr-emergency-nhs-btn" style="text-decoration:none;"><span class="lr-em-btn-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>${H(emergencyCfg.urgent_label)}</span></span><span class="lr-em-btn-sub">Urgent Advice</span></a></div><div class="lr-emergency-999-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="lr-emergency-999-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>${H(emergencyCfg.form_note)}</span></div></div>
                 <div class="lr-step-actions">
                     <button class="lr-step-btn lr-btn-next" onclick="submitNextStep()">Next</button>
                     <button class="lr-step-btn lr-btn-skip" onclick="cancelLeadFlow()">Cancel</button>

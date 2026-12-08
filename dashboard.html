@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'">
-    <title>RanFie - Clinic Lead Portal</title>
+    <title>Clinic Lead Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1803,7 +1803,7 @@
                 <circle cx="12" cy="16" r="1.5"></circle>
             </svg>
         </div>
-        <h1 id="login-clinic-name">Bright Smile Dental</h1>
+        <h1 id="login-clinic-name">Clinic Portal</h1>
         <p class="subtitle">Clinic Lead &amp; Patient Management</p>
         
         <form onsubmit="event.preventDefault(); doLogin();">
@@ -1832,7 +1832,7 @@
                     </svg>
                 </div>
                 <h1>
-                    <span id="topbar-clinic-name">Bright Smile Dental</span>
+                    <span id="topbar-clinic-name">Clinic Portal</span>
                     <span class="portal-tag">Leads Portal</span>
                 </h1>
             </div>
@@ -2142,7 +2142,9 @@
     let allEvents = [];
     let currentFilter = "all"; // "all" | "new" | "contacted" | "booked" | "hot"
     let expandedNotes = new Set();
-    let clinicName = "Bright Smile Dental";
+    let clinicName = "Clinic Portal";
+    let portalBrandName = "RanFie";
+    let supportEmail = "support@ranfie.com";
     let activeMaxTab = "missing";
 
     // ── THEME MANAGEMENT: DASHBOARD-SPECIFIC ──
@@ -2415,6 +2417,20 @@
             const res = await fetch("/config");
             if (res.ok) {
                 const cfg = await res.json();
+                if (cfg.portal) {
+                    if (cfg.portal.brand_name) portalBrandName = cfg.portal.brand_name;
+                    if (cfg.portal.support_email) supportEmail = cfg.portal.support_email;
+                }
+                if (cfg.branding) {
+                    if (cfg.branding.accent_color) {
+                        document.documentElement.style.setProperty("--gold-500", cfg.branding.accent_color);
+                        document.documentElement.style.setProperty("--gold-600", cfg.branding.accent_color);
+                        document.documentElement.style.setProperty("--gold-400", cfg.branding.accent_color);
+                    }
+                    if (cfg.branding.primary_color) {
+                        document.documentElement.style.setProperty("--topbar-bg", cfg.branding.primary_color);
+                    }
+                }
                 if (cfg.client_name) {
                     clinicName = cfg.client_name;
                     document.title = clinicName + " - Clinic Lead Portal";
@@ -2426,7 +2442,7 @@
                     const emailBtn = document.getElementById("email-ranfie-btn");
                     const emailMissingBtn = document.getElementById("email-ranfie-missing-btn");
                     const mobileEmailBtn = document.getElementById("mobile-email-ranfie-btn");
-                    const mailtoHref = `mailto:support@ranfie.com?subject=Information%20Update%20Request%20-%20${encodeURIComponent(clinicName)}&body=Hi%20RanFie%20Team%2C%0A%0APlease%20update%20the%20following%20details%20for%20${encodeURIComponent(clinicName)}%3A%0A%0A-%20`;
+                    const mailtoHref = `mailto:${supportEmail}?subject=Information%20Update%20Request%20-%20${encodeURIComponent(clinicName)}&body=Hi%20${encodeURIComponent(portalBrandName)}%20Team%2C%0A%0APlease%20update%20the%20following%20details%20for%20${encodeURIComponent(clinicName)}%3A%0A%0A-%20`;
                     if (emailBtn) emailBtn.href = mailtoHref;
                     if (emailMissingBtn) emailMissingBtn.href = mailtoHref;
                     if (mobileEmailBtn) mobileEmailBtn.href = mailtoHref;
@@ -3034,7 +3050,7 @@
         container.innerHTML = gapEvents.map(ev => {
             const q = escapeHtml(ev.query || "");
             const emailSubject = encodeURIComponent(`Add Website Info for ${clinicName}: ${ev.query || ""}`);
-            const emailBody = encodeURIComponent(`Hi RanFie,\n\nA patient asked this on our website, but the assistant didn't have the answer:\n\n"${ev.query || ""}"\n\nPlease add this information to our website assistant:\n\n[Write answer or pricing here]`);
+            const emailBody = encodeURIComponent(`Hi ${portalBrandName},\n\nA patient asked this on our website, but the assistant didn't have the answer:\n\n"${ev.query || ""}"\n\nPlease add this information to our website assistant:\n\n[Write answer or pricing here]`);
 
             return `
                 <div class="qa-item-card">
@@ -3042,8 +3058,8 @@
                         <div class="qa-item-q">&ldquo;${q}&rdquo;</div>
                         <div class="qa-item-time">${formatRelativeTime(ev.time)}</div>
                     </div>
-                    <a href="mailto:support@ranfie.com?subject=${emailSubject}&body=${emailBody}" class="btn-add-info">
-                        <span>Tell RanFie to add this</span>
+                    <a href="mailto:${supportEmail}?subject=${emailSubject}&body=${emailBody}" class="btn-add-info">
+                        <span>Tell ${escapeHtml(portalBrandName)} to add this</span>
                         <span>&rarr;</span>
                     </a>
                 </div>

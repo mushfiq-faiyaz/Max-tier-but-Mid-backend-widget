@@ -23,13 +23,23 @@ from dotenv import load_dotenv
 
 # Import config variables
 from client_config import (
-    CLIENT_NAME, CLINIC_ID, CLINIC_PHONE, CLINIC_EMAIL, CLINIC_ADDRESS,
+    CLIENT_NAME, CLINIC_ID, LOGO_URL, CLINIC_PHONE, CLINIC_EMAIL, CLINIC_ADDRESS,
     BOOKING_URL, PRIVACY_POLICY_URL, QUICK_ACTIONS, WELCOME_MESSAGE, INSTANT_ANSWERS,
-    LEAD_FORM_TREATMENTS, WIDGET_COLORS, WIDGET_PUBLIC_TOKEN
+    LEAD_FORM_TREATMENTS, WIDGET_COLORS,
+    OPEN_DAYS, OPEN_HOUR, CLOSE_HOUR,
+    EMERGENCY_NUMBER, URGENT_ADVICE_LABEL, URGENT_ADVICE_NUMBER,
+    EMERGENCY_CARD_TITLE, EMERGENCY_CARD_TEXT, EMERGENCY_FORM_TITLE,
+    EMERGENCY_FORM_TEXT, EMERGENCY_FORM_NOTE, CONSENT_EMERGENCY_TEXT, FOOTER_EMERGENCY_TEXT,
+    BUBBLE_OPEN_TEXT, BUBBLE_CLOSED_TEXT,
+    SESSION_MESSAGE_LIMIT, DAILY_MESSAGE_LIMIT, LIMIT_REACHED_TITLE, LIMIT_REACHED_SUBTEXT,
+    RATE_LIMIT_CHAT_PER_MIN, RATE_LIMIT_LEAD_PER_MIN,
+    PREVIEW_TAGLINE, PREVIEW_HIGHLIGHTS,
+    PREPARED_BY_LABEL, PORTAL_BRAND_NAME, SUPPORT_EMAIL,
 )
 
 load_dotenv()
 LEAD_NOTIFY_EMAIL = os.getenv("LEAD_NOTIFY_EMAIL", CLINIC_EMAIL)
+WIDGET_PUBLIC_TOKEN = (os.getenv("WIDGET_PUBLIC_TOKEN") or "").strip()
 
 limiter = Limiter(key_func=get_client_ip)
 
@@ -162,18 +172,52 @@ def get_config(request: Request):
         "clinic_address": CLINIC_ADDRESS,
         "quick_actions": QUICK_ACTIONS,
         "welcome_message": WELCOME_MESSAGE,
+        "bubble_open_text": BUBBLE_OPEN_TEXT,
+        "bubble_closed_text": BUBBLE_CLOSED_TEXT,
         "instant_answers": INSTANT_ANSWERS,
         "lead_form_treatments": LEAD_FORM_TREATMENTS,
         "booking_url": BOOKING_URL or "",
         "privacy_policy_url": PRIVACY_POLICY_URL,
         "widget_token": WIDGET_PUBLIC_TOKEN,
+        "hours": {
+            "open_days": OPEN_DAYS,
+            "open_hour": OPEN_HOUR,
+            "close_hour": CLOSE_HOUR,
+        },
+        "limits": {
+            "session_limit": SESSION_MESSAGE_LIMIT,
+            "daily_limit": DAILY_MESSAGE_LIMIT,
+            "limit_reached_title": LIMIT_REACHED_TITLE,
+            "limit_reached_subtext": LIMIT_REACHED_SUBTEXT,
+        },
+        "emergency": {
+            "number": EMERGENCY_NUMBER,
+            "urgent_label": URGENT_ADVICE_LABEL,
+            "urgent_number": URGENT_ADVICE_NUMBER,
+            "card_title": EMERGENCY_CARD_TITLE,
+            "card_text": EMERGENCY_CARD_TEXT,
+            "form_title": EMERGENCY_FORM_TITLE,
+            "form_text": EMERGENCY_FORM_TEXT,
+            "form_note": EMERGENCY_FORM_NOTE,
+            "consent_text": CONSENT_EMERGENCY_TEXT,
+            "footer_text": FOOTER_EMERGENCY_TEXT,
+        },
+        "portal": {
+            "prepared_by_label": PREPARED_BY_LABEL,
+            "brand_name": PORTAL_BRAND_NAME,
+            "support_email": SUPPORT_EMAIL,
+        },
+        "preview": {
+            "tagline": PREVIEW_TAGLINE,
+            "highlights": PREVIEW_HIGHLIGHTS,
+        },
         "branding": {
             "primary_color": WIDGET_COLORS.get("primary", "#1A1A1A"),
             "accent_color": WIDGET_COLORS.get("accent", "#C0A060"),
             "background_color": WIDGET_COLORS.get("background", "#ffffff"),
             "text_color": WIDGET_COLORS.get("text", "#1f2937"),
             "booking_url": BOOKING_URL or "",
-            "logo_url": None
+            "logo_url": LOGO_URL,
         },
         "locations": [{
             "name": CLIENT_NAME,
@@ -218,7 +262,7 @@ def health():
 
 
 @app.post("/chat")
-@limiter.limit("60/minute")
+@limiter.limit(RATE_LIMIT_CHAT_PER_MIN)
 def chat(request: Request, req: ChatRequest):
     _verify_widget_access(request, require_token=True)
     try:
@@ -240,7 +284,7 @@ def chat(request: Request, req: ChatRequest):
 
 
 @app.post("/chat/stream")
-@limiter.limit("60/minute")
+@limiter.limit(RATE_LIMIT_CHAT_PER_MIN)
 def chat_stream(request: Request, req: ChatRequest):
     _verify_widget_access(request, require_token=True)
 
@@ -284,7 +328,7 @@ def chat_stream(request: Request, req: ChatRequest):
 
 
 @app.post("/lead")
-@limiter.limit("20/minute")
+@limiter.limit(RATE_LIMIT_LEAD_PER_MIN)
 def capture_lead(request: Request, req: LeadRequest, background_tasks: BackgroundTasks):
     _verify_widget_access(request, require_token=True)
     # 1. Check consent

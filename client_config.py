@@ -1,37 +1,150 @@
-# ==========================================
-# CLIENT CONFIGURATION
-# ==========================================
+# ==============================================================================
+# CLINIC SETTINGS FILE (EDIT THIS FILE ONLY FOR EACH NEW CLINIC)
+# ==============================================================================
+# Everything that changes from clinic to clinic lives here.
+# Keep secret keys, passwords, database links, and allowed website addresses
+# in your .env file (locally) and Render Environment Variables (live).
+# ==============================================================================
 
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# ------------------------------------------
-# CLINIC IDENTITY
-# ------------------------------------------
+
+# ==============================================================================
+# 1. CLINIC IDENTITY & CONTACT DETAILS
+# ==============================================================================
+# Short lowercase ID used to label this clinic's data in the database (no spaces).
 CLINIC_ID = "bright_smile_dental"
+
+# The clinic's display name shown in the chat widget, dashboard, emails, and preview page.
 CLIENT_NAME = "Bright Smile Dental"
+
+# Optional web link to the clinic's logo image (e.g. "https://example.com/logo.png").
+# Leave as None to show the first letter of the clinic name in a coloured circle.
+LOGO_URL = None
+
+# Main clinic phone number, email address, and street address.
 CLINIC_PHONE = "0161 234 5678"
 CLINIC_EMAIL = "hello@brightsmile.co.uk"
 CLINIC_ADDRESS = "42 King Street, Manchester M2 4LQ"
-BOOKING_URL = "https://booking.brightsmile.co.uk"
-PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "https://ranfie.com/privacy").strip() or "https://ranfie.com/privacy"
 
-# ------------------------------------------
-# WIDGET QUICK ACTIONS
-# ------------------------------------------
+
+# ==============================================================================
+# 2. BOOKING & PRIVACY LINKS
+# ==============================================================================
+# The clinic's online booking page. Leave as "" if they do not have one.
+BOOKING_URL = "https://booking.brightsmile.co.uk"
+
+# Link to the privacy policy shown on the chat consent screen.
+# (Can also be overridden with PRIVACY_POLICY_URL in .env / Render.)
+PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "https://ragbyranfie.vercel.app/privacy").strip() or "https://ragbyranfie.vercel.app/privacy"
+
+
+# ==============================================================================
+# 3. OPENING HOURS
+# ==============================================================================
+# Plain-English opening hours shown to patients and used by the AI assistant.
+OPENING_HOURS_SUMMARY = "Monday to Friday from 8:30 am to 5:30 pm (late opening available on Wednesdays). Closed Saturdays and Sundays."
+OPENING_HOURS_WEEKDAY = "Yes, we are open Monday to Friday from 8:30 am to 5:30 pm, with late opening available on Wednesdays."
+OPENING_HOURS_EVENING = "We close at 5:30 pm, so we are not open in the evening. However, we do have late opening available on Wednesdays."
+OPENING_HOURS_WEEKEND = "No, we are closed on Saturdays and Sundays. For out-of-hours emergencies, please call NHS 111."
+
+# Controls the green "Open now" / red "Clinic closed" dot in the chat widget header.
+# Days use numbers: 0 = Sunday, 1 = Monday, 2 = Tuesday, 3 = Wednesday, 4 = Thursday, 5 = Friday, 6 = Saturday.
+OPEN_DAYS = [1, 2, 3, 4, 5]
+# Hours use the 24-hour clock (e.g. 8 = 8:00 am, 18 = 6:00 pm).
+OPEN_HOUR = 8
+CLOSE_HOUR = 18
+
+
+# ==============================================================================
+# 4. EMERGENCY WORDING & NUMBERS
+# ==============================================================================
+# Local emergency and urgent-advice phone numbers (UK defaults: 999 and NHS 111).
+EMERGENCY_NUMBER = "999"
+URGENT_ADVICE_LABEL = "NHS 111"
+URGENT_ADVICE_NUMBER = "111"
+
+# Short emergency reply used when a visitor asks about an emergency in chat.
+EMERGENCY_CHAT_REPLY = (
+    f"This sounds like a dental emergency. If you have trouble swallowing, breathing, "
+    f"severe swelling, or a knocked-out tooth, call {EMERGENCY_NUMBER} or go to A&E immediately. "
+    f"Otherwise, call the clinic at {CLINIC_PHONE}."
+)
+
+# Wording shown on the red emergency card inside the chat and lead form.
+EMERGENCY_CARD_TITLE = "⚠️ Dental Emergency"
+EMERGENCY_CARD_TEXT = f"If you have trouble breathing or severe bleeding, call {EMERGENCY_NUMBER}. For urgent dental advice, call {URGENT_ADVICE_LABEL} or the clinic."
+EMERGENCY_FORM_TITLE = "🚨 Need emergency dental care?"
+EMERGENCY_FORM_TEXT = f"Please call the clinic directly or call {URGENT_ADVICE_LABEL} for urgent advice:"
+EMERGENCY_FORM_NOTE = f"Call {EMERGENCY_NUMBER} only for life-threatening problems like trouble breathing or heavy bleeding."
+CONSENT_EMERGENCY_TEXT = f"Emergency? Call {EMERGENCY_NUMBER}."
+FOOTER_EMERGENCY_TEXT = f"Emergency? {EMERGENCY_NUMBER}"
+
+
+# ==============================================================================
+# 5. BRAND COLOURS (WIDGET, DASHBOARD & LEAD ALERT EMAILS)
+# ==============================================================================
+# Main colours used in the chat widget and clinic dashboard.
+WIDGET_COLORS = {
+    "primary": "#1A1A1A",      # Dark header / button background
+    "accent": "#C0A060",       # Gold accent colour for highlights and buttons
+    "background": "#ffffff",   # Light mode card background
+    "text": "#1f2937",         # Main body text colour
+}
+
+# Colours used in the lead notification emails sent to the clinic.
+EMAIL_COLORS = {
+    "header_bg": "#1A1A1A",       # Email top banner background
+    "header_title": "#C0A060",    # Email top banner heading colour
+    "header_subtitle": "#888888", # Email top banner subtitle colour
+    "body_bg": "#f4f4f4",         # Outer email background
+    "card_bg": "#ffffff",         # Inner white card background
+}
+
+# Sender display name on lead alert emails (can be overridden by RESEND_FROM_NAME in .env / Render).
+EMAIL_FROM_NAME = f"{CLIENT_NAME} AI Assistant"
+
+
+# ==============================================================================
+# 6. GREETING & QUICK BUTTONS
+# ==============================================================================
+# First welcome message shown when a visitor opens the chat.
+WELCOME_MESSAGE = "Hi! Ask me anything about our treatments, prices or opening hours."
+
+# Small speech bubble that pops up next to the chat button before it is opened.
+BUBBLE_OPEN_TEXT = "Got a question? Ask me 👋"
+BUBBLE_CLOSED_TEXT = "We’re closed, but I can help now"
+
+# The 3 quick-action starter buttons shown under the welcome message.
 QUICK_ACTIONS = [
     "Treatment Pricing",
     "Emergency Dentist",
-    "Opening Hours"
+    "Opening Hours",
 ]
 
-MAX_HISTORY_MESSAGES = 8
 
-# ------------------------------------------
-# LEAD CAPTURE FORM
-# ------------------------------------------
+# ==============================================================================
+# 7. POPULAR PRICES (INSTANT PRICE LIST)
+# ==============================================================================
+# Shown when a visitor asks a general question like "What are your prices?".
+POPULAR_PRICES_INTRO = "Here are some of our popular treatments:"
+POPULAR_PRICES = [
+    ("Dental Check-up", "£80"),
+    ("Invisalign", "£1,900 – £6,250"),
+    ("Dental Implant and Crown", "£3,400"),
+    ("Home Whitening Kit", "£460"),
+    ("In-Office Laser Whitening", "£630"),
+]
+POPULAR_PRICES_FOOTER = "Ask about any specific treatment for full pricing details."
+
+
+# ==============================================================================
+# 8. LEAD FORM TREATMENT OPTIONS
+# ==============================================================================
+# Treatments shown in the dropdown when a visitor leaves their details for a callback.
 LEAD_FORM_TREATMENTS = [
     "General Check-up",
     "Invisalign / Clear Aligners",
@@ -47,14 +160,66 @@ LEAD_FORM_TREATMENTS = [
     "Other",
 ]
 
-# ------------------------------------------
-# AUTH (secrets from .env — no built-in backup passwords)
-# ------------------------------------------
-ADMIN_PASSWORD = (os.getenv("ADMIN_PASSWORD") or "").strip()
-AUTH_TOKEN = (os.getenv("AUTH_TOKEN") or "").strip()
-DASHBOARD_SECRET = (os.getenv("DASHBOARD_SECRET") or "").strip()
-WIDGET_PUBLIC_TOKEN = (os.getenv("WIDGET_PUBLIC_TOKEN") or "").strip()
 
+# ==============================================================================
+# 9. MESSAGE LIMITS & LIMIT MESSAGE
+# ==============================================================================
+# Maximum messages a single visitor can send per browser session and per day.
+SESSION_MESSAGE_LIMIT = 100
+DAILY_MESSAGE_LIMIT = 100
+
+# How many recent chat messages the AI remembers in a conversation.
+MAX_HISTORY_MESSAGES = 8
+
+# Message shown in the chat when a visitor hits their daily chat limit.
+LIMIT_REACHED_TITLE = "You've reached today's chat limit."
+LIMIT_REACHED_SUBTEXT = "If you need assistance in the meantime, our practice is available to help:"
+
+# Server rate limits per IP address (protects against spam).
+RATE_LIMIT_CHAT_PER_MIN = "60/minute"
+RATE_LIMIT_LEAD_PER_MIN = "20/minute"
+
+
+# ==============================================================================
+# 10. PREVIEW / TEST PAGE TEXT (SHOWN AT /)
+# ==============================================================================
+# Subtitle and 4 highlight cards shown on the built-in preview page (test.html).
+PREVIEW_TAGLINE = (
+    "Premium dental care in Manchester. Try out the Max chat widget in the bottom right corner "
+    "with interactive booking, price cards, opening hours, emergency cards, and light/dark mode."
+)
+PREVIEW_HIGHLIGHTS = [
+    {
+        "title": "✨ Invisalign Aligners",
+        "text": "From £1900 with 0% interest-free monthly finance available.",
+    },
+    {
+        "title": "🦷 Dental Implants",
+        "text": "Permanent single and multi-tooth restorations by Dr James Whitford.",
+    },
+    {
+        "title": "⚡ Teeth Whitening",
+        "text": "In-clinic Philips Zoom laser whitening and take-home custom trays.",
+    },
+    {
+        "title": "🚨 Emergency Care",
+        "text": "Same-day relief for severe toothache, broken teeth, and swelling.",
+    },
+]
+
+
+# ==============================================================================
+# 11. AGENCY / PORTAL BRANDING (OPTIONAL)
+# ==============================================================================
+# Shown on the consent badge, dashboard title, and "Update Info" email buttons.
+PREPARED_BY_LABEL = "Prepared by RanFie"
+PORTAL_BRAND_NAME = "RanFie"
+SUPPORT_EMAIL = "support@ranfie.com"
+
+
+# ==============================================================================
+# BUILT AUTOMATICALLY FROM YOUR SETTINGS ABOVE (NO NEED TO EDIT BELOW)
+# ==============================================================================
 BOOKING_RESPONSE = (
     f"Here is the booking link: [Book online]({BOOKING_URL})"
     if BOOKING_URL and BOOKING_URL.strip()
@@ -67,9 +232,13 @@ BOOKING_RULE = (
     else "Ask the user to leave their details in the form so the clinic can book their visit."
 )
 
-# ------------------------------------------
-# INSTANT FAST-PATH ANSWERS
-# ------------------------------------------
+POPULAR_PRICES_LIST_TEXT = "\n".join(f"- {name}: {price}" for name, price in POPULAR_PRICES)
+BROAD_PRICING_RESPONSE = (
+    f"{POPULAR_PRICES_INTRO}\n{POPULAR_PRICES_LIST_TEXT}\n\n{POPULAR_PRICES_FOOTER}"
+    if POPULAR_PRICES
+    else f"Please ask about a specific treatment or contact us on {CLINIC_PHONE} for pricing details."
+)
+
 INSTANT_ANSWERS = {
     "location": {
         "keywords": ["where", "located", "address", "postcode", "situated", "find you"],
@@ -89,23 +258,23 @@ INSTANT_ANSWERS = {
     },
     "broad_pricing": {
         "keywords": ["treatment pricing", "price list", "all prices", "pricing"],
-        "response": "Here are some of our popular treatments:\n- Dental Check-up: £80\n- Invisalign: £1,900 – £6,250\n- Dental Implant and Crown: £3,400\n- Home Whitening Kit: £460\n- In-Office Laser Whitening: £630\n\nAsk about any specific treatment for full pricing details."
+        "response": BROAD_PRICING_RESPONSE
     },
     "emergency_info": {
         "keywords": ["emergency dentist", "emergency"],
-        "response": f"This sounds like a dental emergency. If you have trouble swallowing, breathing, severe swelling, or a knocked-out tooth, call 999 or go to A&E immediately. Otherwise, call the clinic at {CLINIC_PHONE}."
+        "response": EMERGENCY_CHAT_REPLY
     },
     "hours_weekend": {
         "keywords": ["saturday", "sunday", "weekend"],
-        "response": "No, we are closed on Saturdays and Sundays. For out-of-hours emergencies, please call NHS 111."
+        "response": OPENING_HOURS_WEEKEND
     },
     "hours_evening": {
         "keywords": ["evening", "night", "late"],
-        "response": "We close at 5:30 pm, so we are not open in the evening. However, we do have late opening available on Wednesdays."
+        "response": OPENING_HOURS_EVENING
     },
     "hours_weekday": {
         "keywords": ["hours", "open", "time", "monday", "tuesday", "wednesday", "thursday", "friday", "opening hours"],
-        "response": "Yes, we are open Monday to Friday from 8:30 am to 5:30 pm, with late opening available on Wednesdays."
+        "response": OPENING_HOURS_WEEKDAY
     }
 }
 
@@ -113,7 +282,7 @@ CLINIC_INFO = f"""CLINIC INFORMATION (SAVED QUICK ANSWERS):
 - Phone: {CLINIC_PHONE}
 - Email: {CLINIC_EMAIL}
 - Address: {CLINIC_ADDRESS}
-- Opening Hours: Monday to Friday from 8:30 am to 5:30 pm (late opening available on Wednesdays). Closed Saturdays and Sundays.
+- Opening Hours: {OPENING_HOURS_SUMMARY}
 - Online Booking: {BOOKING_RESPONSE}
 """
 
@@ -151,5 +320,4 @@ RULES:
 - Unknown answer: say "I'm not sure about that" and give phone {CLINIC_PHONE} and email {CLINIC_EMAIL}.
 """
 
-WIDGET_COLORS = {"primary": "#1A1A1A", "accent": "#C0A060", "background": "#ffffff", "text": "#1f2937"}
-WELCOME_MESSAGE = "Hi! Ask me anything about our treatments, prices or opening hours."
+WIDGET_COLORS_DEFAULT = WIDGET_COLORS
