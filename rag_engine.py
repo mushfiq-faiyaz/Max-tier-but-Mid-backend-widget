@@ -499,7 +499,9 @@ def check_fast_path(question: str):
     # Booking intent check (when asking to book)
     is_booking = (any(re.search(r'\b' + re.escape(p) + r'\b', q) for p in BOOKING_PHRASES) or bool(re.search(r'\b(wanna\s+book|want\s+to\s+book|book\s+(an?\s+)?appointment|make\s+an?\s+appointment|schedule\s+an?\s+appointment)\b', q))) and not is_callback
     if is_booking and not any(w in q for w in ["what", "how", "link", "url", "where"]):
-        return "I'll help you book your appointment right away."
+        if BOOKING_URL and BOOKING_URL.strip():
+            return "You can book online or send a booking request and the clinic will confirm your appointment time."
+        return "I'll help you send a booking request right away — the clinic will confirm your appointment time."
 
     # 2. Smart Ranking Check
     rank_words = ["best", "top", "most famous", "recommended"]

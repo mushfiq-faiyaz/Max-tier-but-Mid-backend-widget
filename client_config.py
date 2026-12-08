@@ -35,7 +35,7 @@ CLINIC_ADDRESS = "42 King Street, Manchester M2 4LQ"
 # 2. BOOKING & PRIVACY LINKS
 # ==============================================================================
 # The clinic's online booking page. Leave as "" if they do not have one.
-BOOKING_URL = "https://booking.brightsmile.co.uk"
+BOOKING_URL = ""
 
 # Link to the privacy policy shown on the chat consent screen.
 # (Can also be overridden with PRIVACY_POLICY_URL in .env / Render.)
@@ -223,7 +223,7 @@ SUPPORT_EMAIL = "support@ranfie.com"
 BOOKING_RESPONSE = (
     f"Here is the booking link: [Book online]({BOOKING_URL})"
     if BOOKING_URL and BOOKING_URL.strip()
-    else "We don't have an online booking link at the moment. Please share your details in the form and our team will get in touch to book your visit."
+    else "We don't have an online booking link at the moment. Please share your details in the booking request form and our team will contact you to confirm your appointment time."
 )
 
 BOOKING_RULE = (
