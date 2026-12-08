@@ -32,7 +32,7 @@ Open **`client_config.py`** in Notepad / VS Code. Everything you need to change 
    - `LOGO_URL`: paste a web link to their logo image, or leave as `None` to show the first letter of their name in a circle.
    - `CLINIC_PHONE`, `CLINIC_EMAIL`, `CLINIC_ADDRESS`.
 2. **Booking & Privacy Links**:
-   - `BOOKING_URL`: their online booking link (or `""` if they don't have one).
+   - `BOOKING_URL`: their real online booking link, or `""` if they don't have one. *(If set, patients are offered a choice in chat between "Book online" and "Ask the clinic to contact me" with no automatic redirect; if `""`, typing a booking request or tapping **Book Visit** goes straight to the in-chat booking request form.)*
    - `PRIVACY_POLICY_URL`: link to the privacy policy shown on the chat consent screen.
 3. **Opening Hours**:
    - `OPENING_HOURS_SUMMARY`, `OPENING_HOURS_WEEKDAY`, `OPENING_HOURS_EVENING`, `OPENING_HOURS_WEEKEND`.
