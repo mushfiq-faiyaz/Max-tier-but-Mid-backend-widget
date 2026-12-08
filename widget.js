@@ -1850,7 +1850,7 @@
         Ee = 1;
         Se = {};
         Te = null;
-        xe("Let's get your booking request started — the clinic will contact you to confirm the time. What's your first name?");
+        xe("Let's get your booking request started, the clinic will contact you to confirm your appointment time. What's your first name?");
         setTimeout(() => {
             Ie("name")
         }, 600)
@@ -2236,7 +2236,7 @@
             setTimeout(() => Ie("note"), 600)
         } else if (Ee === 5) {
             Ee = 6;
-            xe("Please review your booking request below — the clinic will contact you to confirm the time.");
+            xe("Please review your booking request below, the clinic will contact you to confirm the time.");
             setTimeout(() => Ie("review"), 600)
         } else if (Ee === 6) {
             $ = true;
@@ -2246,7 +2246,7 @@
             }
             const successCard = document.createElement("div");
             successCard.className = "lr-success-card";
-            successCard.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Booking request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. This is a booking request for ${H(Se.time)} — the clinic will contact you to confirm your appointment time.</div>`;
+            successCard.innerHTML = `<div class="lr-success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="lr-success-title">Booking request sent</div><div class="lr-success-text">Thank you, ${H(Se.name)}. This is a booking request for ${H(Se.time)}, and the clinic will contact you to confirm your appointment time.</div>`;
             setTimeout(() => {
                 ke(successCard, S, false)
             }, 100);

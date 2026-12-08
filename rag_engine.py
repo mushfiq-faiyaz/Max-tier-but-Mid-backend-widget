@@ -501,7 +501,7 @@ def check_fast_path(question: str):
     if is_booking and not any(w in q for w in ["what", "how", "link", "url", "where"]):
         if BOOKING_URL and BOOKING_URL.strip():
             return "You can book online or send a booking request and the clinic will confirm your appointment time."
-        return "I'll help you send a booking request right away — the clinic will confirm your appointment time."
+        return "I'll help you send a booking request right away."
 
     # 2. Smart Ranking Check
     rank_words = ["best", "top", "most famous", "recommended"]
