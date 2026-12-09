@@ -46,10 +46,29 @@ PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "https://ragbyranfie.vercel
 # 3. OPENING HOURS
 # ==============================================================================
 # Plain-English opening hours shown to patients and used by the AI assistant.
-OPENING_HOURS_SUMMARY = "Monday to Friday from 8:30 am to 5:30 pm (late opening available on Wednesdays). Closed Saturdays and Sundays."
-OPENING_HOURS_WEEKDAY = "Yes, we are open Monday to Friday from 8:30 am to 5:30 pm, with late opening available on Wednesdays."
-OPENING_HOURS_EVENING = "We close at 5:30 pm, so we are not open in the evening. However, we do have late opening available on Wednesdays."
-OPENING_HOURS_WEEKEND = "No, we are closed on Saturdays and Sundays. For out-of-hours emergencies, please call NHS 111."
+OPENING_HOURS_LIST = (
+    "Here are our opening hours:\n"
+    "- Monday: 8:30 am – 5:30 pm\n"
+    "- Tuesday: 8:30 am – 5:30 pm\n"
+    "- Wednesday: 8:30 am – 5:30 pm (late opening available; exact closing time not listed — please contact the clinic to confirm)\n"
+    "- Thursday: 8:30 am – 5:30 pm\n"
+    "- Friday: 8:30 am – 5:30 pm\n"
+    "- Saturday: Closed (appointments available by prior arrangement)\n"
+    "- Sunday: Closed"
+)
+OPENING_HOURS_SUMMARY = (
+    "Monday to Friday 8:30 am – 5:30 pm (Wednesday late opening available; exact closing time not listed), "
+    "Saturday Closed (appointments by prior arrangement), Sunday Closed."
+)
+OPENING_HOURS_WEEKDAY = OPENING_HOURS_LIST
+OPENING_HOURS_EVENING = (
+    "Standard hours end at 5:30 pm, with late opening available on Wednesdays "
+    "(the exact Wednesday closing time isn't listed — please contact the clinic to confirm)."
+)
+OPENING_HOURS_WEEKEND = (
+    "We are closed on Saturdays and Sundays, though Saturday appointments can be arranged by prior arrangement. "
+    "For out-of-hours emergencies, please call NHS 111."
+)
 
 # Controls the green "Open now" / red "Clinic closed" dot in the chat widget header.
 # Days use numbers: 0 = Sunday, 1 = Monday, 2 = Tuesday, 3 = Wednesday, 4 = Thursday, 5 = Friday, 6 = Saturday.
@@ -315,6 +334,7 @@ RULES:
   - Do NOT ask "Would you like to book..." and do NOT append any booking link at the end of a price answer (the chat UI already shows Yes/No booking buttons).
 - Treatments: if a treatment isn't in the context, say "I don't have that information". Never substitute a similar one.
 - Location: reply with {CLINIC_ADDRESS}.
+- Opening hours: give the full day-by-day list using only the clinic information, never start with "Yes" unless the user asked a yes/no question, and never guess unlisted hours (such as an exact Wednesday late closing time).
 - Staff: only talk about the person asked about.
 - Booking: you cannot book. Only when the user asks how to book or wants to book (NOT on price answers), {BOOKING_RULE}
 - Unknown answer: say "I'm not sure about that" and give phone {CLINIC_PHONE} and email {CLINIC_EMAIL}.

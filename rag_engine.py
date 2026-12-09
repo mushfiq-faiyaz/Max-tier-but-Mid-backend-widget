@@ -12,7 +12,7 @@ from rank_bm25 import BM25Okapi
 from client_config import (
     SYSTEM_PROMPT, CLINIC_PHONE, CLINIC_EMAIL, CLINIC_ID,
     CLINIC_ADDRESS, CLIENT_NAME, BOOKING_URL, BOOKING_RESPONSE, INSTANT_ANSWERS,
-    OPENING_HOURS_SUMMARY, EMERGENCY_CHAT_REPLY, EMERGENCY_NUMBER,
+    OPENING_HOURS_LIST, OPENING_HOURS_SUMMARY, EMERGENCY_CHAT_REPLY, EMERGENCY_NUMBER,
     URGENT_ADVICE_LABEL, POPULAR_PRICES_LIST_TEXT
 )
 from llm_client import call_llm, stream_llm
@@ -179,7 +179,7 @@ _SUGGESTION_STOPWORDS = {
 } | {w for w in re.findall(r"[a-z0-9]+", CLIENT_NAME.lower()) if len(w) > 2}
 
 _TOPIC_PATTERNS = [
-    ("opening_hours", re.compile(r"\b(opening hours|open|hours|weekdays|wednesday|time do you open|close)\b")),
+    ("opening_hours", re.compile(r"\b(opening\s+hours?|opening\s+times?|open\s+hours?|open\s+times?|open|hours|weekdays?|monday|tuesday|wednesday|thursday|friday|time\s+do\s+you\s+open|closing\s+time|close)\b")),
     ("saturday", re.compile(r"\b(saturday|sunday|weekend)\b")),
     ("contact", re.compile(r"\b(contact|phone|call|email|telephone|reach)\b")),
     ("location", re.compile(r"\b(located|location|address|where is|postcode|find you)\b")),
@@ -248,9 +248,16 @@ def get_verified_suggestions(query: str, answer: str, already_shown: list = None
     clean_query = query.strip().lower()
     excluded.add(clean_query)
 
+    answer_lower = answer.lower()
     query_words = set(re.findall(r'\b[a-z0-9]{3,}\b', clean_query)) - COMMON_WORDS - _SUGGESTION_STOPWORDS
-    answer_words = set(re.findall(r'\b[a-z0-9]{3,}\b', answer.lower())) - COMMON_WORDS - _SUGGESTION_STOPWORDS
+    answer_words = set(re.findall(r'\b[a-z0-9]{3,}\b', answer_lower)) - COMMON_WORDS - _SUGGESTION_STOPWORDS
     query_topics = _suggestion_topics(clean_query)
+    answer_covers_full_hours = (
+        "monday" in answer_lower
+        and "wednesday" in answer_lower
+        and "saturday" in answer_lower
+        and "sunday" in answer_lower
+    )
 
     scored = []
     for item in questions_pool:
@@ -263,6 +270,12 @@ def get_verified_suggestions(query: str, answer: str, already_shown: list = None
 
         cand_words = set(re.findall(r'\b[a-z0-9]{3,}\b', cand_lower)) - COMMON_WORDS - _SUGGESTION_STOPWORDS
         cand_topics = _suggestion_topics(cand_lower)
+
+        # Never suggest a follow-up question whose topic is already covered in the answer.
+        if (answer_covers_full_hours or "opening_hours" in query_topics) and (
+            "opening_hours" in cand_topics or ("saturday" in cand_topics and "saturday" in answer_lower)
+        ):
+            continue
 
         query_overlap = len(query_words & cand_words)
         answer_overlap = len(answer_words & cand_words)
@@ -535,10 +548,12 @@ def check_fast_path(question: str):
     # Hours
     if re.search(r'\b(saturday|sunday|weekend)\b', q) and re.search(r'\b(open|hours|closed?)\b', q):
         intents.add("hours_weekend")
-    elif re.search(r'\b(evening|night|late)\b', q) and re.search(r'\b(open|hours|close)\b', q):
+    elif re.search(r'\b(evening|night|late)\b', q) and re.search(r'\b(open|hours|close|closing)\b', q):
         intents.add("hours_evening")
-    elif (re.search(r'\b(opening\s+hours|opening\s+times?|open\s+hours|business\s+hours|working\s+hours|hours\s+of\s+operation)\b', q) or
-          re.search(r'\b(when|what\s+time)\s+do\s+you\s+(open|close)\b', q)):
+    elif (re.search(r'\b(opening\s+hours?|opening\s+times?|open\s+hours?|open\s+times?|business\s+hours|working\s+hours|hours\s+of\s+operation|clinic\s+hours)\b', q) or
+          re.search(r'\b(when|what\s+time|what\s+hours)\s+do\s+you\s+(open|close)\b', q) or
+          re.search(r'\bwhat\s+are\s+your\s+(hours|times)\b', q) or
+          re.fullmatch(r'(hours|opening\s+times?|opening\s+hours?)\??', q.strip())):
         intents.add("hours_weekday")
 
     # Booking Link
@@ -631,6 +646,15 @@ def check_fast_path(question: str):
     # "Single simple questions should still get the quick answer."
     if len(intents) == 1:
         single_key = next(iter(intents))
+        is_yes_no = bool(re.match(r'^(are\s+you|do\s+you|is\s+the\s+clinic|is\s+it)\b', q))
+        if single_key == "hours_weekday":
+            if is_yes_no:
+                return f"Yes, we are open Monday to Friday.\n\n{OPENING_HOURS_LIST}"
+            return OPENING_HOURS_LIST
+        if single_key == "hours_weekend":
+            if is_yes_no:
+                return f"No, {INSTANT_ANSWERS[single_key]['response'][0].lower()}{INSTANT_ANSWERS[single_key]['response'][1:]}"
+            return INSTANT_ANSWERS[single_key]["response"]
         if single_key in INSTANT_ANSWERS:
             return INSTANT_ANSWERS[single_key]["response"]
 
