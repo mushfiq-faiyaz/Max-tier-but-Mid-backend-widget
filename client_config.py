@@ -69,14 +69,14 @@ URGENT_ADVICE_NUMBER = "111"
 
 # Short emergency reply used when a visitor asks about an emergency in chat.
 EMERGENCY_CHAT_REPLY = (
-    f"This sounds like a dental emergency. If you have trouble swallowing, breathing, "
-    f"severe swelling, or a knocked-out tooth, call {EMERGENCY_NUMBER} or go to A&E immediately. "
-    f"Otherwise, call the clinic at {CLINIC_PHONE}."
+    f"Call {EMERGENCY_NUMBER} or go to A&E only for trouble breathing or swallowing, "
+    f"serious swelling, or heavy bleeding that won't stop. "
+    f"For other urgent problems, including a knocked-out tooth, call the clinic or {URGENT_ADVICE_LABEL}."
 )
 
-# Wording shown on the red emergency card inside the chat and lead form.
-EMERGENCY_CARD_TITLE = "⚠️ Dental Emergency"
-EMERGENCY_CARD_TEXT = f"If you have trouble breathing or severe bleeding, call {EMERGENCY_NUMBER}. For urgent dental advice, call {URGENT_ADVICE_LABEL} or the clinic."
+# Wording shown on the emergency card inside the chat and lead form.
+EMERGENCY_CARD_TITLE = "Dental Emergency"
+EMERGENCY_CARD_TEXT = EMERGENCY_CHAT_REPLY
 EMERGENCY_FORM_TITLE = "🚨 Need emergency dental care?"
 EMERGENCY_FORM_TEXT = f"Please call the clinic directly or call {URGENT_ADVICE_LABEL} for urgent advice:"
 EMERGENCY_FORM_NOTE = f"Call {EMERGENCY_NUMBER} only for life-threatening problems like trouble breathing or heavy bleeding."
