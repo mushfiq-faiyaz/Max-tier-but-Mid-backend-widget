@@ -39,7 +39,7 @@ BOOKING_URL = ""
 
 # Link to the privacy policy shown on the chat consent screen.
 # (Can also be overridden with PRIVACY_POLICY_URL in .env / Render.)
-PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "https://ragbyranfie.vercel.app/privacy").strip() or "https://ragbyranfie.vercel.app/privacy"
+PRIVACY_POLICY_URL = os.getenv("PRIVACY_POLICY_URL", "https://ranfie.com/privacy/").strip() or "https://ranfie.com/privacy/"
 
 
 # ==============================================================================
